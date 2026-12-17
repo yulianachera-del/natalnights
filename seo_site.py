@@ -790,19 +790,20 @@ def build_retro(year, mercury_only):
          ld=[faq_ld], crumb=spec["nav"].format(**fill))
 
 
-def eclipse_svg(kind, kind_type):
+def eclipse_svg(kind, kind_type, n=0):
     """Схема затемнення (17.12.2026, прохання користувачки): Сонце ліворуч, промені, тінь і півтінь.
     Сонячне — Місяць між Сонцем і Землею; повне — конус повної тіні торкається Землі, кільцеподібне — закінчується
     перед нею (далі антитінь), гібридне — вершина на поверхні, часткове — повна тінь повз Землю. Місячне — Земля
     між Сонцем і Місяцем; Місяць у повній тіні, частково в ній або лише в півтіні. Не в масштабі (так і сказано
     в підписі для читачів екрана); вид затемнення дає бібліотека."""
     W, H, cy = 300, 112, 50
-    g = ['<defs><linearGradient id="ecl-beam" x1="0" x2="1"><stop offset="0" stop-color="#f2b84b" stop-opacity=".38"/>'
+    # n — номер схеми на сторінці: id градієнтів мають бути різні (кілька затемнень на одній сторінці)
+    g = [f'<defs><linearGradient id="ecl-beam-{n}" x1="0" x2="1"><stop offset="0" stop-color="#f2b84b" stop-opacity=".38"/>'
          '<stop offset="1" stop-color="#f2b84b" stop-opacity=".06"/></linearGradient>'
-         '<radialGradient id="ecl-sun"><stop offset=".55" stop-color="#ffd978"/><stop offset="1" stop-color="#f2a33a"/>'
+         f'<radialGradient id="ecl-sun-{n}"><stop offset=".55" stop-color="#ffd978"/><stop offset="1" stop-color="#f2a33a"/>'
          '</radialGradient></defs>',
          f'<polygon class="ecl-beam" points="27,{cy - 26} {W},{cy - 46} {W},{cy + 46} 27,{cy + 26}" '
-         f'fill="url(#ecl-beam)"/>']
+         f'fill="url(#ecl-beam-{n})"/>']
 
     def poly(cls, pts):
         return f'<polygon class="{cls}" points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}"/>'
@@ -810,7 +811,7 @@ def eclipse_svg(kind, kind_type):
     def label(x, text):
         return f'<text class="ecl-lab" x="{x}" y="{H - 4}" text-anchor="middle">{esc(text)}</text>'
 
-    sun = f'<circle cx="27" cy="{cy}" r="26" fill="url(#ecl-sun)"/>'
+    sun = f'<circle cx="27" cy="{cy}" r="26" fill="url(#ecl-sun-{n})"/>'
 
     def night(x, y, r):                                  # бік, відвернутий від Сонця, — темніший
         return f'<path class="ecl-night" d="M{x},{y - r} A{r},{r} 0 0 1 {x},{y + r}Z"/>'
@@ -856,7 +857,7 @@ def build_eclipses(year):
         f'<article class="cycle ecl"><div class="ecl-text"><h3>{"🌑" if x["kind"] == "solar" else "🌕"} '
         f'{esc(T.ECLIPSE_TYPE.get((x["kind"], x["type"]), x["type"]))}</h3><p>'
         f'{esc(T.ECLIPSE_LINE.format(date=day_text(x["moment"].date(), year), time=f"{x["moment"]:%H:%M}", sign=sign_nom(x["sign"]), deg=int(x["deg"])))}'
-        f'</p></div>{eclipse_svg(x["kind"], x["type"])}</article>' for x in found)
+        f'</p></div>{eclipse_svg(x["kind"], x["type"], n)}</article>' for n, x in enumerate(found))
     faq, faq_ld = faq_html([(q.format(**fill), a.format(**fill)) for q, a in e["faq"]])
     body = (f'<p class="lead">{esc(e["lead"].format(**fill))}</p>{rows}<p>{esc(e["near_note"])}</p>'
             f'{cta_html()}{faq}')

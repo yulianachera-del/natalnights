@@ -265,6 +265,11 @@ button:hover, .button:hover { filter: brightness(1.08); }
 .foot li { margin: .15rem 0; }
 .foot .note { color: var(--muted); }
 
+/* підзаголовок під назвою (регрешн 17.12.2026): до 1100 px він обрізався «…УКРАЇНС…» — тепер переноситься на
+   другий рядок дрібнішим шрифтом, як у шапці застосунку */
+@media (max-width: 1100px) {
+  .brand small { white-space: normal; text-transform: none; letter-spacing: .03em; font-size: .62rem; line-height: 1.15; }
+}
 @media (max-width: 860px) {
   .lib-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .calc-menu .word { display: none; }

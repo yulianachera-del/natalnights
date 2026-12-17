@@ -111,6 +111,13 @@ header[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] * {{ po
   .nc-brand-name {{ max-width: 42vw; overflow: hidden; text-overflow: ellipsis; }}
   [data-testid="stMainBlockContainer"] {{ margin: 3.8rem 0 1.2rem !important; padding: .8rem .8rem 1.6rem !important; }}
 }}
+/* вузький телефон (регрешн 17.12.2026): текст назви не стискається вужче за саму назву — інакше підзаголовок
+   ламався по літері в рядок; назва трохи дрібніша, щоб уміститися повністю (кнопки праворуч — site_menu.CSS) */
+@media (max-width: 480px) {{
+  .nc-brand {{ gap: .45rem; }}
+  .nc-brand-text {{ min-width: 4.9rem; }}
+  .nc-brand-name {{ font-size: .7rem; letter-spacing: .02em; max-width: none; }}
+}}
 </style>"""
 
 # Лівий край шапки = лівий край вмісту сторінки: Streamlit зсуває вміст, коли панель відкривають, закривають чи

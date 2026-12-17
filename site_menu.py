@@ -592,6 +592,16 @@ html.nc-scrolled .st-key-nc_topbar .nc-brand {{ max-width: calc(100vw - var(--nc
   #nc-menu-scrim {{ inset: 3.3rem 0 0 0; }}
   .nc-menu-btn {{ width: 2.3rem; height: 2.3rem; }}
 }}
+/* вузький телефон (регрешн 17.12.2026): після «Калькуляторів» і «Бібліотеки» праворуч лишалося ~50 px назві сайту —
+   підзаголовок ішов по літері в рядок. Кнопки трохи менші й щільніші; у прокрученій шапці місце логотипа займає
+   зірка «Думка дня», тож логотип тоді не показуємо (назва й підзаголовок лишаються, рішення 01.12.2026) */
+@media (max-width: 480px) {{
+  .st-key-nc_menu_slot, .st-key-nc_menu_slot [data-testid="stHtml"] {{ gap: .25rem !important; }}
+  .st-key-nc_menu_slot .nc-theme-btn {{ width: 1.7rem; height: 1.7rem; font-size: .85rem; }}
+  .nc-calc-btn {{ width: 2rem; height: 2rem; }}
+  .nc-menu-btn {{ width: 2rem; height: 2rem; }}
+  html.nc-scrolled .st-key-nc_topbar .nc-logo {{ display: none; }}
+}}
 @media (prefers-reduced-motion: reduce) {{
   .st-key-nc_menu, .nc-menu-open .st-key-nc_menu, #nc-menu-scrim, .nc-menu-ico i {{ transition: none; }}
 }}
