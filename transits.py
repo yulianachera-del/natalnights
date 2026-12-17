@@ -104,6 +104,19 @@ def _real(subject):
     return subject._s if isinstance(subject, notime.View) else subject
 
 
+class _OnlyTransiting(TransitsTimeRangeFactory):
+    """Бібліотека уточнює точний момент кожної події (≈1,5 мс), а з ≈2500 подій нам потрібні лише ≈200 —
+    Марса…Плутона неба. Непотрібні планети неба відкидаємо до уточнення, а не після: кожна пара рахується
+    окремо, тож решта подій точно ті самі (звірено на 3 картах), а розрахунок — ≈0,7 с замість ≈4 с
+    (скарга користувачки 12.12.2026: «розрахунок транзитів іде значно більше за кілька секунд»)."""
+
+    def get_transit_moments(self):
+        data = super().get_transit_moments()
+        for moment in data.transits:
+            moment.aspects = [a for a in moment.aspects if a.p1_name in TRANSITING]
+        return data
+
+
 def transit_events(subject, start, end):
     """Проходи аспектів (бібліотека): кожен — з початком, точним моментом і кінцем."""
     points = points_for(subject)
@@ -112,7 +125,7 @@ def transit_events(subject, start, end):
         sky = EphemerisDataFactory(start, end, step_type="days", step=1, lat=subject.lat, lng=subject.lng,
                                    tz_str="Etc/UTC", active_points=NATAL_POINTS, max_days=None,
                                    ).get_ephemeris_data_as_astrological_subjects()
-        events = TransitsTimeRangeFactory(subject, sky, active_points=NATAL_POINTS).get_transit_events(
+        events = _OnlyTransiting(subject, sky, active_points=NATAL_POINTS).get_transit_events(
             refine_exact_moments=True).events
     return [e for e in events if e.p1_name in TRANSITING and e.p2_name in points and e.aspect in NATURE]
 
@@ -595,7 +608,8 @@ def transits_reading(subject, day=None, lang="UA", theme="site", with_wheel=True
     return {
         "title": T.TRANSITS_TITLE, "date": day, "date_text": fmt_day(day), "summary": T.TRANSITS_SUMMARY,
         "sections": sections,
-        "timeline": {"slow": timeline.timeline_svg(periods, day), "mars": timeline.timeline_svg(periods, day, True)},
+        "timeline": {"slow": timeline.timeline_svg(periods, day, today_pairs=pairs),
+                     "mars": timeline.timeline_svg(periods, day, True, today_pairs=pairs)},
         "svg": transit_wheel(subject, sky, lang, theme) if with_wheel else None,
         "no_time": TN.TRANSITS_NOTE if isinstance(subject, notime.View) else "",
     }

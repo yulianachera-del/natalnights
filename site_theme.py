@@ -14,6 +14,8 @@ import json
 import sky
 
 PARAM = "t"
+# Обрана тема в браузері, спільна для застосунку й сторінок калькуляторів (seo_assets/zirnyk.js читає її ж)
+SHARED_KEY = "ncTheme"
 THEMES = {"light": "☀️ Світла", "dark": "🌙 Темна"}
 STREAMLIT_NAME = {"light": "Light", "dark": "Dark"}       # як Streamlit зберігає вибір у браузері
 LABEL = "Тема сайту"
@@ -32,6 +34,12 @@ def sync_script(theme):
     return CURTAIN_SCRIPT + f"""<script>
 (function () {{
   try {{
+    var here = new URL(window.location.href), saved = window.localStorage.getItem('{SHARED_KEY}');
+    // адреса без ?t= (людина прийшла зі сторінки калькулятора чи з закладки) — тема, яку обрали востаннє
+    if (!here.searchParams.get('{PARAM}') && (saved === 'light' || saved === 'dark') && saved !== '{theme}') {{
+      here.searchParams.set('{PARAM}', saved); window.location.replace(here.toString()); return;
+    }}
+    window.localStorage.setItem('{SHARED_KEY}', '{theme}');      // ту саму тему беруть сторінки калькуляторів
     var key = 'stActiveTheme-' + window.location.pathname + '-v2', want = {json.dumps(want)};
     if (window.localStorage.getItem(key) === want) return;
     var last = JSON.parse(window.sessionStorage.getItem('ncThemeTry') || 'null');
@@ -109,6 +117,7 @@ SWITCH_SCRIPT = """<script>
         %(make)s
         window.sessionStorage.setItem('%(key)s', t);
         window.sessionStorage.removeItem('ncThemeTry');
+        window.localStorage.setItem('%(shared)s', t);
         window.localStorage.setItem('stActiveTheme-' + window.location.pathname + '-v2', JSON.stringify(names[t]));
         var url = new URL(window.location.href); url.searchParams.set('%(param)s', t);
         setTimeout(function () { window.location.replace(url.toString()); }, 30);
@@ -116,7 +125,7 @@ SWITCH_SCRIPT = """<script>
   });
 })();
 </script>""" % {"bg": json.dumps(PAGE_BG), "names": json.dumps(STREAMLIT_NAME), "make": _curtain_js("bg"),
-                 "key": CURTAIN_KEY, "param": PARAM}
+                 "key": CURTAIN_KEY, "param": PARAM, "shared": SHARED_KEY}
 
 
 def switch_html(current, big=False):
@@ -146,7 +155,7 @@ LIGHT_VARS = {
     "tip-bg": "#2a2420", "tip-text": "#fbf8f2", "faint": "#8c7d6b", "muted2": "#5a4e42", "line2": "#e4d9c6",
     "cell": "#f8f3ea", "cell-empty": "#faf6ef", "track": "#e2d6c1", "head": "#efe4d2",
     "page": "#f3ede2", "frame": "rgba(138,63,22,.22)", "bar": "rgba(243,237,226,.88)",
-    "rail": "#ebe3d4", "current": "#f8f2e7", "on": "#9a4a1c", "on-text": "#fbf8f2",
+    "rail": "#ebe3d4", "drop": "#f8f3fb", "current": "#f8f2e7", "on": "#9a4a1c", "on-text": "#fbf8f2",
 }
 DARK_VARS = {     # 25.11.2026: світліший графіт і м'якший текст — білий на майже чорному втомлював очі
     "accent": "#f0b955", "ink": "#dfe3e8", "text": "#c8ced6", "muted": "#9ba5b2", "line": "#303845",
@@ -155,7 +164,7 @@ DARK_VARS = {     # 25.11.2026: світліший графіт і м'якший
     "tip-bg": "#dfe3e8", "tip-text": "#14181e", "faint": "#737d8b", "muted2": "#b5bdc8", "line2": "#2b333f",
     "cell": "#1f252e", "cell-empty": "#1c222b", "track": "#2b333f", "head": "#252c37",
     "page": "#161b22", "frame": "rgba(240,185,85,.22)", "bar": "rgba(22,27,34,.9)",
-    "rail": "#12161c", "current": "#262e3b", "on": "#f0b955", "on-text": "#14181e",
+    "rail": "#12161c", "drop": "#161d2e", "current": "#262e3b", "on": "#f0b955", "on-text": "#14181e",
 }
 
 
@@ -168,11 +177,37 @@ def var(name):
     return f"var(--nc-{name}, {LIGHT_VARS[name]})"
 
 
-LIGHT_CSS = f"<style>{css_vars(LIGHT_VARS)}{sky.sky_css('light')}</style>"
+# «Скло» (11.12.2026, правка користувачки: «фон блоків з текстом ледь помітний, майже прозорий — через нього має
+# бути видно фон сайту»): лише на сайті змінні тла блоків стають напівпрозорими, а великі панелі злегка розмивають
+# небо під собою (текст не губиться на зорях). У PDF змінних немає — там лишаються звичайні непрозорі кольори.
+GLASS = {
+    "light": {"page": "rgba(252,248,253,.30)", "card": "rgba(255,255,255,.34)", "rail": "rgba(252,248,253,.36)",
+              "soft2": "rgba(255,255,255,.30)", "current": "rgba(255,255,255,.55)", "cell": "rgba(255,255,255,.34)",
+              "cell-empty": "rgba(255,255,255,.18)", "head": "rgba(255,255,255,.45)",
+              "lock-bg": "rgba(255,250,240,.45)", "sidebar": "rgba(246,240,250,.45)"},
+    "dark": {"page": "rgba(10,15,32,.30)", "card": "rgba(26,32,48,.34)", "rail": "rgba(10,15,32,.40)",
+             "soft2": "rgba(31,37,52,.34)", "current": "rgba(38,46,62,.62)", "cell": "rgba(31,37,52,.36)",
+             "cell-empty": "rgba(28,34,48,.2)", "head": "rgba(37,44,58,.5)",
+             "lock-bg": "rgba(32,38,50,.5)", "sidebar": "rgba(8,12,26,.5)"},
+}
+GLASS_BLUR = "blur(3px) saturate(1.15)"
+
+
+def glass_css(theme):
+    return f"""{css_vars(GLASS[theme])}
+[data-testid="stColumn"]:has(.st-key-nc_stepbar), .st-key-nc_rail, [class*="st-key-nc_set_"],
+.st-key-nc_start_form, [data-testid="stSidebar"] {{
+  -webkit-backdrop-filter: {GLASS_BLUR}; backdrop-filter: {GLASS_BLUR}; }}
+[data-testid="stColumn"]:has(.st-key-nc_stepbar) {{ box-shadow: 0 10px 40px rgba(0,0,0,.12) !important; }}
+[data-testid="stSidebar"], [data-testid="stSidebar"] > div {{ background: var(--nc-sidebar) !important; }}"""
+
+
+LIGHT_CSS = f"<style>{css_vars(LIGHT_VARS)}{glass_css('light')}{sky.sky_css('light')}</style>"
 
 # Темна тема: змінні + блоки, у яких кольори стихій чи свої відтінки (картки стихій, сумісність, колесо).
 DARK_CSS = f"""<style>
 {css_vars(DARK_VARS)}
+{glass_css('dark')}
 {sky.sky_css('dark')}
 .nc-wheel img {{ background: #f6f1e8; }}
 .nc-el {{ background: linear-gradient(180deg, color-mix(in srgb, var(--dark) 32%, #1c222b) 0%, #1c222b 75%);

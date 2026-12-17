@@ -19,3 +19,6 @@ favorites.json
 *.pdf
 .streamlit/secrets.toml
 Запустити тести.bat
+
+# Статичний сайт для пошуковиків — збирається командою python seo_site.py
+site/

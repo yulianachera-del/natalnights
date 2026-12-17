@@ -9,3 +9,4 @@ CLAUDE.md
 *.bat
 *.pdf
 .streamlit/secrets.toml
+site

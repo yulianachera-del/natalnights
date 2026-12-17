@@ -12,13 +12,17 @@
   «Ваші карти», «Побудувати нову карту») і стрілка » «Небо сьогодні»; праворуч — «☰ Меню». На вузькому екрані,
   де «Небо сьогодні» лягає поверх сторінки, відкриття меню закриває його, а відкриття неба — закриває меню.
 """
+import datetime as dt
 import html
+import os
+from pathlib import Path
 
 import brand
+import texts_seo as T
 from site_theme import var
 
 TITLE = "Меню"
-BUTTON_HINT = "Меню сайту: пошук, словник, налаштування, тема"
+BUTTON_HINT = "Меню сайту: пошук, словник, налаштування, довідка"
 CLOSE_HINT = "Закрити меню"
 SECTION_PAGES = "Розділи"
 SECTION_LOOK = "Тема сайту"
@@ -31,39 +35,51 @@ ABOUT_TITLE = f"Про сайт «{brand.BRAND_NAME}»"
 THEME_NOTE = "Сторінка на мить перезавантажиться, відкрита карта й крок лишаться."
 
 # Текст вікна «Про сайт і довідка» (markdown). Місця на екрані названо так, як вони виглядають.
-SOURCE_URL = "https://github.com/yulianachera-del/zirnyk"     # вимога AGPL: посилання на код сайту
+SOURCE_URL = "https://github.com/yulianachera-del/natalnights"     # вимога AGPL: посилання на код сайту
 
 ABOUT_MD = f"""**{brand.BRAND_NAME}** — {brand.BRAND_TAGLINE}. За датою, часом і місцем народження сайт будує карту
-неба й пояснює її простими словами: де ваші опори, що дається легко, а де зона росту.
+неба й пояснює її простими словами: на що можна спертися, що дається легко і де зона росту.
 
-**Де що на сторінці**
+#### Що є на сайті
 
-- **Ліворуч — ваша карта.** Кнопка «Побудувати нову карту», «Ваші карти», «Обране» й маршрут тлумачення
-  крок за кроком. На телефоні ця панель стоїть над текстом кроку.
-- **Три риски ☰ праворуч угорі — меню:** пошук по тлумаченню, словник, налаштування, тема сайту й ця довідка.
-- **Стрілка » угорі ліворуч — «Небо сьогодні»:** Місяць, Сонце й планети на сьогодні, ваш день, календар
-  Місяця й календар ретроградності.
-- **Зірка ✦ угорі праворуч — думка дня.** Натисніть на неї.
-- **Назва сайту вгорі ліворуч** веде на головну сторінку. Відкрита карта не губиться: до неї можна повернутися.
+- **Тлумачення карти** — портрет, основа карти, Сонце, Місяць і асцендент, стихії, планети, доми, аспекти.
+- **Прогнози** — ваш місяць, рік по місяцях, транзити, календар ретроградності, соляр і прогресії.
+- **Сумісність** — ваша карта поруч із картою іншої людини.
+- **Коло й таблиці** — положення планет, куспіди домів і аспекти.
+- **PDF** — увесь звіт одним файлом.
 
-**Як читати**
+#### Де що на сторінці
 
-Ідіть за кроками маршруту, від загального до подробиць, і не намагайтеся прочитати все за раз. Слова,
-підкреслені пунктиром, мають пояснення: наведіть на них курсор або торкніться. Перемикач «Коротко / Повністю»
-над кроком залишає головне або показує весь текст.
+| Де | Що там |
+|---|---|
+| Ліва панель | «Побудувати нову карту», «Ваші карти», «Обране» й кроки тлумачення. На телефоні — над текстом кроку |
+| » угорі ліворуч | «Небо сьогодні»: Місяць і планети на сьогодні, ваш день, календар Місяця й календар ретроградності |
+| Назва сайту | Головна сторінка. Відкрита карта не губиться — до неї можна повернутися |
+| «Калькулятори й календарі», «Бібліотека» | Окремі сторінки сайту. Відкриваються на місці кроку |
+| ☀️ / 🌙 | Тема сайту: світла або темна |
+| ☰ | Меню: пошук по тлумаченню, словник, налаштування, ця довідка, конфіденційність, умови |
+| ✦ | Думка дня |
 
-**Ваші дані**
+#### Як читати
 
-Карти, розрахунки, обране й налаштування зберігаються лише на цьому пристрої (у вашому браузері). Дані
-народження надсилаються на сервер тільки для розрахунку й там не зберігаються. Видалити збережене можна в
-«Налаштуваннях». Докладніше — у пункті меню «Конфіденційність».
+1. Ідіть кроками маршруту, від загального до подробиць. Не обов'язково читати все за раз.
+2. «Коротко / Повністю» над кроком лишає головне або показує весь текст.
+3. Список «У цьому кроці» вгорі довгого кроку веде одразу до потрібного пункту.
+4. Слова, підкреслені пунктиром, мають пояснення — наведіть курсор або торкніться.
+5. «Чому так?» під пунктом показує, з яких положень карти він складений.
 
-**Як рахуємо**
+#### Ваші дані
+
+Карти, розрахунки, обране й налаштування зберігаються лише на цьому пристрої. Дані народження надсилаються на
+сервер тільки для розрахунку й там не зберігаються. Видалити збережене можна в «Налаштуваннях». Докладніше —
+у меню, пункт «Конфіденційність».
+
+#### Як рахуємо
 
 Положення планет, доми й аспекти рахує бібліотека Kerykeion (Swiss Ephemeris). Тлумачення — авторські тексти,
-складені за явними правилами з даних вашої карти, без штучного інтелекту.
+складені за явними правилами з даних вашої карти.
 
-**Відкритий код**
+#### Відкритий код
 
 Код сайту відкритий за ліцензією GNU AGPL-3.0: [{SOURCE_URL}]({SOURCE_URL}).
 """
@@ -78,15 +94,261 @@ def button_html(open_=False):
 
 
 def head_html():
-    """Верх панелі: назва й хрестик."""
-    return (f'<div class="nc-menu-head" id="nc-menu"><span class="nc-menu-title">{TITLE}</span>'
-            f'<button type="button" class="nc-menu-close" data-nc-menu-close title="{CLOSE_HINT}" '
-            f'aria-label="{CLOSE_HINT}">✕</button></div>')
+    """Верх панелі — лише назва. Хрестик у панелі прибрано (15.12.2026, правка користувачки: «два хрестики»):
+    закриває сама кнопка меню в шапці — відкрита, вона й так стає хрестиком."""
+    return f'<div class="nc-menu-head" id="nc-menu"><span class="nc-menu-title">{TITLE}</span></div>'
 
 
 def label_html(text):
     return f'<p class="nc-menu-label">{html.escape(text)}</p>'
 
+
+# ---------- Калькулятори й календарі (сторінки сайту, seo_site.py) — усередині застосунку (15.12.2026) ----------
+# Сайт і застосунок живуть під однією адресою: сторінки — на головній, застосунок — у розділі /karta/ (server.py).
+# server.py ставить NATAL_SITE_HOME; без нього (застосунок запущено окремо) списку немає.
+# У шапці застосунку — список «Калькулятори й календарі» (calc_menu_html). Клік не йде на окрему сторінку:
+# скрипт натискає приховану кнопку calc_<slug>, застосунок відкриває крок view = "calc", а сама сторінка сайту
+# показується у вікні (frame_html) на місці кроку — шапка, небо, ліва панель і «Небо сьогодні» лишаються.
+# Окремі сторінки потрібні пошуковикам (вони не бачать того, що малює Streamlit), тож у вікні — та сама сторінка,
+# лише без власної шапки й підвалу (seo_assets/zirnyk.js, клас nc-embed).
+SITE_DIR = Path(__file__).resolve().parent / "site"
+SECTION_SITE = T.MENU_TITLE
+MOON_PAGE = "misyachnyy-kalendar-{year}"
+MOON_PAGE_LABEL = "Місячний календар на {year} рік по днях"
+CALC_VIEW = "calc"
+CALC_PARAM = "p"              # сторінка калькулятора в адресі застосунку (F5)
+HOME_SLUG = ""                # «Усі калькулятори й календарі» — головна сторінка сайту
+
+
+def site_home():
+    return os.environ.get("NATAL_SITE_HOME") or None
+
+
+def site_url(slug, day=None):
+    """Адреса сторінки сайту або None, якщо сайту поруч немає чи сторінку не зібрано (рік без календаря тощо)."""
+    home = site_home()
+    if not home:
+        return None
+    slug = slug.format(year=(day or dt.date.today()).year)
+    if not (SITE_DIR / slug / "index.html" if slug else SITE_DIR / "index.html").is_file():
+        return None
+    return home.rstrip("/") + "/" + (slug + "/" if slug else "")
+
+
+def calc_key(slug):
+    """Ключ прихованої кнопки сторінки (лише латиниця, цифри, «-» і «_» — годиться й для класу CSS)."""
+    return "calc_" + (slug or "home").replace("/", "_")      # бібліотека: biblioteka/znaky/oven
+
+
+def calc_groups(day=None):
+    """Групи списку лише з тих сторінок, що справді зібрані; порожній список — сайту поруч немає."""
+    year = T.calendar_year(day or dt.date.today())
+    out = []
+    for title, items in T.menu_groups(year):
+        items = [(slug, label) for slug, label in items if site_url(slug, day)]
+        if items:
+            out.append((title, items))
+    return out
+
+
+def lib_groups(day=None):
+    """Групи списку «Бібліотека» (16.12.2026) — лише зібрані сторінки."""
+    import seo_library
+    out = []
+    for title, items in seo_library.menu_groups():
+        items = [(slug, label) for slug, label in items if site_url(slug, day)]
+        if items:
+            out.append((title, items))
+    return out
+
+
+def calc_slugs(day=None):
+    """Усі сторінки, які можна відкрити в застосунку: головна сайту, пункти обох списків, головна бібліотеки й
+    календар Місяця з панелі неба."""
+    import texts_library as L
+    if not site_url(HOME_SLUG, day):
+        return []
+    slugs = [HOME_SLUG] + [slug for _, items in calc_groups(day) for slug, _ in items]
+    if site_url(L.SLUG, day):
+        slugs += [L.SLUG] + [slug for _, items in lib_groups(day) for slug, _ in items]
+    return list(dict.fromkeys(slugs))
+
+
+# Значок календаря — CSS-маска (st.html вирізає вбудований SVG), колір — акцент теми
+CALC_ICON = '<span class="nc-calc-ico" aria-hidden="true"></span>'
+CALC_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3.5' y='5' width='17' height='15' "
+                 "rx='2.5' fill='none' stroke='black' stroke-width='1.8'/><path d='M3.5 9.5h17M8 3v4M16 3v4' "
+                 "stroke='black' stroke-width='1.8' stroke-linecap='round'/><circle cx='12' cy='14.5' r='2.2'/></svg>"
+                 ).replace("<", "%3C").replace(">", "%3E")      # без «<» у CSS (st.html)
+
+
+def calc_menu_html(current=None, day=None):
+    """Список «Калькулятори й календарі» для шапки застосунку; порожній рядок, якщо сайту поруч немає."""
+    groups = calc_groups(day)
+    if not groups:
+        return ""
+
+    def link(slug, label):
+        on = ' aria-current="page"' if slug == current else ""
+        return (f'<a class="nc-calc-link" href="{html.escape(site_url(slug, day))}" data-nc-calc="{calc_key(slug)}"'
+                f'{on}>{html.escape(label)}</a>')
+    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p>' + "".join(link(s, l) for s, l in items)
+                   for title, items in groups)
+    body += link(HOME_SLUG, T.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
+    return (f'<details class="nc-calc-menu"><summary class="nc-calc-btn" title="{html.escape(T.MENU_TITLE)}">'
+            f'{CALC_ICON}<span class="nc-calc-word">{html.escape(T.MENU_TITLE)}</span>'
+            f'<span class="nc-calc-short">{html.escape(T.MENU_SHORT)}</span><span class="nc-calc-chev" aria-hidden="true">'
+            f'</span></summary><nav class="nc-calc-panel" aria-label="{html.escape(T.MENU_TITLE)}">{body}</nav></details>')
+
+
+LIB_ICON = '<span class="nc-calc-ico nc-lib-ico" aria-hidden="true"></span>'
+LIB_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 "
+                "6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z' fill='none' stroke='black' stroke-width='1.8' "
+                "stroke-linejoin='round'/><path d='M12 6.5v13' stroke='black' stroke-width='1.8'/></svg>"
+                ).replace("<", "%3C").replace(">", "%3E")
+
+
+def lib_menu_html(current=None, day=None):
+    """Список «Бібліотека» для шапки застосунку (16.12.2026) — той самий, що в шапці сайту; клік відкриває сторінку
+    на місці кроку, як і калькулятори. Порожній рядок, якщо бібліотеки поруч немає."""
+    import texts_library as L
+    groups = lib_groups(day)
+    if not groups or not site_url(L.SLUG, day):
+        return ""
+
+    def link(slug, label):
+        on = ' aria-current="page"' if slug == current else ""
+        return (f'<a class="nc-calc-link" href="{html.escape(site_url(slug, day))}" data-nc-calc="{calc_key(slug)}"'
+                f'{on}>{html.escape(label)}</a>')
+    import seo_library
+
+    def tile(slug, label):
+        on = ' aria-current="page"' if slug == current else ""
+        inner, kind = seo_library.tile_html(slug, label, html.escape)
+        return (f'<a class="nc-calc-link nc-lib-tile t-{kind}" href="{html.escape(site_url(slug, day))}" '
+                f'data-nc-calc="{calc_key(slug)}"{on}>{inner}</a>')
+    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p><div class="nc-lib-grid">'
+                   + "".join(tile(s, l) for s, l in items) + "</div>" for title, items in groups)
+    body += link(L.SLUG, L.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
+    return (f'<details class="nc-calc-menu nc-lib-menu"><summary class="nc-calc-btn" title="{html.escape(L.MENU_TITLE)}">'
+            f'{LIB_ICON}<span class="nc-calc-word">{html.escape(L.MENU_TITLE)}</span>'
+            f'<span class="nc-calc-short">{html.escape(L.MENU_TITLE)}</span><span class="nc-calc-chev" aria-hidden="true">'
+            f'</span></summary><nav class="nc-calc-panel nc-lib-panel" aria-label="{html.escape(L.MENU_TITLE)}">{body}</nav>'
+            f'</details>')
+
+
+def moon_page_html(day=None):
+    """Абзац із посиланням для картки «Календар Місяця» на панелі неба або порожній рядок. Сторінка відкривається
+    всередині застосунку (той самий скрипт, що й у списку)."""
+    year = T.calendar_year(day or dt.date.today())
+    slug = MOON_PAGE.format(year=year)
+    url = site_url(slug, day)
+    if not url:
+        return ""
+    label = MOON_PAGE_LABEL.format(year=year)
+    return (f'<p><a class="nc-site-link" href="{html.escape(url)}" data-nc-calc="{calc_key(slug)}">'
+            f'{html.escape(label)} →</a></p>')
+
+
+FRAME_START_HEIGHT = 700          # px, доки скрипт не дізнався висоту сторінки
+
+
+def calc_frame_url(slug, day=None):
+    """Адреса сторінки для вікна на місці кроку: обрана, а якщо її вже немає (новий рік) — головна сайту."""
+    return site_url(slug, day) or site_url(HOME_SLUG, day)
+
+
+# Клік на пункт списку (і на посилання з data-nc-calc деінде, напр. на панелі неба) — натискає приховану кнопку
+# сторінки; список закривається кліком поза ним, Escape і вибором пункту. Висота вікна з калькулятором — за його
+# вмістом (сторінка того самого сайту, тож її розмір видно). Без HTML-тегів у тексті скрипту (test_14).
+CALC_SCRIPT = """<script>
+(function () {
+  if (window.__ncCalc) return; window.__ncCalc = true;
+  function closeAll(except) {
+    document.querySelectorAll('details.nc-calc-menu[open]').forEach(function (d) { if (d !== except) d.open = false; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var a = t.closest('[data-nc-calc]');
+    if (a) {
+      var b = document.querySelector('.st-key-' + a.getAttribute('data-nc-calc') + ' button');
+      if (b) {
+        e.preventDefault(); closeAll(null); b.click(); toTop();
+        if (window.ncMenuClose) window.ncMenuClose();
+        if (window.innerWidth >= 768) return;
+        var side = document.querySelector('[data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarCollapseButton"] button');
+        if (side) side.click();
+      }
+      return;
+    }
+    closeAll(t.closest('details.nc-calc-menu'));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
+  // нова сторінка у вікні (вибір у списку, «Попередній / Наступний», посилання всередині) — показуємо її згори
+  // (17.12.2026, прохання користувачки); посилання з #якорем гортає до свого місця сам браузер
+  function toTop() {
+    var m = document.querySelector('[data-testid="stMain"]');
+    if (m) m.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+  window.ncCalcTop = toTop;
+  // посилання з #якорем: вікно росте за вмістом і саме не гортається, тож гортаємо сторінку застосунку до пункту
+  // (після того, як fit підігнав висоту; удруге — якщо висота змінилася пізніше)
+  function toAnchor(f) {
+    try {
+      var id = decodeURIComponent(f.contentWindow.location.hash.slice(1));
+      var el = id && f.contentDocument.getElementById(id);
+      if (!el) return false;
+      var go = function () {
+        fit();
+        var m = document.querySelector('[data-testid="stMain"]');
+        var y = el.getBoundingClientRect().top + f.getBoundingClientRect().top - 90;
+        if (m) m.scrollTop += y; else window.scrollBy(0, y);
+      };
+      go(); setTimeout(go, 450);
+      return true;
+    } catch (err) { return false; }
+  }
+  document.addEventListener('load', function (e) {
+    var f = e.target;
+    if (!f || f.tagName !== 'IFRAME' || !f.closest('.st-key-nc_calc_frame')) return;
+    try {
+      f.contentWindow.addEventListener('hashchange', function () { toAnchor(f); });
+    } catch (err) {}
+    if (!toAnchor(f)) toTop();
+  }, true);
+  function fit() {
+    document.querySelectorAll('.st-key-nc_calc_frame iframe').forEach(function (f) {
+      try {
+        var d = f.contentDocument;
+        if (!d || !d.documentElement || !d.body) return;
+        // за вмістом body: висота html не менша за саме вікно, тож після переходу з довгої сторінки на коротшу
+        // (бібліотека, 16.12.2026) вікно лишалося б високим і з порожнечею внизу
+        var h = Math.ceil(d.body.getBoundingClientRect().bottom + ((d.defaultView && d.defaultView.scrollY) || 0));
+        if (h > 0 && Math.abs(f.offsetHeight - h) > 2) {
+          f.style.setProperty('height', h + 'px', 'important');
+          // обгортки Streamlit тримають висоту з st.iframe(height=…) — відпускаємо до вмісту
+          for (var el = f.parentElement; el && !el.classList.contains('st-key-nc_calc_frame'); el = el.parentElement) {
+            el.style.setProperty('height', 'auto', 'important');
+            el.style.setProperty('max-height', 'none', 'important');
+          }
+        }
+      } catch (err) {}
+    });
+  }
+  // ширина правої частини шапки (список, тема, меню): прокрутили сторінку — зірка «Думка дня» стає ліворуч від неї
+  function slot() {
+    var el = document.querySelector('.st-key-nc_menu_slot');
+    if (!el) return;
+    var w = Math.round(window.innerWidth - el.getBoundingClientRect().left);
+    if (w > 0) document.documentElement.style.setProperty('--nc-slot-w', w + 'px');
+  }
+  setInterval(function () { fit(); slot(); }, 400);
+  window.addEventListener('resize', slot);
+  document.addEventListener('load', fit, true);
+})();
+</script>"""
 
 # Клік ловимо на всій сторінці: кнопки Streamlit домальовує вже після запуску скрипту. У тексті скрипту не
 # повинно бути HTML-тегів — інакше Streamlit його мовчки не запустить (test_14).
@@ -124,15 +386,22 @@ SCRIPT = """<script>
     }
     if (open) {
       setTimeout(function () {
-        var first = document.querySelector('.st-key-nc_menu .nc-menu-close');
+        var first = document.querySelector('.st-key-nc_menu_pages button');
         if (first) first.focus({preventScroll: true});
       }, 60);
     }
   }
   window.ncMenuClose = function () { if (isOpen()) setOpen(false); };
+  // «Думка дня» (11.12.2026, правка користувачки): клік будь-де поза зіркою й хмаринкою закриває хмаринку
+  function closeThought(except) {
+    document.querySelectorAll('details.nc-thought[open]').forEach(function (d) {
+      if (d !== except) d.removeAttribute('open');
+    });
+  }
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    closeThought(t.closest('details.nc-thought'));
     if (t.closest('[data-nc-menu]')) { e.preventDefault(); setOpen(!isOpen()); return; }
     if (t.closest('[data-nc-menu-close]') || t.id === 'nc-menu-scrim') { setOpen(false); return; }
     if (t.closest('[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"]')) {
@@ -144,6 +413,7 @@ SCRIPT = """<script>
     }
   }, true);
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeThought(null);
     if (e.key === 'Escape' && isOpen() && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
       setOpen(false);
       var b = document.querySelector('[data-nc-menu]');
@@ -173,6 +443,22 @@ SCRIPT = """<script>
 MONO = brand.MONO
 WIDTH = "min(380px, 92vw)"
 CSS = f"""<style>
+/* ☀️ / 🌙 у шапці ліворуч від меню (11.12.2026): лише значки, назва — у підказці й для читачів екрана */
+.st-key-nc_menu_slot {{ gap: .5rem !important; }}
+/* ☀️ / 🌙 і кнопка меню — на одній лінії (15.12.2026): обидва в одному st.html, тож вирівнюємо самі */
+.st-key-nc_menu_slot [data-testid="stHtml"] {{ display: flex; align-items: center; gap: .5rem; }}
+.st-key-nc_menu_slot .nc-theme-switch {{ border-radius: 999px; padding: 2px; gap: 2px; border-color: {var("soft-line")};
+  box-shadow: 0 2px 8px rgba(0,0,0,.08); }}
+.st-key-nc_menu_slot .nc-theme-btn {{ width: 2.2rem; height: 2.2rem; min-height: 0; padding: 0; justify-content: center;
+  border-radius: 50%; font-size: 1.05rem; line-height: 1; }}
+.st-key-nc_menu_slot .nc-theme-word {{ position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }}
+.st-key-nc_menu_slot .nc-theme-btn:not(.nc-on) .nc-theme-icon {{ opacity: .55; filter: grayscale(.4); }}
+.st-key-nc_menu_slot .nc-theme-btn:hover .nc-theme-icon {{ opacity: 1; filter: none; }}
+@media (max-width: 640px) {{
+  .st-key-nc_menu_slot {{ gap: .3rem !important; }}
+  .st-key-nc_menu_slot .nc-theme-btn {{ width: 1.95rem; height: 1.95rem; font-size: .95rem; }}
+}}
 /* кнопка «☰ Меню» в шапці праворуч */
 .nc-menu-btn {{ display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
   padding: 0; border-radius: 50%; border: 1px solid {var("soft-line")}; background: {var("card")}; color: {var("ink")};
@@ -193,7 +479,7 @@ CSS = f"""<style>
 .st-key-nc_menu {{ position: fixed !important; top: 3.5rem; right: 0; bottom: 0; width: {WIDTH} !important;
   z-index: 999988; overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1.1rem 2.2rem;
   gap: .55rem !important; flex-wrap: nowrap !important;
-  background: {var("rail")}; border-left: 1px solid {var("line")}; box-shadow: -14px 0 34px rgba(0,0,0,.18);
+  background: {var("drop")}; border-left: 1px solid {var("line")}; box-shadow: -14px 0 34px rgba(0,0,0,.18);
   transform: translateX(104%); visibility: hidden; transition: transform .28s ease, visibility 0s linear .28s; }}
 .nc-menu-open .st-key-nc_menu {{ transform: none; visibility: visible; transition: transform .28s ease; }}
 /* місце контейнера в потоці сторінки не лишає проміжку */
@@ -225,6 +511,81 @@ CSS = f"""<style>
 .st-key-nc_menu_pages [data-testid="stElementContainer"] {{ width: 100% !important; }}
 .st-key-nc_menu .nc-theme-big {{ grid-template-columns: 1fr 1fr; }}
 .st-key-nc_menu .nc-theme-big .nc-theme-btn {{ padding: .6rem .7rem; }}
+/* «Калькулятори й календарі» в шапці (15.12.2026): кнопка-пігулка, як перемикач теми, і випадний список */
+.nc-calc-menu {{ position: relative; }}
+.nc-calc-btn {{ list-style: none; display: inline-flex; align-items: center; gap: .4rem; height: 2.3rem;
+  padding: 0 .8rem 0 .65rem; border: 1px solid {var("soft-line")}; border-radius: 999px; cursor: pointer;
+  color: {var("ink")}; font-size: .86rem; white-space: nowrap; user-select: none; background: transparent; }}
+.nc-calc-btn::-webkit-details-marker {{ display: none; }}
+.nc-calc-btn:hover, .nc-calc-menu[open] > .nc-calc-btn {{ border-color: {var("accent")}; color: {var("accent")}; }}
+.nc-calc-btn:focus-visible {{ outline: 2px solid {var("accent")}; outline-offset: 2px; }}
+.nc-calc-ico {{ flex: 0 0 auto; width: 18px; height: 18px; background: {var("accent")};
+  -webkit-mask: url("data:image/svg+xml;utf8,{CALC_ICON_SVG}") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,{CALC_ICON_SVG}") center / contain no-repeat; }}
+.nc-calc-short {{ display: none; }}
+.nc-lib-ico {{ -webkit-mask-image: url("data:image/svg+xml;utf8,{LIB_ICON_SVG}");
+  mask-image: url("data:image/svg+xml;utf8,{LIB_ICON_SVG}"); }}
+.nc-calc-panel.nc-lib-panel {{ width: min(540px, 94vw); }}
+.nc-lib-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; padding: 0 .25rem .2rem; }}
+/* плитки (правка користувачки 16.12.2026): свій фон кожному пункту — стихія знака, планета, дім; від кольорів теми */
+.nc-lib-tile {{ --t: {var("accent")}; display: flex !important; align-items: center; gap: .4rem;
+  padding: .36rem .45rem !important; font-size: .86rem !important; border-radius: 9px !important;
+  background: color-mix(in srgb, var(--t) 16%, {var("drop")});
+  border: 1px solid color-mix(in srgb, var(--t) 28%, transparent); }}
+.nc-lib-tile:hover {{ background: color-mix(in srgb, var(--t) 24%, {var("drop")}) !important;
+  border-color: var(--t); }}
+.nc-lib-tile .lib-mark {{ flex: 0 0 auto; width: 1.45rem; height: 1.45rem; display: grid; place-items: center;
+  border-radius: 999px; background: color-mix(in srgb, var(--t) 22%, transparent); color: var(--t);
+  font: 1rem "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif; }}
+.nc-lib-tile.t-house .lib-mark {{ font: 600 .78rem "IBM Plex Mono", ui-monospace, Consolas, monospace; }}
+.nc-lib-tile .lib-name {{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.nc-lib-tile.t-fire {{ --t: #e07a4f; }} .nc-lib-tile.t-earth {{ --t: #c49a3c; }}
+.nc-lib-tile.t-air {{ --t: #9a84e0; }} .nc-lib-tile.t-water {{ --t: #3fa0cf; }}
+.nc-lib-tile.t-house {{ --t: {var("muted")}; }}
+.nc-lib-tile[aria-current] {{ border-color: var(--t); box-shadow: inset 3px 0 0 var(--t) !important; }}
+.nc-calc-chev {{ width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s; }}
+.nc-calc-menu[open] .nc-calc-chev {{ transform: translateY(1px) rotate(225deg); }}
+.nc-calc-panel {{ position: absolute; right: 0; top: calc(100% + .45rem); width: min(330px, 92vw); z-index: 1000000;
+  max-height: calc(100vh - 5rem); overflow: auto; background: {var("drop")}; border: 1px solid {var("line")};
+  border-radius: 14px; padding: .35rem; box-shadow: 0 14px 40px rgba(0,0,0,.18); display: flex; flex-direction: column; }}
+.nc-calc-group {{ margin: .45rem .7rem .2rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+  color: {var("muted")}; }}
+.nc-calc-link {{ display: block; padding: .5rem .7rem; border-radius: 9px; color: {var("ink")} !important;
+  text-decoration: none !important; font-size: .93rem; }}
+.nc-calc-link:hover {{ background: {var("soft2")}; color: {var("accent")} !important; }}
+.nc-calc-link[aria-current] {{ background: {var("current")}; color: {var("accent")} !important;
+  box-shadow: inset 3px 0 0 {var("accent")}; }}
+.nc-calc-link:focus-visible {{ outline: 2px solid {var("accent")}; outline-offset: 1px; }}
+.nc-calc-all {{ margin-top: .3rem; border-top: 1px solid {var("line")}; border-radius: 0 0 9px 9px; padding-top: .6rem; }}
+.nc-calc-all::after {{ content: " →"; color: {var("accent")}; }}
+/* вузька шапка — коротке слово, ще вужча — лише значок */
+@container nc-top (max-width: 860px) {{ .nc-calc-word {{ display: none; }} .nc-calc-short {{ display: inline; }} }}
+@container nc-top (max-width: 600px) {{
+  .nc-calc-short, .nc-calc-chev {{ display: none; }}
+  .nc-calc-btn {{ width: 2.2rem; padding: 0; justify-content: center; }}
+  .nc-calc-panel {{ position: fixed; top: 3.4rem; right: .5rem; left: .5rem; width: auto; }}
+  .nc-lib-grid {{ grid-template-columns: repeat(3, 1fr); }}
+  .nc-calc-panel.nc-lib-panel {{ width: auto; }}
+}}
+/* прокручена сторінка: зірка «Думка дня» в шапці — ліворуч від списку, теми й меню (--nc-slot-w ставить
+   CALC_SCRIPT); назва сайту звужується, щоб зірка її не накривала */
+html.nc-scrolled .nc-thought {{ right: calc(var(--nc-slot-w, 10.2rem) + .8rem); }}
+html.nc-scrolled .st-key-nc_topbar .nc-brand {{ max-width: calc(100vw - var(--nc-side, 0px) - var(--nc-slot-w, 10.2rem) - 6.6rem);
+  overflow: hidden; }}
+@media (max-width: 640px) {{
+  html.nc-scrolled .st-key-nc_topbar .nc-brand {{ max-width: calc(100vw - var(--nc-slot-w, 8.6rem) - 6rem); }}
+}}
+/* прихована кнопка кожної сторінки: її натискає клік у списку (CALC_SCRIPT) */
+.st-key-nc_calcbtns, [data-testid="stLayoutWrapper"]:has(> .st-key-nc_calcbtns) {{ display: none !important; }}
+/* сторінка калькулятора на місці кроку: прозоре вікно без рамки, висота — за вмістом */
+.st-key-nc_calc_frame {{ background: {var("page")}; border: 1px solid {var("line")}; border-radius: 18px; padding: 1.4rem 2rem;
+  -webkit-backdrop-filter: blur(3px) saturate(1.15); backdrop-filter: blur(3px) saturate(1.15); }}
+[data-testid="stColumn"]:has(.st-key-nc_stepbar) .st-key-nc_calc_frame {{ background: none; border: 0; padding: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }}
+.nc-tight .st-key-nc_calc_frame {{ padding: 1rem .8rem; }}
+.st-key-nc_calc_frame iframe {{ display: block; width: 100%; border: 0; background: transparent;
+  color-scheme: normal; }}
 .nc-menu-note {{ margin: .3rem 0 0; font-size: .78rem; color: {var("muted")}; }}
 @media (max-width: 640px) {{
   .st-key-nc_menu {{ top: 3.3rem; }}

@@ -247,6 +247,20 @@ def state_on(c, day):
     return template.format(date=fmt_day(until, day))
 
 
+def card_key(c):
+    """data-nc-key картки циклу: на нього ведуть посилання зі списку «На обрану дату» й зі смуги (15.12.2026)."""
+    return f"retro-{c['planet']}-{c['sr']['day'].isoformat()}"
+
+
+def _go(key, inner, cls="", title=""):
+    """Посилання на картку циклу на тій самій сторінці (cards.LINK_SCRIPT гортає й підсвічує, 15.12.2026)."""
+    import html as H
+    import texts_retro as TR
+    tip = f' title="{H.escape(title)}"' if title else ""
+    return (f'<a class="nc-link nc-rt-go{cls}" href="#" data-nc-step="{H.escape(TR.TITLE)}" '
+            f'data-nc-to="{H.escape(key)}"{tip}>{inner}</a>')
+
+
 def page(day, natal=None):
     """Дані кроку «Календар ретроградності»: {"start", "end", "cycles", "now": [(планета, стан)], "items"}."""
     import texts_retro as TR
@@ -254,6 +268,7 @@ def page(day, natal=None):
     cs = cycles(day, end, natal)
     now = [(c["planet"], state_on(c, day)) for c in sorted(cs, key=lambda c: PLANETS.index(c["planet"]))
            if state_on(c, day)]
+    now_keys = {c["planet"]: card_key(c) for c in cs if state_on(c, day)}     # «На обрану дату» → картка циклу
     items, first, last = [], {}, {}     # перший цикл планети на сторінці: ритм і поради — лише там, далі — посилання
     for c in sorted(cs, key=lambda c: (c["pre"]["moment"], PLANETS.index(c["planet"]))):
         p, name = c["planet"], TR.NAME[c["planet"]]
@@ -275,7 +290,7 @@ def page(day, natal=None):
                                                                               sd=fmt_day(c["sd"]["day"])),
                       "state": state_on(c, day), "past": c["post"]["day"] < day, "rows": rows, "text": text,
                       "advice": tips})
-    return {"start": day, "end": end, "cycles": cs, "now": now, "items": items}
+    return {"start": day, "end": end, "cycles": cs, "now": now, "now_keys": now_keys, "items": items}
 
 
 def search_section(data):
@@ -312,8 +327,11 @@ def page_html(data, today=None, stars=None):
     # що зараз
     out.append(f'<h3 class="nc-rt-h">{H.escape(TR.NOW_TITLE)}: {H.escape(fmt_day(start))}</h3>')
     if data["now"]:
-        out.append('<ul class="nc-rt-now">' + "".join(f'<li><b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}</li>'
-                                                      for p, s in data["now"]) + "</ul>")
+        keys = data.get("now_keys", {})
+        out.append('<ul class="nc-rt-now">' + "".join(
+            "<li>" + (_go(keys[p], f"<b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}", title=TR.GO_HINT)
+                      if p in keys else f"<b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}") + "</li>"
+            for p, s in data["now"]) + "</ul>")
     else:
         out.append(f"<p>{H.escape(TR.NOW_NONE)}</p>")
     # смуга
@@ -339,12 +357,14 @@ def page_html(data, today=None, stars=None):
                     continue
                 left, right = x(a), x(b)
                 tip = f"{TR.NAME[p]}: {dict(TR.LEGEND)[kind]}, {fmt_day(a)} — {fmt_day(b)}"
-                segs.append(f'<i class="nc-rt-seg nc-rt-{kind}" style="left:{left:.2f}%;width:{max(right - left, .4):.2f}%"'
-                            f' title="{H.escape(tip)}"></i>')
+                segs.append(_go(card_key(c), "", f" nc-rt-seg nc-rt-{kind}", tip + ". " + TR.GO_HINT)
+                            .replace(">", f' style="left:{left:.2f}%;width:{max(right - left, .4):.2f}%" '
+                                          f'aria-label="{H.escape(tip)}">', 1))
             for key, mark in (("sr", "℞"), ("sd", "D")):
                 d = c[key]["day"]
                 if start <= d <= end:
-                    segs.append(f'<b class="nc-rt-st" style="left:{x(d):.2f}%" title="{H.escape(fmt_day(d))}">{mark}</b>')
+                    segs.append(_go(card_key(c), mark, " nc-rt-st", fmt_day(d) + ". " + TR.GO_HINT)
+                                .replace(">", f' style="left:{x(d):.2f}%">', 1))
         if today is not None and start <= today <= end:
             segs.append(f'<i class="nc-rt-today" style="left:{x(today):.2f}%"></i>')
         out.append(f'<div class="nc-rt-row"><span class="nc-rt-name">{H.escape(TR.NAME[p])}</span>'
@@ -359,8 +379,7 @@ def page_html(data, today=None, stars=None):
         rows = "".join(f'<li class="nc-rt-r{i}">{H.escape(r)}</li>' for i, r in enumerate(it["rows"]))
         text = "".join(f"<p>{bold(t)}</p>" for t in it["text"])
         adv = "" if it["past"] else "".join(f'<p class="nc-rt-adv">{bold(a)}</p>' for a in it["advice"])
-        card = (f'<div class="nc-rt-card{" nc-rt-dim" if it["past"] else ""}" data-nc-key="retro-{it["planet"]}-'
-                f'{it["cycle"]["sr"]["day"].isoformat()}"><h4>℞ {H.escape(it["title"])} {badge}</h4>'
+        card = (f'<div class="nc-rt-card{" nc-rt-dim" if it["past"] else ""}" data-nc-key="{card_key(it["cycle"])}"><h4>℞ {H.escape(it["title"])} {badge}</h4>'
                 f'<ul class="nc-rt-rows">{rows}</ul>{text}{adv}</div>')
         if stars is None:
             card = card.replace(">", f' data-nc-id="{uid}">', 1)
@@ -410,6 +429,13 @@ def _css():
 .nc-rt-rows li {{ margin: .1rem 0; }}
 .nc-rt-r1, .nc-rt-r2 {{ font-weight: 600; color: {ink}; }}
 .nc-rt-adv {{ padding-left: .1rem; }}
+.nc-rt a.nc-rt-go, .nc-rt a.nc-rt-go:visited {{ color: inherit; text-decoration: none; }}
+.nc-rt .nc-rt-now a.nc-rt-go {{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: {accent}; }}
+.nc-rt .nc-rt-now a.nc-rt-go:hover {{ text-decoration-thickness: 2px; }}
+a.nc-rt-seg, a.nc-rt-st {{ cursor: pointer; }}
+a.nc-rt-seg:hover, a.nc-rt-seg:focus-visible {{ outline: 2px solid {ink}; outline-offset: 1px; }}
+.nc-rt a.nc-rt-st, .nc-rt a.nc-rt-st:visited {{ color: {ink}; }}
 .nc-rt-note {{ font-size: .82rem; color: {muted}; margin-top: .6rem; }}
 @media (max-width: 640px) {{
   .nc-rt-row {{ grid-template-columns: 3.6rem 1fr; }}

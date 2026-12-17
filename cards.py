@@ -21,6 +21,7 @@ from site_theme import var
 ACCENT, INK, TEXT, MUTED, LINE, CARD = (var("accent"), var("ink"), var("text"), var("muted"), var("line"),
                                         var("card"))
 SOFT, SOFT2, SOFT_LINE, IMAGE = var("soft"), var("soft2"), var("soft-line"), var("image")
+DROP = var("drop")              # непрозоре тло випадних блоків (на сайті картки напівпрозорі)
 SIDEBAR_BG = var("sidebar")     # світле значення = secondaryBackgroundColor у [theme.light] config.toml
 MONO = "'IBM Plex Mono', ui-monospace, Consolas, monospace"
 SYMBOL_FONT ="'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif"
@@ -48,6 +49,9 @@ PAGE_CSS = f"""<style>
 .nc-steps-title {{ font-weight: 600; margin-bottom: .35rem; }}
 .nc-steps ul {{ margin: 0; padding-left: 1.1rem; }}
 .nc-steps li {{ margin: .3rem 0; line-height: 1.55; }}
+/* «Що можна зробити:» і перша порада — на одному рядку (15.12.2026): однакова висота рядка, без відступу над першою */
+.nc-steps-title {{ line-height: 1.55; white-space: nowrap; }}
+.nc-steps li:first-child {{ margin-top: 0; }}
 
 /* --- анімації: м'які й короткі; для тих, хто вимкнув рух у системі, — без них --- */
 @keyframes ncRise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
@@ -221,6 +225,34 @@ details.nc-why > summary:hover {{ color: {ACCENT}; }}
 .nc-wheel-map a.nc-spot-aspect {{ width: 2.4%; height: 2.4%; z-index: 1; }}
 .nc-wheel-map a.nc-spot:hover, .nc-wheel-map a.nc-spot:focus-visible {{
   box-shadow: 0 0 0 2px {ACCENT}; background: color-mix(in srgb, {ACCENT} 18%, transparent); outline: none; }}
+.nc-wheel-map a.nc-spot-mirror, .nc-wheel-map a.nc-spot-pop {{ width: 2.4%; height: 2.4%; z-index: 1; }}
+/* лінія аспекту натискається на всю довжину (12.12.2026: «не всі аспекти клікабельні»); точки й номери — вище */
+.nc-wheel-map a.nc-wheel-open {{ position: absolute; inset: 0; border-radius: 50%; cursor: pointer; z-index: 2; }}
+.nc-wheel-map a.nc-wheel-open:hover, .nc-wheel-map a.nc-wheel-open:focus-visible {{
+  box-shadow: 0 0 0 3px {ACCENT}; outline: none; }}
+.nc-wheel-map a.nc-spot-line {{ position: absolute; height: 10px; margin-top: -5px; transform-origin: 0 50%;
+  border-radius: 5px; cursor: pointer; z-index: 1; text-decoration: none; }}
+.nc-wheel-map a.nc-spot-line:hover, .nc-wheel-map a.nc-spot-line:focus-visible {{
+  background: color-mix(in srgb, {ACCENT} 28%, transparent); outline: none; }}
+/* опис аспекту без окремого пункту — картка просто на колі */
+.nc-wheel-pop {{ display: none; position: absolute; left: 4%; right: 4%; bottom: 3%; z-index: 5; max-height: 62%;
+  overflow: auto; background: {DROP}; color: {TEXT}; border: 1px solid {LINE}; border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.18); padding: .7rem 2.2rem .75rem .95rem; font-size: .9rem; line-height: 1.5;
+  text-align: left; }}
+.nc-wheel-pop.nc-on {{ display: block; }}
+.nc-wheel-pop .nc-pop-title {{ font-weight: 600; margin: 0 0 .35rem; color: {INK}; }}
+.nc-wheel-pop p {{ margin: 0; }}
+.nc-wheel-pop .nc-pop-x {{ position: absolute; top: .35rem; right: .45rem; border: 0; background: none;
+  font-size: 1.25rem; line-height: 1; color: {MUTED}; cursor: pointer; padding: .2rem .35rem; }}
+.nc-wheel-pop .nc-pop-x:hover {{ color: {ACCENT}; }}
+/* «Назад до кола» після переходу з кола на текст (12.12.2026) */
+#nc-back-wheel {{ position: fixed; left: 50%; transform: translateX(-50%); bottom: 4.6rem; z-index: 60;
+  display: flex; align-items: center; gap: .1rem; background: {ACCENT}; color: #fff; border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.22); font-size: .92rem; font-weight: 600; }}
+#nc-back-wheel button {{ background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+  padding: .55rem .5rem .55rem 1rem; }}
+#nc-back-wheel button.nc-bw-x {{ padding: .55rem .85rem .55rem .35rem; opacity: .8; font-size: 1.05rem; }}
+#nc-back-wheel button.nc-bw-x:hover {{ opacity: 1; }}
 .nc-wheel-hint {{ text-align: center; font-size: .85rem; color: {MUTED}; margin: .45rem 0 0; }}
 .nc-wheel img {{ width: 100%; height: auto; display: block; border-radius: 12px; background: #fbf8f2;
   box-shadow: 0 1px 2px rgba(43,47,58,.04), 0 4px 14px rgba(43,47,58,.05); }}
@@ -293,21 +325,49 @@ def reading_guide_html(labels):
             '(☰ угорі праворуч).</div></details>')
 
 
-def wheel_html(svg, small=False, spots=None, hint=None):
+def wheel_html(svg, small=False, spots=None, hint=None, home=None, open_step=None):
     """Колесо як картинка (data-URI): масштабується по ширині екрана, без порожнечі під собою.
     st.html вирізає вбудований SVG, а <img> — ні; стилі всередині SVG при цьому працюють.
     spots (wheel_map.spots) — прозорі точки-посилання поверх картинки: планета, номер дому, лінія аспекту
-    відкривають свій текст (LINK_SCRIPT, як посилання в тексті)."""
+    відкривають свій текст (LINK_SCRIPT, як посилання в тексті); «line» — уся лінія аспекту, «pop» — опис
+    аспекту без окремого пункту карткою на колі (WHEEL_SCRIPT). home — ключ кроку з цим колом: туди веде
+    кнопка «Назад до кола» після переходу на текст. open_step — назва кроку: усе коло — одне посилання на нього
+    (мале коло «Портрета» веде на «Коло й таблиці», 15.12.2026)."""
     import base64
     data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-    links = "".join(
-        f'<a class="nc-link nc-spot nc-spot-{s["kind"]}" href="#" data-nc-step="{html.escape(s["step"])}" '
-        f'data-nc-to="{html.escape(s["key"])}" style="left:{s["x"]:.2f}%;top:{s["y"]:.2f}%" '
-        f'title="{html.escape(s["label"])} — відкрити текст" aria-label="{html.escape(s["label"])} — відкрити текст"></a>'
-        for s in spots or ())
+    links, pops = [], {}
+    for s in spots or ():
+        name = html.escape(s["label"])
+        if s.get("pop"):
+            n = pops.setdefault(s["key"], (len(pops), s["pop"]))[0]
+            target = f'href="#" data-nc-pop="{n}"'
+            cls = "nc-pop-link"
+            title = f"{name} — відкрити опис"
+        else:
+            target = (f'href="#" data-nc-step="{html.escape(s["step"])}" data-nc-to="{html.escape(s["key"])}"')
+            cls = "nc-link"
+            title = f"{name} — відкрити текст"
+        if s["kind"] == "line":
+            links.append(f'<a class="{cls} nc-spot-line" {target} style="left:{s["x"]:.2f}%;top:{s["y"]:.2f}%;'
+                         f'width:{s["length"]:.2f}%;transform:rotate({s["angle"]:.1f}deg)" title="{title}" '
+                         f'aria-label="{title}"></a>')
+        else:
+            links.append(f'<a class="{cls} nc-spot nc-spot-{s["kind"]}" {target} '
+                         f'style="left:{s["x"]:.2f}%;top:{s["y"]:.2f}%" title="{title}" aria-label="{title}"></a>')
+    cards_ = "".join(
+        f'<div class="nc-wheel-pop" data-nc-pop-id="{n}" role="dialog" aria-label="{html.escape(t)}">'
+        f'<button type="button" class="nc-pop-x" aria-label="Закрити">×</button>'
+        f'<p class="nc-pop-title">{title_html(t)}</p><p>{html.escape(text)}</p></div>'
+        for n, (t, text) in pops.values())
     note = f'<p class="nc-wheel-hint">{html.escape(hint)}</p>' if spots and hint else ""
-    return (f'<div class="nc-wheel{" nc-wheel-small" if small else ""}{" nc-wheel-map" if spots else ""}">'
-            f'<img src="data:image/svg+xml;base64,{data}" alt="Колесо карти">{links}</div>{note}')
+    home_attr = f' data-nc-wheel-home="{html.escape(home)}"' if home and spots else ""
+    if open_step:
+        tip = html.escape(f"Відкрити «{open_step}»")
+        links.append(f'<a class="nc-link nc-wheel-open" href="#" data-nc-step="{html.escape(open_step)}" '
+                     f'title="{tip}" aria-label="{tip}"></a>')
+    return (f'<div class="nc-wheel{" nc-wheel-small" if small else ""}{" nc-wheel-map" if spots or open_step else ""}"'
+            f'{home_attr}>'
+            f'<img src="data:image/svg+xml;base64,{data}" alt="Колесо карти">{"".join(links)}{cards_}</div>{note}')
 
 _BADGE = re.compile(r"\s*\((найсильніший дім|сильний дім)\)\s*$")
 
@@ -806,11 +866,13 @@ if (!window.__ncYears) {
 }
 </script>"""
 
+# Тло — непрозоре var('drop') (17.12.2026, баг з картинки користувачки): var('page') «скло» з 11.12.2026 робить
+# напівпрозорим (site_theme.GLASS), і крізь сітку років просвічували числа днів календаря.
 YEARS_CSS = f"""<style>
 .nc-years {{ position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; overflow-y: auto;
-  overscroll-behavior: contain; padding: 0 .5rem .5rem; background: {var('page')}; border-radius: 0 0 12px 12px; }}
+  overscroll-behavior: contain; padding: 0 .5rem .5rem; background: {var('drop')}; border-radius: 0 0 12px 12px; }}
 .nc-years.nc-busy {{ opacity: .55; cursor: progress; }}
-.nc-years-head {{ position: sticky; top: 0; padding: .35rem .2rem .2rem; background: {var('page')};
+.nc-years-head {{ position: sticky; top: 0; padding: .35rem .2rem .2rem; background: {var('drop')};
   font-family: {MONO}; font-size: .68rem; letter-spacing: .08em; color: {MUTED}; }}
 .nc-years-row {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }}
 .nc-years button {{ min-height: 2rem; padding: 0; border: 0; border-radius: 8px; background: none; color: {INK};
@@ -868,8 +930,10 @@ document.querySelectorAll('.bar[data-key]').forEach(function (bar) {
     var doc = window.parent.document, key = bar.getAttribute('data-key'), name = bar.getAttribute('data-tab');
     // розділ зі списком — вкладка або (з 25.11.2026) пункт маршруту в лівій панелі; список з'являється не одразу,
     // тож шукаємо потрібний пункт кілька секунд
-    var tab = Array.prototype.find.call(doc.querySelectorAll('[role="tab"], .st-key-nc_route button'), function (t) {
-      return (t.offsetParent !== null || t.closest('.st-key-nc_route')) && t.innerText.trim() === name;
+    // 15.12.2026: підкроки транзитів об'єднано, і пункт маршруту схований у згорнутому розділі — тому ще й
+    // приховані кнопки переходу nc_jump (там є і старі назви, і «Небо на обрану дату»)
+    var tab = Array.prototype.find.call(doc.querySelectorAll('[role="tab"], .st-key-nc_route button, .st-key-nc_jump button'), function (t) {
+      return (t.offsetParent !== null || t.closest('.st-key-nc_route') || t.closest('.st-key-nc_jump')) && t.innerText.trim() === name;
     });
     try { window.parent.sessionStorage.setItem('ncFlashKey', key); } catch (e) {}
     if (tab) tab.click();
@@ -929,24 +993,15 @@ def timeline_frame(title, svg, dark=False):
 # --- «Маршрут + Обсерваторія» (24.11.2026): ліва панель з кроками читання, один розділ на сторінці ----------
 def _rail_phone(scope=""):
     """Телефон (10.12.2026, зауваження користувачки): верх лівої панелі — не чотири великі рядки над кроком, а
-    два компактні: «+» (нова карта, лише значок) поруч із карткою карти, далі «Ваші карти» й «Обране» поруч; під ними —
+    два компактні: картка карти, далі «Ваші карти», «+» і зірочка «Обране» в одному рядку (11.12.2026); під ними —
     список кроків. Розгорнуте згортання займає весь рядок. Кнопки PDF — коротким «PDF» у рядку з «Коротко / Повністю»."""
-    hidden = "position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;"
     return f"""
   {scope}.st-key-nc_rail {{ flex-direction: row !important; flex-wrap: wrap !important; gap: .4rem !important;
     padding: .55rem .55rem .6rem !important; }}
   {scope}.st-key-nc_rail > * {{ flex: 1 1 100% !important; min-width: 0 !important; width: auto !important; }}
-  {scope}.st-key-nc_rail > :has(> .st-key-nc_newbar) {{ flex: 0 0 2.75rem !important; }}
-  {scope}.st-key-nc_rail > :has(.st-key-history_pick) {{ flex: 1 1 calc(100% - 3.25rem) !important; }}
-  {scope}.st-key-nc_rail > :has(> .st-key-nc_charts), {scope}.st-key-nc_rail > :has(> .st-key-nc_favs) {{
-    flex: 1 1 40% !important; }}
   {scope}.st-key-nc_rail > :has(details[open]) {{ flex: 1 1 100% !important; }}
-  {scope}.st-key-nc_newbar button {{ min-height: 2.5rem; padding: 0; width: 2.75rem; }}
-  {scope}.st-key-nc_newbar button p {{ {hidden} }}
+  {scope}.st-key-nc_newbar button {{ min-height: 2.5rem; }}
   {scope}.st-key-nc_rail details > summary {{ min-height: 2.5rem; }}
-  {scope}.st-key-nc_rail > :has(> .st-key-nc_charts) summary p,
-  {scope}.st-key-nc_rail > :has(> .st-key-nc_favs) summary p {{ white-space: nowrap; overflow: hidden;
-    text-overflow: ellipsis; }}
   {scope}.st-key-nc_tools {{ flex-wrap: nowrap !important; }}
   {scope}.st-key-pdf_make button p, {scope}.st-key-pdf_get button p {{ font-size: 0 !important; }}
   {scope}.st-key-pdf_make button p::after {{ content: "PDF"; font-size: .9rem; }}
@@ -961,21 +1016,89 @@ def _rail_above(scope=""):
   {scope}.st-key-nc_route_mobile {{ display: flex !important; }}
   {scope}.st-key-nc_route {{ display: none !important; }}
   {scope}.st-key-nc_route_mobile [data-baseweb="select"] > div {{ border-color: {ACCENT}; font-weight: 600; }}
-  {scope}[data-testid="stColumn"]:has(.st-key-nc_rail) {{ position: static !important; top: auto !important; }}
+  {scope}[data-testid="stColumn"]:has(.st-key-nc_rail) {{ position: relative !important; top: auto !important;
+    z-index: 6; }}      /* випадне «Ваші карти» / «Обране» — поверх блоку з текстом нижче */
   {scope}.st-key-nc_rail {{ max-height: none !important; overflow: visible !important; }}
-  {scope}.st-key-nc_rail > :has(> .st-key-nc_newbar) {{ position: static; margin: 0; padding: 0;
-    box-shadow: none; }}"""
+"""
 
+
+# Ліва панель карти — біля лівого краю екрана, як «Небо сьогодні» (11.12.2026, правка користувачки: «щоб вона
+# прилягала до лівого боку екрану, займала менше місця і могла згортатись; блок з основним текстом — ширшим»).
+# Колонку панелі вийнято з ряду (position: fixed), тож колонка з текстом займає весь ряд; сам вміст сторінки
+# починається праворуч від панелі (або по центру, якщо місця вистачає). Згортання — вкладка RAIL_DOCK_SCRIPT
+# (клас nc-rail-closed на <html>, пам'ять у браузері). На телефоні й у вузькому вмісті (nc-narrow) панель, як і
+# раніше, — звичайний блок над текстом.
+RAIL_W = 272           # px — ширина панелі біля краю
+_DOCK = 'html:not(.nc-narrow)'
+_ROW = '[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-nc_rail)'
+RAIL_DOCK_CSS = f"""
+:root {{ --nc-rail-w: {RAIL_W}px; }}
+#nc-rail-tab {{ display: none; }}
+@media (min-width: 641px) {{
+  {_DOCK} [data-testid="stColumn"]:has(.st-key-nc_rail) {{ position: fixed !important; top: 3.55rem !important;
+    left: var(--nc-side, 0px); width: var(--nc-rail-w) !important; min-width: 0 !important; max-width: none !important;
+    flex: none !important; z-index: 40; transition: transform .3s ease, visibility .3s; }}
+  {_DOCK} .st-key-nc_rail {{ max-height: calc(100vh - 3.55rem - .7rem) !important; border-left: 0;
+    border-radius: 0 14px 14px 0; padding-left: .75rem; box-shadow: 4px 0 18px rgba(0,0,0,.08); }}
+  {_DOCK} {_ROW} > [data-testid="stColumn"]:not(:has(.st-key-nc_rail)) {{ flex: 1 1 100% !important;
+    width: 100% !important; max-width: 100% !important; }}
+  {_DOCK} [data-testid="stMainBlockContainer"]:has(.st-key-nc_rail) {{
+    --nc-ml: max(calc(var(--nc-rail-w) + 1.3rem), calc((100% - 1320px) / 2));
+    width: min(1320px, calc(100% - var(--nc-ml) - 1rem)) !important; max-width: none !important;
+    margin-left: var(--nc-ml) !important; margin-right: auto !important;
+    transition: margin-left .3s ease, width .3s ease; }}
+  {_DOCK}.nc-rail-closed [data-testid="stColumn"]:has(.st-key-nc_rail) {{ transform: translateX(-105%);
+    visibility: hidden; }}
+  {_DOCK}.nc-rail-closed [data-testid="stMainBlockContainer"]:has(.st-key-nc_rail) {{
+    --nc-ml: max(2.4rem, calc((100% - 1320px) / 2)); }}
+  {_DOCK}:has(.st-key-nc_rail) #nc-rail-tab {{ display: flex; }}
+}}
+#nc-rail-tab {{ position: fixed; top: 4.4rem; left: calc(var(--nc-side, 0px) + var(--nc-rail-w) - 1px); z-index: 41;
+  align-items: center; justify-content: center; gap: .35rem; width: 1.5rem; height: 3.2rem; padding: 0; cursor: pointer;
+  border: 1px solid {LINE}; border-left: 0; border-radius: 0 10px 10px 0; background: {var('rail')}; color: {ACCENT};
+  font: 600 1rem/1 'IBM Plex Sans', sans-serif; box-shadow: 3px 0 10px rgba(0,0,0,.08); transition: left .3s ease; }}
+#nc-rail-tab:hover {{ background: {var('current')}; }}
+#nc-rail-tab:focus-visible {{ outline: 2px solid {ACCENT}; outline-offset: 2px; }}
+#nc-rail-tab .nc-rail-tab-word {{ display: none; }}
+.nc-rail-closed #nc-rail-tab {{ left: var(--nc-side, 0px); height: auto; padding: .7rem 0; width: 1.9rem;
+  flex-direction: column; }}
+.nc-rail-closed #nc-rail-tab .nc-rail-tab-word {{ display: block; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: .78rem; letter-spacing: .04em; }}
+@media (prefers-reduced-motion: reduce) {{
+  [data-testid="stColumn"]:has(.st-key-nc_rail), #nc-rail-tab, [data-testid="stMainBlockContainer"] {{ transition: none !important; }}
+}}"""
 
 ROUTE_CSS = f"""<style>
 /* ліва панель: тло панелі, тонка лінія праворуч */
 .st-key-nc_rail {{ background: {var('rail')}; border: 1px solid {LINE}; border-radius: 14px; padding: 1rem .8rem 1.1rem;
   gap: .55rem; }}
-/* «Побудувати нову карту» — з самого верху панелі, над поточною картою (правка користувачки 01.12.2026).
-   Панель гортається сама по собі, тому кнопка лишається вгорі. */
-.st-key-nc_rail > :has(> .st-key-nc_newbar) {{ position: sticky; top: -1rem; z-index: 5; margin: -1rem 0 0;
-  padding: 1rem 0 .35rem; background: {var('rail')};
-  box-shadow: 0 -4px 0 {var('rail')}; }}      /* без тонкого сліду карт, що проїжджають під кнопкою */
+/* Один рядок «Ваші карти» · «+» · зірочка «Обране» (правки користувачки 11.12.2026). «+» і зірочка — лише значки по
+   центру кнопки; підписи сховані з очей, але є для читачів екрана й у підказці. Розгорнуте «Ваші карти» чи «Обране»
+   випадає під рядком на всю ширину панелі й лягає поверх кроків (як випадний список). */
+.st-key-nc_chartsrow {{ position: relative; flex-wrap: nowrap !important; align-items: flex-start; gap: .4rem !important; }}
+.st-key-nc_chartsrow > :has(> .st-key-nc_charts) {{ flex: 1 1 0 !important; min-width: 0 !important; }}
+.st-key-nc_chartsrow > :has(> .st-key-nc_newbar), .st-key-nc_chartsrow > :has(> .st-key-nc_favs) {{
+  flex: 0 0 auto !important; width: auto !important; }}
+.st-key-nc_newbar button, .st-key-nc_favs summary {{ width: 2.75rem; min-height: 2.6rem; padding: 0 !important;
+  display: flex; align-items: center; justify-content: center; }}
+.st-key-nc_newbar button > div, .st-key-nc_newbar button > div > span, .st-key-nc_favs summary > span {{
+  display: flex; align-items: center; justify-content: center; gap: 0 !important; width: 100%; margin: 0; }}
+.st-key-nc_newbar button p, .st-key-nc_newbar button [data-testid="stMarkdownContainer"],
+.st-key-nc_favs summary > span > div {{ position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }}
+.st-key-nc_favs summary [data-testid="stMarkdownContainer"] p {{ margin: 0; }}
+.st-key-nc_newbar button [data-testid="stIconMaterial"], .st-key-nc_favs summary [data-testid="stExpanderIcon"] {{
+  font-size: 1.5rem; margin: 0 !important; color: {ACCENT}; }}
+/* «Ваші карти · N»: шрифт підлаштовується під ширину кнопки, без трикрапки (правка користувачки 11.12.2026).
+   Розмір — від ширини самого заголовка (container query на summary, а не на рядку: інакше випадний список
+   прив'язався б до нього, а не до всієї ширини панелі). */
+.st-key-nc_charts summary {{ container-type: inline-size; }}
+.st-key-nc_rail .st-key-nc_charts [data-testid="stExpander"] summary p, .st-key-nc_charts summary p {{ white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+  font-size: clamp(.62rem, calc((100cqi - 1.6rem) / 7.4), .9rem) !important; }}   /* 1,6rem — значок із проміжком (100cqi — ширина без полів); 7,4 — ширина «Ваші карти · 20» у висотах шрифту (заміряно 12.12.2026) */
+/* Streamlit анімує висоту згортання вбудованим style="height" — у рядку висота лише заголовка */
+.st-key-nc_chartsrow details {{ height: auto !important; overflow: visible !important; }}
+.st-key-nc_chartsrow [data-testid="stExpanderDetails"] {{ position: absolute; left: 0; right: 0; top: calc(100% + .4rem);
+  z-index: 30; background: {var('drop')}; border: 1px solid {LINE}; border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.28); padding: .7rem .75rem .8rem !important; max-height: 60vh; overflow: auto; }}
 .st-key-nc_newbar button {{ border: 1.5px solid {ACCENT}; background: {CARD}; min-height: 2.6rem; }}
 .st-key-nc_newbar button p {{ color: {ACCENT}; font-weight: 600; }}
 .st-key-nc_newbar button [data-testid="stIconMaterial"] {{ color: {ACCENT}; }}
@@ -1047,6 +1170,10 @@ html.nc-reading .st-key-nc_stepnav button {{ pointer-events: none; }}
 /* налаштування: варіанти — великими картками (у Streamlit 1.67: radiogroup > div[data-selected] > label) */
 .st-key-nc_houses [role="radiogroup"], .st-key-nc_wheel_colors [role="radiogroup"] {{ display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; width: 100%; }}
+/* системи домів — два ряди по три (прохання користувачки 17.12.2026); на телефоні й у вузькому вмісті — одна під одною */
+.st-key-nc_houses [role="radiogroup"] {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+html.nc-tight .st-key-nc_houses [role="radiogroup"] {{ grid-template-columns: 1fr; }}
+@media (max-width: 640px) {{ .st-key-nc_houses [role="radiogroup"] {{ grid-template-columns: 1fr; }} }}
 .st-key-nc_wheel_colors [role="radiogroup"] {{ grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }}
 .st-key-nc_wheel_colors [role="radiogroup"] p {{ word-break: normal !important; overflow-wrap: normal !important;
   hyphens: none; }}
@@ -1162,6 +1289,7 @@ html.nc-reading .st-key-nc_stepnav button {{ pointer-events: none; }}
 .nc-tight [data-testid="stMain"] [data-testid="stColumn"] {{ min-width: calc(100% - 1.5rem) !important; }}
 .nc-tight [data-testid="stMainBlockContainer"] {{ padding-left: 1rem !important; padding-right: 1rem !important; }}
 .nc-tight [data-testid="stColumn"]:has(.st-key-nc_stepbar) {{ padding: .8rem .75rem 1rem; }}
+{RAIL_DOCK_CSS}
 </style>"""
 
 
@@ -1172,6 +1300,67 @@ html.nc-reading .st-key-nc_stepnav button {{ pointer-events: none; }}
 # Висота = від поточного верху панелі (не вище, ніж місце закріплення під шапкою) до низу вікна або до кінця
 # колонки з текстом, якщо він уже ближче, — інакше колонку підпирав би низ сторінки й верх ховався під шапку.
 # На телефоні й у вузькому вмісті панель — звичайний блок (CSS з !important), висота скриптом не задається.
+# Вкладка згортання панелі біля краю (11.12.2026). Без HTML-тегів у тексті скрипту (інакше Streamlit його не
+# запустить): кнопку створюємо через createElement. Стан — у localStorage, тож переживає F5 і зміну теми.
+RAIL_TAB_OPEN, RAIL_TAB_CLOSED, RAIL_TAB_WORD = "Сховати панель «Карти»", "Показати панель «Карти»", "Карти"   # 11.12.2026: «Карти»
+RAIL_DOCK_SCRIPT = """<script>
+(function () {
+  if (window.__ncRailDock) return; window.__ncRailDock = true;
+  var root = document.documentElement, KEY = 'ncRailClosed';
+  try { root.classList.toggle('nc-rail-closed', localStorage.getItem(KEY) === '1'); } catch (e) {}
+  function sync(tab) {
+    var closed = root.classList.contains('nc-rail-closed');
+    tab.querySelector('.nc-rail-tab-ico').textContent = closed ? '›' : '‹';
+    tab.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    tab.title = closed ? 'CLOSED' : 'OPEN';
+    tab.setAttribute('aria-label', tab.title);
+  }
+  function make() {
+    var tab = document.getElementById('nc-rail-tab');
+    if (tab) return tab;
+    tab = document.createElement('button');
+    tab.type = 'button'; tab.id = 'nc-rail-tab';
+    var ico = document.createElement('span'); ico.className = 'nc-rail-tab-ico'; ico.setAttribute('aria-hidden', 'true');
+    var word = document.createElement('span'); word.className = 'nc-rail-tab-word'; word.textContent = 'WORD';
+    tab.appendChild(ico); tab.appendChild(word);
+    tab.addEventListener('click', function () {
+      var closed = !root.classList.contains('nc-rail-closed');
+      root.classList.toggle('nc-rail-closed', closed);
+      try { localStorage.setItem(KEY, closed ? '1' : '0'); } catch (e) {}
+      sync(tab);
+    });
+    (document.querySelector('[data-testid="stAppViewContainer"]') || document.body).appendChild(tab);
+    sync(tab);
+    return tab;
+  }
+  make(); setInterval(make, 1000);
+  // «Ваші карти» й «Обране» випадають в одне місце: відкрили одне — інше закривається; клік будь-де поза
+  // відкритим списком теж його закриває (15.12.2026). Закриваємо кліком по заголовку, щоб Streamlit знав про зміну
+  document.addEventListener('click', function (e) {
+    // лише справжній клік людини: наш власний клік по іншому заголовку інакше запускав би цей обробник знову,
+    // і списки по черзі відкривали й закривали одне одного без кінця (сторінка блимала й зависала)
+    if (!e.isTrusted) return;
+    var keep = e.target.closest && e.target.closest('.st-key-nc_chartsrow details');
+    var sum = e.target.closest && e.target.closest('.st-key-nc_chartsrow summary');
+    var others = [];
+    document.querySelectorAll('.st-key-nc_chartsrow details[open]').forEach(function (d) {
+      var other = d.querySelector('summary');
+      if (other && other !== sum && d !== keep) others.push(other);
+    });
+    setTimeout(function () {
+      others.forEach(function (o) {
+        var d = o.parentElement;
+        if (!d.open) return;
+        o.click();
+        // Streamlit закриває список, коли доходить до кінця анімація висоти; у цьому рядку список випадає поверх
+        // сторінки й висота не змінюється, тож анімація не завершує закриття — домикаємо самі (15.12.2026)
+        setTimeout(function () { if (d.open) d.open = false; }, 450);
+      });
+    }, 0);
+  }, true);
+})();
+</script>""".replace("CLOSED", RAIL_TAB_CLOSED).replace("OPEN", RAIL_TAB_OPEN).replace("WORD", RAIL_TAB_WORD)
+
 RAIL_GAP = 12          # px між панеллю й низом вікна
 RAIL_MIN = 240         # px: менше панель не стискається навіть у дуже низькому вікні
 RAIL_SCRIPT = """<script>
@@ -1271,6 +1460,95 @@ if (!window.__ncLinks) {
       if (close) close.click();
     }
   });
+}
+</script>"""
+
+
+# Коло (12.12.2026): картка з описом аспекту без окремого пункту (клік по лінії чи точці, ×, Escape, клік поза
+# колом закривають) і кнопка «Назад до кола» — після переходу з кола на текст. Кнопка видна, поки кола не видно
+# на екрані; веде на крок із колом (прихована кнопка jump_<крок>) або гортає до нього на тій самій сторінці.
+# Позначка ncBackWheel = {home, t} знімається хрестиком, кнопкою або коли коло знову довше 1,5 с на екрані.
+WHEEL_SCRIPT = """<script>
+if (!window.__ncWheel) {
+  window.__ncWheel = true;
+  var closePops = function (except) {
+    document.querySelectorAll('.nc-wheel-pop.nc-on').forEach(function (c) { if (c !== except) c.classList.remove('nc-on'); });
+  };
+  var read = function () {
+    try { return JSON.parse(window.sessionStorage.getItem('ncBackWheel') || 'null'); } catch (err) { return null; }
+  };
+  var forget = function () {
+    try { window.sessionStorage.removeItem('ncBackWheel'); } catch (err) {}
+    var b = document.getElementById('nc-back-wheel');
+    if (b) b.remove();
+  };
+  var wheelOf = function (home) {
+    return Array.prototype.find.call(document.querySelectorAll('.nc-wheel-map[data-nc-wheel-home]'), function (w) {
+      return w.getAttribute('data-nc-wheel-home') === home;
+    });
+  };
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var x = e.target.closest('.nc-pop-x');
+    if (x) { x.parentElement.classList.remove('nc-on'); return; }
+    var link = e.target.closest('a.nc-pop-link');
+    if (link) {
+      e.preventDefault();
+      var wheel = link.closest('.nc-wheel-map');
+      var card = wheel && wheel.querySelector('[data-nc-pop-id="' + link.getAttribute('data-nc-pop') + '"]');
+      if (card) { closePops(card); card.classList.toggle('nc-on'); }
+      return;
+    }
+    if (!e.target.closest('.nc-wheel-pop')) closePops(null);
+    var jump = e.target.closest('a.nc-link[data-nc-step]');
+    var from = jump && jump.closest('.nc-wheel-map[data-nc-wheel-home]');
+    if (from) {
+      try {
+        window.sessionStorage.setItem('ncBackWheel',
+          JSON.stringify({home: from.getAttribute('data-nc-wheel-home'), t: Date.now()}));
+      } catch (err) {}
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePops(null); });
+  var shown = 0;
+  setInterval(function () {
+    var mark = read(), btn = document.getElementById('nc-back-wheel');
+    if (!mark) { if (btn) btn.remove(); return; }
+    var wheel = wheelOf(mark.home);
+    var r = wheel && wheel.getBoundingClientRect();
+    var visible = r && r.bottom > 80 && r.top < window.innerHeight - 80;
+    if (visible) {
+      if (btn) btn.style.display = 'none';
+      shown = shown || Date.now();
+      if (Date.now() - mark.t > 3000 && Date.now() - shown > 1500) forget();
+      return;
+    }
+    shown = 0;
+    if (!btn) {
+      btn = document.createElement('div');
+      btn.id = 'nc-back-wheel';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = '↩ Назад до кола';
+      go.addEventListener('click', function () {
+        var m = read(), w = m && wheelOf(m.home);
+        if (w) { w.scrollIntoView({behavior: 'smooth', block: 'center'}); forget(); return; }
+        var hidden = m && document.querySelector('.st-key-jump_' + m.home + ' button');
+        if (hidden) hidden.click();
+        btn.style.display = 'none';
+      });
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'nc-bw-x';
+      x.textContent = '×';
+      x.setAttribute('aria-label', 'Сховати');
+      x.addEventListener('click', forget);
+      btn.appendChild(go);
+      btn.appendChild(x);
+      document.body.appendChild(btn);
+    }
+    btn.style.display = '';
+  }, 500);
 }
 </script>"""
 
@@ -1572,12 +1850,12 @@ THOUGHT_CSS = f"""<style>
    клітинки календаря тощо (регрешн 09.12.2026) — тепер вона маленька й сидить у шапці ліворуч від кнопки меню.
    Угорі сторінки — як і раніше. */
 .nc-thought {{ transition: top .25s ease, right .25s ease; }}
-.nc-scrolled .nc-thought {{ top: .5rem; right: 4.9rem; z-index: 999992; }}
+.nc-scrolled .nc-thought {{ top: .5rem; right: 10.2rem; z-index: 999992; }}   /* ліворуч від ☀️/🌙 і ☰ */
 .nc-scrolled .nc-star-wrap {{ width: 38px; height: 38px; }}
 .nc-scrolled .nc-star {{ font-size: 1.15rem; }}
 .nc-scrolled .nc-star-label, .nc-scrolled .nc-star-sparks {{ display: none; }}
 .nc-scrolled .nc-thought-bubble {{ top: 50px; }}
-@media (max-width: 640px) {{ .nc-scrolled .nc-thought {{ top: .4rem; right: 4rem; }} }}
+@media (max-width: 640px) {{ .nc-scrolled .nc-thought {{ top: .4rem; right: 8.6rem; }} }}
 @media (prefers-reduced-motion: reduce) {{ .nc-thought {{ transition: none; }} }}
 /* бічне меню: кожен блок — окрема картка-вкладка, відкрита одна */
 .nc-sky-panel {{ display: flex; flex-direction: column; gap: .6rem; }}
@@ -1709,6 +1987,25 @@ def month_html(month, today=None, free=False, texts=None):
             f'{"".join(radios)}<div class="nc-md-legend">{legend}</div>'
             f'<div class="nc-md-grid">{week}{"".join(cells)}</div>'
             f'<div class="nc-md-panels">{"".join(panels)}</div></div>')
+
+
+# «Ваш місяць» (15.12.2026, правка користувачки: «при кліку на будь-який день сторінка стрибає наверх»): клік на
+# підпис дня фокусує прихований radio, а він — position: fixed у блоці зі «склом» (backdrop-filter робить такий
+# блок точкою відліку), тож браузер гортав до верху календаря. Скрипт сам ставить checked — без фокуса й прокрутки.
+# Без скриптів календар працює, як і раніше.
+MONTH_SCRIPT = """<script>
+if (!window.__ncMonthDays) {
+  window.__ncMonthDays = true;
+  document.addEventListener('click', function (e) {
+    var cell = e.target.closest ? e.target.closest('label.nc-md-cell[for]') : null;
+    if (!cell) return;
+    var radio = document.getElementById(cell.getAttribute('for'));
+    if (!radio) return;
+    e.preventDefault();
+    radio.checked = true;
+  }, true);
+}
+</script>"""
 
 
 MONTH_CSS = f"""<style>
@@ -1995,3 +2292,154 @@ TOC_CSS = f"""<style>
 .nc-tight .nc-toc ol {{ columns: 1; }}
 @media (max-width: 640px) {{ .nc-toc ol {{ columns: 1; }} }}
 </style>"""
+
+
+# «Картинка вашої карти» (11.12.2026): картинка й стандартна кнопка «Поділитися» — вікно системи (Web Share API:
+# месенджери, пошта, нотатки). Якщо браузер не вміє ділитися файлами — картинка просто завантажується.
+# У тексті скрипту немає HTML-тегів (інакше Streamlit його мовчки не запустить).
+SHARE_ICON = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+              "stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"
+              "<circle cx='18' cy='5' r='3'/><circle cx='6' cy='12' r='3'/><circle cx='18' cy='19' r='3'/>"
+              "<path d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/></svg>").replace("<", "%3C").replace(">", "%3E")  # st.html вирізає <svg
+SAVE_ICON = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+             "stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"
+             "<path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg>").replace("<", "%3C").replace(">", "%3E")
+SHARE_SCRIPT = """<script>
+(function () {
+  if (window.__ncShare) return; window.__ncShare = true;
+  function save(url, file) {
+    var a = document.createElement('a'); a.href = url; a.download = file;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  // клік по картинці — вона більшою у вікні поверх сторінки; закривається кліком будь-де чи Escape
+  function closeZoom() { var z = document.getElementById('nc-zoom'); if (z) z.remove(); }
+  function zoom(img) {
+    closeZoom();
+    var z = document.createElement('div'); z.id = 'nc-zoom'; z.setAttribute('role', 'dialog');
+    z.setAttribute('aria-modal', 'true');
+    var big = document.createElement('img'); big.src = img.src; big.alt = img.alt;
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'nc-zoom-x';
+    x.textContent = '×'; x.setAttribute('aria-label', img.getAttribute('data-nc-close') || '×');
+    z.appendChild(big); z.appendChild(x); document.body.appendChild(z);
+    x.focus({preventScroll: true});
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeZoom();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-nc-zoom]')) {
+      e.preventDefault(); zoom(e.target);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#nc-zoom')) { closeZoom(); return; }
+    var pic = e.target.closest && e.target.closest('[data-nc-zoom]');
+    if (pic) { e.preventDefault(); zoom(pic); return; }
+    var s = e.target.closest && e.target.closest('[data-nc-save]');
+    if (s) {
+      e.preventDefault();
+      var im = s.closest('.nc-share').querySelector('img');
+      if (im) save(im.src, s.getAttribute('data-nc-file') || 'natal.png');
+      return;
+    }
+    var b = e.target && e.target.closest && e.target.closest('[data-nc-share]');
+    if (!b) return;
+    e.preventDefault();
+    var box = b.closest('.nc-share'), img = box && box.querySelector('img');
+    if (!img) return;
+    var file = b.getAttribute('data-nc-file') || 'natal.png', text = b.getAttribute('data-nc-text') || '';
+    fetch(img.src).then(function (r) { return r.blob(); }).then(function (blob) {
+      var f = new File([blob], file, {type: 'image/png'});
+      if (navigator.canShare && navigator.canShare({files: [f]})) {
+        return navigator.share({files: [f], title: text, text: text}).catch(function () {});
+      }
+      save(img.src, file);
+    });
+  });
+})();
+</script>"""
+SHARE_CSS = f"""<style>
+/* ширина 191px = 340px (найбільше мале коло) × 9/16: картинка-сторіз тієї ж висоти, що й коло */
+.nc-share {{ display: flex; flex-direction: column; align-items: stretch; gap: .55rem; width: min(100%, 191px);
+  margin: 0 auto; }}
+.nc-share img {{ border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.18); width: 100%; height: auto;
+  display: block; cursor: zoom-in; }}
+.nc-share img:focus-visible {{ outline: 2px solid {ACCENT}; outline-offset: 3px; }}
+/* 15.12.2026 (правка користувачки): кнопки — круглими значками просто на картинці, внизу праворуч, щоб не
+   займали місця між картинкою й текстом; підписи сховані з очей, але є для читачів екрана й у підказці */
+.nc-share {{ position: relative; }}
+.nc-share-row {{ position: absolute; right: .45rem; bottom: .45rem; display: flex; gap: .35rem; }}
+.nc-share-row .nc-share-btn {{ width: 2.3rem; height: 2.3rem; padding: 0; justify-content: center; gap: 0;
+  background: rgba(20,16,32,.62) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,.25) !important; }}
+.nc-share-row .nc-share-btn:hover {{ background: rgba(20,16,32,.82) !important; filter: none; }}
+.nc-share-row .nc-share-ico, .nc-share-row .nc-save-ico {{ width: 1.05rem; height: 1.05rem; }}
+.nc-share-row .nc-sr {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; }}
+.nc-share-save {{ background: {var('card')} !important; color: {var('ink')} !important;
+  border: 1px solid {var('soft-line')} !important; box-shadow: none !important; }}
+.nc-save-ico {{ width: 1rem; height: 1rem; background: currentColor;
+  -webkit-mask: url("{SAVE_ICON}") center / contain no-repeat; mask: url("{SAVE_ICON}") center / contain no-repeat; }}
+#nc-zoom {{ position: fixed; inset: 0; z-index: 1000100; background: rgba(12,10,24,.82); display: flex;
+  align-items: center; justify-content: center; padding: 3vh 3vw; cursor: zoom-out; }}
+#nc-zoom img {{ max-width: 94vw; max-height: 94vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }}
+.nc-zoom-x {{ position: absolute; top: 1rem; right: 1rem; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  border: 0; background: rgba(255,255,255,.9); color: #222; font-size: 1.5rem; line-height: 1; cursor: pointer; }}
+/* поки картинка малюється: зірочки по спіралі з центру (той самий розмір, що й картинка) */
+.nc-share-wait {{ position: relative; aspect-ratio: 9 / 16; width: min(100%, 191px); margin: 0 auto;
+  border-radius: 14px; overflow: hidden; container-type: inline-size; border: 1px solid {var('soft-line')};
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, {ACCENT} 14%, transparent), transparent 70%); }}
+.nc-share-wait i {{ position: absolute; left: 50%; top: 45%; font-style: normal; line-height: 1; color: {ACCENT};
+  font-size: var(--s); opacity: 0; animation: ncSpiral 3.2s linear infinite; animation-delay: var(--d); }}
+.nc-share-wait p {{ position: absolute; left: 0; right: 0; bottom: .7rem; margin: 0; padding: 0 .6rem;
+  text-align: center; font-size: .78rem; color: {var('muted')}; }}
+@keyframes ncSpiral {{
+  0% {{ transform: translate(-50%, -50%) rotate(0deg) translateX(0) rotate(0deg) scale(.3); opacity: 0; }}
+  12% {{ opacity: 1; }}
+  80% {{ opacity: .9; }}
+  100% {{ transform: translate(-50%, -50%) rotate(600deg) translateX(46cqw) rotate(-600deg) scale(1.15); opacity: 0; }}
+}}
+@media (prefers-reduced-motion: reduce) {{
+  .nc-share-wait i {{ animation: none; opacity: .7;
+    transform: translate(-50%, -50%) rotate(calc(var(--s) * 300deg)) translateX(calc(var(--s) * 25cqw)); }}
+}}
+.nc-share-btn {{ display: inline-flex; align-items: center; gap: .55rem; padding: .6rem 1.15rem; border-radius: 999px;
+  border: 0; cursor: pointer; background: {var('on')}; color: {var('on-text')};
+  font: 600 .95rem 'IBM Plex Sans', sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.14); }}
+.nc-share-btn:hover {{ filter: brightness(1.08); }}
+.nc-share-btn:focus-visible {{ outline: 2px solid {ACCENT}; outline-offset: 3px; }}
+.nc-share-ico {{ width: 1.1rem; height: 1.1rem; background: currentColor;
+  -webkit-mask: url("{SHARE_ICON}") center / contain no-repeat; mask: url("{SHARE_ICON}") center / contain no-repeat; }}
+</style>"""
+
+
+def share_html(png, file):
+    """Картинка карти на «Портреті» (15.12.2026): клік — більшою у вікні; на ній унизу — значки «Завантажити» й «Поділитися».
+    Обидві кнопки працюють у браузері, без звернення до сервера (SHARE_SCRIPT)."""
+    import base64
+    import share_card as S
+    src = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+    return (SHARE_CSS + f'<div class="nc-share"><img src="{src}" alt="{html.escape(S.UI_SHARE_TEXT)}" '
+            f'title="{html.escape(S.UI_ZOOM_HINT)}" data-nc-zoom data-nc-close="{html.escape(S.UI_ZOOM_CLOSE)}" '
+            f'tabindex="0" role="button">'
+            f'<div class="nc-share-row">'
+            f'<button type="button" class="nc-share-btn nc-share-save" data-nc-save data-nc-file="{html.escape(file)}" '
+            f'title="{html.escape(S.UI_SAVE_HINT)}" aria-label="{html.escape(S.UI_SAVE)}">'
+            f'<span class="nc-save-ico" aria-hidden="true"></span><span class="nc-sr">{html.escape(S.UI_SAVE)}</span></button>'
+            f'<button type="button" class="nc-share-btn" data-nc-share data-nc-file="{html.escape(file)}" '
+            f'data-nc-text="{html.escape(S.UI_SHARE_TEXT)}" title="{html.escape(S.UI_SHARE_HINT)}" '
+            f'aria-label="{html.escape(S.UI_SHARE)}">'
+            f'<span class="nc-share-ico" aria-hidden="true"></span><span class="nc-sr">{html.escape(S.UI_SHARE)}</span>'
+            f'</button></div></div>'
+            + SHARE_SCRIPT)
+
+
+# Поки картинка малюється — зірочки різного розміру й форми розкручуються по спіралі з центру (15.12.2026)
+WAIT_STARS = [("✦", 1.3), ("✧", .9), ("★", .75), ("·", 1.6), ("✶", 1.05), ("✦", .7), ("✩", 1.0), ("✷", .85),
+              ("✦", 1.15), ("⋆", 1.4), ("✧", .65), ("★", 1.0), ("✶", .8), ("✦", .95), ("·", 1.3), ("✩", .75)]
+
+
+def share_wait_html(text):
+    n = len(WAIT_STARS)
+    stars = "".join(f'<i style="--d:-{k * 3.2 / n:.2f}s;--s:{size}rem">{ch}</i>'
+                    for k, (ch, size) in enumerate(WAIT_STARS))
+    return (SHARE_CSS + f'<div class="nc-share-wait" role="status" aria-label="{html.escape(text)}">{stars}'
+            f'<p>{html.escape(text)}</p></div>')

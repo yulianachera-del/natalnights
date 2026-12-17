@@ -11,10 +11,11 @@ import os
 import sys
 
 # від «листків» до тих, що імпортують інших
-ORDER = ["store", "sky", "site_theme", "brand", "legal", "site_menu", "tz_history", "chart_lang", "chart_style", "places", "texts_notime", "natal_core", "notime", "why", "why_time", "favorites",
+ORDER = ["store", "sky", "site_theme", "brand", "ads", "legal", "site_menu", "tz_history", "chart_lang", "chart_style", "places", "name_cases", "texts_notime", "natal_core", "notime", "why", "why_time", "favorites",
          "texts_base", "texts_core", "texts_houses", "texts_aspects", "texts_houses_chart", "texts_transits",
-         "texts_solar", "texts_synastry", "texts_access", "texts_figures", "texts_detail", "texts_practice", "texts_big3", "texts_big3_pairs", "texts_base_art", "texts_houses_art", "texts_transits_art", "texts_transits_ties", "texts_transits_scenes", "texts_transits_steps", "texts_solar_art", "texts_solar_more", "texts_minor", "texts_month", "texts_retro", "texts_year", "texts_progressions", "texts_forecasts", "texts_today", "texts_search", "interpret_texts", "interpret", "chart_base", "houses", "minor_reading", "notime_reading", "glossary", "emphasis", "glyphs", "emblems_big3", "emblems", "elements_view", "synastry_view",
-         "natal_links", "transits", "month", "retro", "timeline", "solar", "year", "progressions", "synastry", "portrait", "share_card", "sky_panel", "sky_today", "today_card", "wheel_map", "search", "cards", "access", "history", "calcs", "settings", "report"]
+         "texts_solar", "texts_synastry", "texts_access", "texts_figures", "texts_detail", "texts_practice", "texts_big3", "texts_big3_pairs", "texts_base_art", "texts_houses_art", "texts_transits_art", "texts_transits_ties", "texts_transits_scenes", "texts_transits_steps", "texts_solar_art", "texts_solar_more", "texts_minor", "texts_month", "texts_retro", "texts_year", "texts_progressions", "texts_forecasts", "texts_today", "texts_search", "texts_library", "interpret_texts", "interpret", "chart_base", "houses", "minor_reading", "notime_reading", "glossary", "emphasis", "glyphs", "emblems_big3", "emblems", "elements_view", "synastry_view",
+         "natal_links", "transits", "month", "retro", "timeline", "solar", "year", "progressions", "synastry", "portrait", "share_card", "sky_panel", "sky_today", "today_card", "wheel_map", "search", "cards", "access", "history", "calcs", "settings", "report",
+         "texts_seo", "seo_library", "seo_site", "server"]   # сайт для пошуковиків і спільний запуск (застосунок їх не імпортує)
 MARK = "__natal_loaded_mtime__"
 
 

@@ -65,7 +65,7 @@ def add(entry, keep=()):
     old = load()
     same = next((e for e in old if _key(e) == _key(entry)), None)
     if same is not None:         # ті самі дані — зберігаємо додане раніше (ім'я в родовому відмінку)
-        entry.update({k: same[k] for k in EXTRA if same.get(k)})
+        entry.update({k: same[k] for k in EXTRA if k in same})
     entries = [entry] + [e for e in old if _key(e) != _key(entry)]
     entries = _trim(entries, keep)
     _save(entries)               # немає доступу до папки — застосунок працює й без історії
@@ -79,11 +79,8 @@ def update(entry_label, name=None, name_gen=None):
         if label(e) == entry_label:
             if name is not None:
                 e["name"] = name
-            if name_gen is not None:
-                if name_gen:
-                    e["name_gen"] = name_gen
-                else:
-                    e.pop("name_gen", None)
+            if name_gen is not None:     # порожнє теж зберігаємо: людина очистила поле — здогадки не треба
+                e["name_gen"] = name_gen     # (name_cases.gen_for, 12.12.2026)
             found = e
             break
     if found is not None:          # якщо після перейменування запис збігся з іншим — лишаємо один

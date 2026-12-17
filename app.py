@@ -14,7 +14,9 @@ import chart_style
 import places
 import history
 import calcs
+import name_cases
 import glossary
+import sky  # noqa: E402
 import sky_panel
 import sky_today
 import settings
@@ -149,25 +151,31 @@ TIME_STEPS = {"transits": "Ваш рік · транзити", "month": TMO.TITL
               "progressions": TPR.TITLE,
               "synastry": "Сумісність"}
 FIRST_STEP = "r0"      # після побудови відкривається «Портрет карти»
-GROUPS = ["Тлумачення", "Транзити", TMO.TITLE, TRT.TITLE, "Соляр", TYR.TITLE, TPR.TITLE, "Сумісність", "Подробиці"]   # групи кроків
+GROUPS = ["Тлумачення", "Транзити", TMO.TITLE, TRT.TITLE, "Соляр", TYR.TITLE, TPR.TITLE, "Сумісність", CHART_STEP]   # групи кроків
 # Розділ «Прогнози» (10.12.2026, пункт 8 аналізу зручності): шість прогнозів у лівій панелі — один розділ, що
 # згортається; усередині — «З чого почати» і список-вибір прогнозу, під ним — кроки обраного прогнозу.
 FORECAST_KINDS = [k for k in TIME_STEPS if k != "synastry"]     # той самий порядок, що й кроки маршруту
 FORECAST_STEP = "forecasts"
-ROUTE_SECTIONS = ["Тлумачення", TF.TITLE, "Сумісність", "Подробиці"]     # розділи лівої панелі, що згортаються
+ROUTE_SECTIONS = ["Тлумачення", TF.TITLE, "Сумісність", CHART_STEP]     # розділи лівої панелі, що згортаються
+# Розділи, де перший крок не має окремого рядка (15.12.2026, правка користувачки): назва розділу сама відкриває
+# «Вибір пари й підсумок» чи «Коло й таблиці»; під нею — лише підрозділи (якщо вони є)
+HEAD_IS_PAGE = {"Сумісність", CHART_STEP}
 GROUP_OF = {"transits": "Транзити", "month": TMO.TITLE, "retro": TRT.TITLE, "solar": "Соляр", "year": TYR.TITLE,
             "progressions": TPR.TITLE, "synastry": "Сумісність"}
 GROUP_KEY = {"Тлумачення": "reading", "Транзити": "transits", TMO.TITLE: "month", TRT.TITLE: "retro",
              "Соляр": "solar", TYR.TITLE: "year",
              TPR.TITLE: "progressions", "Сумісність": "synastry",
-             "Подробиці": "details", TF.TITLE: "forecasts"}
+             CHART_STEP: "details", TF.TITLE: "forecasts"}
 OVERVIEW_LABEL = {"transits": "Дата й підсумок", "month": "Календар на 30 днів", "retro": TRT.OVERVIEW_LABEL,
                   "solar": "Рік і підсумок",
                   "year": TYR.OVERVIEW_LABEL, "progressions": TPR.OVERVIEW_LABEL,
                   "synastry": "Вибір пари й підсумок"}
 SAVED_CALCS_LABEL = "Раніше пораховані"
-SUBPARTS_HINT = "Підрозділи — у лівій панелі під цим пунктом; кнопка «Далі» внизу веде по них по черзі."
+# SUBPARTS_HINT («Підрозділи — у лівій панелі…») прибрано 17.12.2026 на прохання користувачки
 SETTINGS_TITLE = "Налаштування"
+# «Попередній перегляд» (перемикач безкоштовної версії) у налаштуваннях: поки прихований (рішення користувачки
+# 17.12.2026); True — знову показати
+SHOW_PREVIEW = False
 SETTINGS_BUTTON = "Налаштування"
 BACK_TO_FORM = "← До даних народження"
 SYNASTRY_TILE_TABS = {"Бал сумісності": TSY.OVERVIEW_TITLE, "Зв'язків між планетами": TSY.ASPECTS_TITLE,
@@ -303,7 +311,7 @@ def compute_synastry(subject, entry, other_name, lang, theme):
     в тій самій системі домів, що й вашу."""
     other = synastry.subject_from_entry(entry, house_system=subject.houses_system_identifier)
     st.session_state["synastry"] = synastry.synastry_reading(subject, other, other_name, lang=lang, theme=theme,
-                                                             other_gen=entry.get("name_gen"))
+                                                             other_gen=name_cases.gen_for(entry) or None)
     if chart_is_saved():                               # «Олена і Василь — сумісність» — у збережені розрахунки
         calcs.add({"kind": "synastry", "chart": st.session_state["chart_entry"],
                    "name": st.session_state.get("meta", {}).get("name", ""), "other": history.label(entry),
@@ -436,8 +444,26 @@ def go_home():
         start_new_chart()
     st.session_state["home_page"] = True
     st.session_state["view"] = "form"
+    st.query_params.pop(site_menu.CALC_PARAM, None)        # зі сторінки калькулятора — уже не вона після F5
+    if st.query_params.get(VIEW_PARAM) == site_menu.CALC_VIEW:
+        st.query_params.pop(VIEW_PARAM, None)
     if st.session_state.get("new_chart"):         # F5 на цій сторінці — знову головна, а не «Нова карта»
         st.query_params[HOME_PARAM] = "1"
+
+
+def open_calc(slug):
+    """Пункт списку «Калькулятори й календарі» (15.12.2026): сторінка сайту відкривається на місці кроку, а шапка,
+    небо, ліва панель і «Небо сьогодні» лишаються. Відкрита карта нікуди не дівається — крок маршруту поруч."""
+    st.session_state["calc_page"] = slug
+    st.session_state["view"] = site_menu.CALC_VIEW
+
+
+def draw_calc():
+    """Сторінка калькулятора чи календаря у вікні st.iframe (st.html вирізає <iframe>); висоту вікна під вміст
+    підганяє site_menu.CALC_SCRIPT — сторінка того самого сайту, тож її розмір видно."""
+    url = site_menu.calc_frame_url(st.session_state.get("calc_page", site_menu.HOME_SLUG))
+    if url:
+        st.container(key="nc_calc_frame").iframe(url, height=site_menu.FRAME_START_HEIGHT, alt=site_menu.SECTION_SITE)
 
 
 def back_to_previous():
@@ -559,7 +585,8 @@ def current(name, key):
 def blocked_form(missing):
     """Порожня форма: чого бракує, неактивна кнопка — замість помилок; далі сторінка не малюється."""
     st.info("Щоб побудувати карту, заповніть: " + ", ".join(missing) + ".")
-    st.button("Побудувати карту", type="primary", disabled=True, key="build_blocked")
+    (build_slot if build_slot is not None else st).button("Побудувати карту", type="primary", disabled=True,
+                                                          key="build_blocked")
     st.caption(cards.START_HINT)
     st.stop()
 
@@ -616,7 +643,8 @@ def show_glossary():
 def show_about():
     """«Про сайт і довідка» (пункт меню, 09.12.2026): що це за сайт, де що на сторінці, як читати, де дані."""
     st.markdown(site_menu.ABOUT_MD)
-    st.markdown(legal.contact_md())
+    # «Контакти» — таким самим заголовком, як інші розділи довідки (17.12.2026)
+    st.markdown("#### Контакти\n\n" + legal.contact_md().replace("**Контакти.** ", "", 1))
     st.caption(TC.DISCLAIMER)
 
 
@@ -776,6 +804,8 @@ def draw_settings(past):
             sure = st.checkbox("Видалити всі збережені розрахунки", key="calc_clear_sure")
             st.button("Так, видалити всі розрахунки", key="calc_clear_confirm", disabled=not sure,
                       on_click=clear_calcs)
+    if not SHOW_PREVIEW:          # блок прихований (17.12.2026), але перемикач лишається — на ньому тримаються тести
+        st.html("<style>.st-key-nc_set_preview { display: none !important; }</style>")
     with st.container(key="nc_set_preview"):
         st.html('<p class="nc-set-title">Попередній перегляд</p><p class="nc-set-note">Як сторінку побачить '
                 'відвідувач без оплати (поки оплати немає).</p>')
@@ -888,6 +918,8 @@ with st.sidebar:
                 body += "<p>" + (cards.links_html(html.escape(TRT.MORE, quote=False),
                                                   [{"text": TRT.MORE_LINK, "step": TRT.TITLE, "key": None}])
                                  if natal_now is not None else html.escape(TRT.MORE_NO_CHART, quote=False)) + "</p>"
+            if kind == "moon":             # місячний календар на рік — сторінка сайту (лише через server.py)
+                body += site_menu.moon_page_html()
         except Exception:              # довідка на сьогодні не має ламати сторінку
             body = "<p>Не вдалося порахувати цей блок.</p>"
         sky_blocks.append((kind, title, sub, body, note))
@@ -922,9 +954,17 @@ if not compact and not st.session_state.get("restore_done") and st.query_params.
     if st.query_params.get(HOME_PARAM):
         st.session_state["home_page"] = True
     reset_fields(BLANK)
+# F5 на сторінці калькулятора (?v=calc&p=…) — та сама сторінка; з картою (?c=) крок відновлює блок нижче
+if not st.session_state.get("calc_restored"):
+    st.session_state["calc_restored"] = True
+    if st.query_params.get(VIEW_PARAM) == site_menu.CALC_VIEW and st.query_params.get(site_menu.CALC_PARAM) is not None:
+        st.session_state["calc_page"] = st.query_params.get(site_menu.CALC_PARAM)
+        if not st.query_params.get(CHART_PARAM):
+            st.session_state["view"] = site_menu.CALC_VIEW
 new_chart = not compact and bool(st.session_state.get("new_chart"))      # форма «Побудувати нову карту»
 view = st.session_state.get("view") or (FIRST_STEP if compact else "form")
-if not compact and view not in ("form", "settings"):
+share_job = None          # картинка карти, яку треба домалювати наприкінці (draw_share, 15.12.2026)
+if not compact and view not in ("form", "settings", site_menu.CALC_VIEW):
     view = "form"
 if compact and view == "form":
     view = FIRST_STEP
@@ -932,12 +972,24 @@ if compact and view == "form":
 # Фіксована шапка: логотип і назва ліворуч (клік — головна сторінка); праворуч — кнопка меню (три риски, site_menu)
 st.html(brand.HEADER_CSS)
 st.html(brand.SIDE_SCRIPT, unsafe_allow_javascript=True)     # назва сайту не ховається за бічною панеллю
+st.html(sky.COSMOS_SCRIPT, unsafe_allow_javascript=True)     # комети, туманності, галактики (11.12.2026)
 st.html(site_menu.CSS)
 topbar = st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute",
                       key="nc_topbar")
 topbar.markdown(brand.brand_html(site), unsafe_allow_html=True)
 topbar.container(horizontal=True, vertical_alignment="center", width="content", key="nc_menu_slot").html(
-    site_menu.button_html() + brand.HOME_SCRIPT, unsafe_allow_javascript=True)
+    site_menu.calc_menu_html(st.session_state.get("calc_page") if view == site_menu.CALC_VIEW else None)
+    + site_menu.lib_menu_html(st.session_state.get("calc_page") if view == site_menu.CALC_VIEW else None)
+    + site_theme.switch_html(site) + site_menu.button_html() + brand.HOME_SCRIPT, unsafe_allow_javascript=True)
+# «Калькулятори й календарі»: клік у списку натискає приховану кнопку сторінки (site_menu.CALC_SCRIPT)
+_calc_slugs = site_menu.calc_slugs()
+if _calc_slugs:
+    with st.container(key="nc_calcbtns"):
+        for _slug in _calc_slugs:
+            st.button(_slug or site_menu.HOME_SLUG or "home", key=site_menu.calc_key(_slug), on_click=open_calc,
+                      args=(_slug,))
+    st.html(site_menu.CALC_SCRIPT, unsafe_allow_javascript=True)
+# ☀️ / 🌙 поруч із меню (11.12.2026, правка користувачки): тема — одним кліком, з меню перемикач прибрано
 # клік на назву сайту натискає цю приховану кнопку (brand.HOME_SCRIPT) — головна сторінка
 st.container(key="nc_home").button(brand.HOME_BUTTON, key="home_link", on_click=go_home)
 # плаваюча зірка «Думка дня» вгорі сайту. Оберт — лише при відкритті сайту: HTML щоразу однаковий, тож при
@@ -969,8 +1021,6 @@ if pages.button(legal.PRIVACY_LABEL, key="privacy_top", type="tertiary", icon=":
 if pages.button(legal.TERMS_LABEL, key="terms_top", type="tertiary", icon=":material/gavel:",
                 help="Що це за сайт, чого він не замінює, точність, відповідальність."):
     show_terms()
-menu.html(site_menu.label_html(site_menu.SECTION_LOOK) + site_theme.switch_html(site, big=True)
-          + f'<p class="nc-menu-note">{site_menu.THEME_NOTE}</p>', unsafe_allow_javascript=True)
 
 # Стартова форма теж порожня (09.12.2026): з 01.01.1990, 12:00, Київ легко було випадково побудувати чужу карту
 for key, value in BLANK.items():   # початкові значення полів (далі їх тримає сама сторінка)
@@ -989,12 +1039,10 @@ if not compact and not st.session_state.get("restore_done"):
 past = history.load()
 
 if compact:
-    rail_col, main = st.columns([1.3, 3.2], gap="large")
+    rail_col, main = st.columns([1.3, 3.2], gap="large")   # на комп'ютері панель — біля лівого краю (cards.RAIL_DOCK_CSS)
     rail = rail_col.container(key="nc_rail")
     st.html(cards.RAIL_SCRIPT, unsafe_allow_javascript=True)     # панель прокручується до низу (06.12.2026)
-    # з самого верху панелі, над поточною картою й «Вашими картами» (правка користувачки 01.12.2026)
-    rail.container(key="nc_newbar").button(NEW_CHART_BUTTON, key="start_new_chart", icon=":material/add:",
-                                           on_click=start_new_chart, width="stretch")
+    st.html(cards.RAIL_DOCK_SCRIPT, unsafe_allow_javascript=True)   # панель біля лівого краю згортається (11.12.2026)
     form = rail.expander(cards.chart_summary(st.session_state["meta"]), expanded=False)
     with form:            # подробиці відкритої карти — дрібно, над полями
         st.html(cards.chart_details_html(st.session_state["meta"]))
@@ -1012,6 +1060,12 @@ else:
     elif view == "settings":            # до побудови: налаштування замість привітання; форма працює непомітно
         with main:
             draw_settings(past)
+        form = st.container(key="nc_hidden_form").expander(FORM_TITLE, expanded=True)
+    elif view == site_menu.CALC_VIEW:   # калькулятор до побудови карти — так само, форма працює непомітно
+        st.query_params[VIEW_PARAM] = view
+        st.query_params[site_menu.CALC_PARAM] = st.session_state.get("calc_page", site_menu.HOME_SLUG)
+        with main:
+            draw_calc()
         form = st.container(key="nc_hidden_form").expander(FORM_TITLE, expanded=True)
     else:
         start_left, start_right = main.columns([2.1, 1], gap="large", vertical_alignment="center")
@@ -1032,14 +1086,19 @@ else:
         form = start_left.container(key="nc_start_form")
         start_right.html(cards.hero_wheel_html(dark))
 
-sentence = not compact and view != "settings" and not st.session_state.get("auto_build")     # до побудови — компактна форма на стартовій сторінці
+sentence = not compact and view not in ("settings", site_menu.CALC_VIEW) and not st.session_state.get("auto_build")     # до побудови — компактна форма на стартовій сторінці
+build_slot = None      # місце кнопки «Побудувати карту», якщо вона не внизу форми
 with form:
     if sentence:
         if past:
-            st.selectbox(HISTORY_LABEL, [""] + [history.label(e) for e in past], key="history_pick",
-                         on_change=apply_history, args=(past,), format_func=lambda x: x or PICK_FROM_LIST,
-                         help="Дані, з якими ви вже будували карти на цьому пристрої. Зберігаються лише тут. "
-                              "Оберіть запис, щоб заповнити ним поля.", placeholder=SELECT_HINT, width=380)
+            # «Раніше введені» і праворуч від них — «Побудувати карту» (правка користувачки 12.12.2026); кнопка
+            # малюється наприкінці форми (після перевірок), тут лише її місце
+            top = st.container(key="nc_start_top", horizontal=True, vertical_alignment="bottom", gap="medium")
+            top.selectbox(HISTORY_LABEL, [""] + [history.label(e) for e in past], key="history_pick",
+                          on_change=apply_history, args=(past,), format_func=lambda x: x or PICK_FROM_LIST,
+                          help="Дані, з якими ви вже будували карти на цьому пристрої. Зберігаються лише тут. "
+                               "Оберіть запис, щоб заповнити ним поля.", placeholder=SELECT_HINT, width=380)
+            build_slot = top.container(key="nc_build_slot", width="content")
         # ряд 1: ім'я, день народження, час, місто; ряд 2: місто з бази / координати й уточнення міста
         col_name, col_date, col_time, col_place = st.columns([1.4, 1.5, 0.95, 1.6], vertical_alignment="bottom")
         notime_slot = st.container()      # «Не знаю часу народження» — під усім рядком, а не в вузькій колонці часу
@@ -1283,8 +1342,9 @@ with form:
                                     f"«{SAVE_PREVIOUS}» над формою.")
             blocked = blocked or not skip
 
-    build = st.button("Побудувати карту", type="primary", disabled=(res.status == "gap" or blocked or range_bad),
-                      width="stretch" if compact else "content")
+    build = (build_slot if build_slot is not None else st).button(
+        "Побудувати карту", type="primary", disabled=(res.status == "gap" or blocked or range_bad),
+        width="stretch" if compact else "content")
     if sentence:
         st.caption(cards.START_HINT)
 
@@ -1403,6 +1463,7 @@ def section_drawer(*sections):
 
 
 locked_kind = {k: level == access.FREE and k not in ("transits", "month", "retro", "year", "progressions") for k in TIME_STEPS}   # тизери
+# «Картинка вашої карти» з 15.12.2026 — не окремий крок, а на сторінці «Портрет карти» (draw_share)
 groups = [(GROUPS[0], list(zip(reading_keys, numbered(reading_titles))))]
 sub_draw = {}
 for kind in TIME_STEPS:
@@ -1543,7 +1604,7 @@ if _pending:
         st.session_state.pop("pending_sub")
     else:
         _pending["runs"] -= 1
-if view not in step_keys and view not in ("settings", "search"):
+if view not in step_keys and view not in ("settings", "search", site_menu.CALC_VIEW):
     # підкрок транзитів / соляра / сумісності, якого ще немає (після F5 чи зміни теми розрахунок треба
     # повторити) — відкриваємо підсумок тієї самої групи, а не «Портрет карти» (26.11.2026)
     kind = view.rsplit("_", 1)[0] if isinstance(view, str) else ""
@@ -1568,6 +1629,20 @@ if current_group and st.session_state.get("opened_for") != view:     # пере�
     st.session_state["opened_for"] = view
 
 
+def open_section(name, keys):
+    """Клік на назву розділу лівої панелі (15.12.2026): з іншого розділу — одразу його перша сторінка
+    («Портрет карти», «З чого почати», «Вибір пари й підсумок», «Коло й таблиці»). Усередині розділу назва
+    згортає чи розгортає його; у «Сумісності» з підрозділу — повертає на «Вибір пари й підсумок»."""
+    here = st.session_state.get("view")
+    if here == keys[0] or (here in keys and name not in HEAD_IS_PAGE):
+        toggle_group(name)
+        return
+    groups_open = st.session_state.setdefault("open_groups", set())
+    groups_open.clear()
+    groups_open.add(name)
+    go(keys[0])
+
+
 def toggle_group(name):
     """Акордеон (09.12.2026): розгорнули групу — решта згортається; повторний клік згортає й її."""
     groups_open = st.session_state.setdefault("open_groups", set())
@@ -1578,17 +1653,18 @@ def toggle_group(name):
         groups_open.add(name)
 
 
-def wheel_spots(wheel_svg):
-    """Точки кола з посиланнями; якщо малюнок не вдалося розібрати — коло лишається звичайною картинкою."""
+def wheel_spots(wheel_svg, everything=False):
+    """Точки кола з посиланнями; якщо малюнок не вдалося розібрати — коло лишається звичайною картинкою.
+    everything — ще й лінії аспектів на всю довжину й картки для аспектів без власного пункту (12.12.2026)."""
     try:
-        return wheel_map.spots(wheel_svg, reading, subject, aspects)
+        return wheel_map.spots(wheel_svg, reading, subject, aspects, everything=everything)
     except Exception:
         return []
 
 
 def jump_targets():
     """Назва кроку, як її пишуть тексти, → ключ кроку. Однакові назви (напр. «Карта») — перший крок."""
-    out = {PORTRAIT_TAB: "r0"}
+    out = {PORTRAIT_TAB: "r0", CHART_STEP: "chart"}       # «Коло й таблиці» — для «Назад до кола» (12.12.2026)
     for i, s in enumerate(reading["sections"], start=1):
         out.setdefault(s["title"], f"r{i}")
     for kind in TIME_STEPS:
@@ -1624,7 +1700,8 @@ def draw_forecast_route(by_group):
     elif st.session_state.get("forecast_pick") not in FORECAST_KINDS:
         st.session_state["forecast_pick"] = None
     st.selectbox(TF.PICK_LABEL, FORECAST_KINDS, key="forecast_pick", format_func=forecast_name,
-                 on_change=pick_forecast, placeholder=TF.PICK_HINT, help=TF.PICK_HELP)
+                 on_change=pick_forecast, placeholder=TF.PICK_HINT, help=TF.PICK_HELP,
+                 filter_mode=None)      # без курсора й набору тексту (правка користувачки 12.12.2026)
     kind = st.session_state.get("forecast_pick")
     if kind not in FORECAST_KINDS:
         return
@@ -1691,7 +1768,7 @@ def open_favorite(fid):
 
 def draw_favorites():
     """«Обране» в лівій панелі: згортання зі списком; клік відкриває пункт, «✕» прибирає його."""
-    with st.container(key="nc_favs"):
+    with st.container(key="nc_favs", width="content"):
         with st.expander(TSE.FAV_TITLE, icon=":material/star:"):
             if not fav_allowed:
                 st.caption(TSE.FAV_UNSAVED)
@@ -1768,30 +1845,39 @@ def draw_today():
         st.html(today_card.CSS + today_card.card_html(data, TIME_STEPS["month"]))
 
 
-def draw_share(subject, data, name):
-    """Картинка «Портрет карти» для соцмереж: вибір формату й кольорів, прев'ю і завантаження PNG."""
-    st.html(f'<p class="nc-set-title">{html.escape(share_card.UI_TITLE)}</p>'
-            f'<p class="nc-set-note">{html.escape(share_card.UI_LEAD)}</p>')
-    row = st.container(horizontal=True, vertical_alignment="bottom", gap="medium")
-    fmt = row.segmented_control(share_card.UI_FORMAT, list(share_card.FORMATS), key="share_fmt", default="post",
-                                format_func=share_card.FORMAT_LABELS.get) or "post"
-    theme = row.segmented_control(share_card.UI_THEME, list(share_card.THEMES), key="share_theme", default="dark",
-                                  format_func=share_card.THEME_LABELS.get) or "dark"
-    key = (name, fmt, theme, tuple(data["keywords"]), tuple(map(tuple, data["big_three"])))
+def share_key(data, name):
+    theme = "dark" if site == "dark" else "light"
+    return (name, share_card.PAGE_FORMAT, theme, tuple(data["keywords"]), tuple(map(tuple, data["big_three"])))
+
+
+def show_share(slot, png, name):
+    """Готова картинка в її місці: клік — більшою у вікні; під нею «Завантажити» й «Поділитися» (cards.share_html)."""
+    slot.html(cards.share_html(png, share_card.file_name(name, share_card.PAGE_FORMAT)),
+              unsafe_allow_javascript=True)
+
+
+def draw_share(slot, data, name):
+    """«Картинка вашої карти» на сторінці «Портрет карти» (15.12.2026, правка користувачки): ліворуч від кола,
+    лише сторіз, у кольорах теми сайту. Уже намальована — одразу; ні — поки що зірочки по спіралі, а малюється
+    вона наприкінці оновлення сторінки (make_share), коли решта сторінки вже на екрані. Повертає, чи треба малювати."""
     made = st.session_state.get("share_card")
-    if not made or made["key"] != key:
-        if row.button(share_card.UI_MAKE, key="share_make"):
-            try:
-                with st.spinner(share_card.UI_MAKING):
-                    png = share_card.card_png(subject, data, name, fmt, theme)
-                st.session_state["share_card"] = {"key": key, "png": png}
-                st.rerun()
-            except share_card.ShareError as e:
-                st.error(str(e))
+    if made and made["key"] == share_key(data, name):
+        show_share(slot, made["png"], name)
+        return False
+    slot.html(cards.share_wait_html(share_card.UI_WAIT))
+    # тести вимикають малювання (кілька секунд браузера на кожну побудову карти); test_31 вмикає назад
+    return os.environ.get("NATAL_SHARE_PICTURE") != "0"
+
+
+def make_share(slot, subject, data, name):
+    theme = "dark" if site == "dark" else "light"
+    try:
+        png = share_card.card_png(subject, data, name, share_card.PAGE_FORMAT, theme)
+    except share_card.ShareError as e:
+        slot.caption(str(e))
         return
-    row.download_button(share_card.UI_DOWNLOAD, made["png"], type="primary", key="share_download",
-                        file_name=share_card.file_name(name, fmt), mime="image/png")
-    st.image(made["png"], width=360 if fmt == "post" else 300)
+    st.session_state["share_card"] = {"key": share_key(data, name), "png": png}
+    show_share(slot, png, name)
 
 
 def draw_search():
@@ -1854,35 +1940,56 @@ with rail:
             st.button(NAME_PROMPT_SAVE, key="name_prompt_save", on_click=name_current_chart, width="stretch")
     if st.session_state.pop("name_saved_now", False):
         st.success(f"Збережено: {meta['name']}")
-    if len(past) > 1:      # перемикач карт (своя, партнера, дитини…): один клік — і будується інша карта
-        names = chart_names(past[:CHARTS_LIMIT])
-        st.session_state["chart_pick"] = st.session_state.get("chart_entry") if st.session_state.get(
-            "chart_entry") in names else None
-        # згорнуто одним рядком (регрешн 09.12.2026): до 8 кнопок карт витісняли маршрут кроків униз панелі
-        with st.container(key="nc_charts").expander(f"{CHARTS_LABEL} · {len(names)}", icon=":material/group:"):
-            st.pills(CHARTS_LABEL, list(names), key="chart_pick", format_func=names.get, on_change=switch_chart,
-                     args=(past,), label_visibility="collapsed",
-                     help="Карти, які ви вже будували на цьому пристрої. Клік — і відкривається інша карта.")
-    draw_favorites()
+    # Один рядок: «Ваші карти», «+» (нова карта) і зірочка «Обране» (правки користувачки 11.12.2026). Розгорнуте
+    # «Ваші карти» чи «Обране» випадає під рядком на всю ширину панелі (cards.ROUTE_CSS). Підписи «+» і зірочки
+    # сховані з очей, але є в підказці й для читачів екрана.
+    with st.container(key="nc_chartsrow", horizontal=True, vertical_alignment="top", gap="small"):
+        if len(past) > 1:      # перемикач карт (своя, партнера, дитини…): один клік — і будується інша карта
+            names = chart_names(past[:CHARTS_LIMIT])
+            st.session_state["chart_pick"] = st.session_state.get("chart_entry") if st.session_state.get(
+                "chart_entry") in names else None
+            # згорнуто одним рядком (регрешн 09.12.2026): до 8 кнопок карт витісняли маршрут кроків униз панелі
+            with st.container(key="nc_charts").expander(f"{CHARTS_LABEL} · {len(names)}", icon=":material/group:"):
+                st.pills(CHARTS_LABEL, list(names), key="chart_pick", format_func=names.get, on_change=switch_chart,
+                         args=(past,), label_visibility="collapsed",
+                         help="Карти, які ви вже будували на цьому пристрої. Клік — і відкривається інша карта.")
+        st.container(key="nc_newbar", width="content").button(
+            NEW_CHART_BUTTON, key="start_new_chart", icon=":material/add:", on_click=start_new_chart,
+            help=NEW_CHART_BUTTON)
+        draw_favorites()
     # На телефоні замість довгої стрічки кнопок — один рядок-список «Крок 03 з 07 · …» (CSS ховає одне чи інше)
     with st.container(key="nc_route_mobile"):
         st.session_state["route_pick"] = view if view in step_keys else None
         st.selectbox("Крок маршруту", step_keys, key="route_pick", format_func=route_label,
-                     on_change=pick_route, label_visibility="collapsed", placeholder="Оберіть крок")
+                     on_change=pick_route, label_visibility="collapsed", placeholder="Оберіть крок",
+                     filter_mode=None)
     with st.container(key="nc_route"):
         for sec in ROUTE_SECTIONS:
             sec_groups = [(g, items) for g, items in groups if section_of(g) == sec]
             is_open = sec in open_groups
-            has_current = any(k == view for _, items in sec_groups for k, _ in items)
-            st.button(("▾ " if is_open else "▸ ") + sec, key=f"grp_{GROUP_KEY[sec]}", type="tertiary",
-                      on_click=toggle_group, args=(sec,), width="stretch",
-                      help="Розгорнути або згорнути" + (" (тут відкритий крок)" if has_current else ""))
-            if not is_open:
+            sec_keys = [k for _, items in sec_groups for k, _ in items]
+            has_current = view in sec_keys
+            rows = sec_keys[1:] if sec in HEAD_IS_PAGE else sec_keys       # рядки під назвою розділу
+            arrow = ("▾ " if is_open else "▸ ") if rows else ""
+            if not sec_keys:
+                continue
+            if sec in HEAD_IS_PAGE and view == sec_keys[0]:      # назва — сама відкрита сторінка
+                st.html(f"<style>.st-key-grp_{GROUP_KEY[sec]} button {{ box-shadow: inset 3px 0 0 "
+                        f"{site_theme.var('accent')}; background: {site_theme.var('current')} !important; }}</style>")
+            first_label = next(label for _, items in sec_groups for _k, label in items)
+            lock = TA.LOCK_ICON + " " if sec in HEAD_IS_PAGE and first_label.startswith(TA.LOCK_ICON) else ""
+            st.button(arrow + lock + sec, key=f"grp_{GROUP_KEY[sec]}", type="tertiary",
+                      on_click=open_section, args=(sec, sec_keys), width="stretch",
+                      help=("Відкрити" if not rows else "Відкрити розділ; ще клік — згорнути")
+                      + (" (тут відкритий крок)" if has_current else ""))
+            if not is_open or not rows:
                 continue
             with st.container(key=f"nc_sub_{GROUP_KEY[sec]}"):
                 if sec != TF.TITLE:
                     for _, items in sec_groups:
                         for key, label in items:
+                            if key not in rows:
+                                continue
                             st.button(label, key=f"go_{key}", type="primary" if key == view else "tertiary",
                                       on_click=go, args=(key,), width="stretch")
                     continue
@@ -1897,6 +2004,7 @@ with rail:
                       args=(key,))
             _used.add(key)
     st.html(cards.LINK_SCRIPT, unsafe_allow_javascript=True)
+    st.html(cards.WHEEL_SCRIPT, unsafe_allow_javascript=True)    # картки на колі й «Назад до кола» (12.12.2026)
     st.html(cards.TOC_SCRIPT, unsafe_allow_javascript=True)      # зміст угорі кроку (10.12.2026)
     # зірочки пунктів цього кроку: клік у тексті натискає приховану кнопку з ідентифікатором пункту (cards.STAR_SCRIPT)
     if page_stars is not None:
@@ -1911,6 +2019,10 @@ if view in step_keys:          # куди повернутися з форми �
 # прочитані кроки — приглушений колір і тонка смужка ліворуч (замість галочки, що подовжувала назву)
 st.html(cards.seen_css([k for k in seen if k != view]))
 st.query_params[VIEW_PARAM] = view
+if view == site_menu.CALC_VIEW:          # яка сторінка калькулятора відкрита (F5)
+    st.query_params[site_menu.CALC_PARAM] = st.session_state.get("calc_page", site_menu.HOME_SLUG)
+else:
+    st.query_params.pop(site_menu.CALC_PARAM, None)
 if st.session_state.get("shown_view") != view:      # новий крок — сторінка гортається на початок
     st.session_state["shown_view"] = view
     st.session_state["scroll_n"] = st.session_state.get("scroll_n", 0) + 1
@@ -1947,6 +2059,36 @@ def open_saved_calc(kind):
 
 
 ADD_PERSON_SAVE = "Зберегти й порахувати сумісність"     # підпис кнопки (не речення)
+
+
+def save_person_name(picked, field):
+    """Поле «Ім'я» чи «Кого?» на кроці «Сумісність» змінили — зберегти одразу (12.12.2026). Якщо сумісність з цією
+    людиною вже показано, вона перераховується з новим ім'ям."""
+    other = next((e for e in history.load() if history.label(e) == picked), None)
+    if other is None:
+        return
+    value = (st.session_state.get(f"syn_{field}_{picked}") or "").strip()
+    shown = st.session_state.get("synastry_key", ())[-1:] == (picked,)
+    if field == "gen":
+        if value == name_cases.gen_for(other):
+            return
+        if "name_gen" not in other and value == name_cases.genitive(other["name"]):
+            return                 # здогадку не чіпали — лишається автоматичною (і після перейменування)
+        history.update(picked, name_gen=value)
+    else:
+        value = value or NO_NAME
+        if value == other["name"]:
+            return
+        saved = history.update(picked, name=value)
+        if saved is None:
+            return
+        calcs.relabel(picked, history.label(saved), saved["name"])
+        favorites.relabel(picked, history.label(saved), saved["name"])
+        st.session_state["synastry_pick_next"] = history.label(saved)
+        st.session_state.pop("history_pick", None)    # старий підпис більше не дійсний
+    st.session_state["name_saved"] = True
+    if shown:
+        st.session_state["recompute_synastry"] = True
 
 
 def draw_add_person(expanded=False):
@@ -2023,6 +2165,8 @@ with main:
                      f'читання</div>')
     elif view in step_keys:
         stepbar.html(f'<div class="nc-kicker">{next(g for k, _, g in steps if k == view)}</div>')
+    elif view == site_menu.CALC_VIEW:
+        stepbar.html(f'<div class="nc-kicker">{html.escape(site_menu.SECTION_SITE)}</div>')
     else:
         stepbar.html('<div class="nc-kicker"></div>')
     tools = stepbar.container(horizontal=True, vertical_alignment="center", width="content", gap="small",
@@ -2037,7 +2181,7 @@ with main:
                               width="content",
                               help="На сторінці показано чисте коло. У файлі SVG — повна карта: коло, списки "
                                    "планет і домів та сітка аспектів.")
-    if view in ("settings", "search"):     # на службових сторінках PDF не потрібен (регрешн 09.12.2026)
+    if view in ("settings", "search", site_menu.CALC_VIEW):     # на службових сторінках PDF не потрібен (регрешн 09.12.2026)
         pass
     elif "pdf" not in st.session_state:
         if tools.button("Підготувати PDF", width="content", key="pdf_make",
@@ -2067,6 +2211,9 @@ with main:
     elif view == "search":
         draw_search()
 
+    elif view == site_menu.CALC_VIEW:
+        draw_calc()
+
     elif view == FORECAST_STEP:
         draw_forecasts()
 
@@ -2076,8 +2223,9 @@ with main:
         left, right = st.columns([1.2, 1])
         with left:
             # коло, яке можна натискати: планета, номер дому чи лінія аспекту відкриває свій текст (06.12.2026)
-            wheel_svg = report._fit_svg(st.session_state.get("wheel") or svg)
-            st.html(cards.wheel_html(wheel_svg, spots=wheel_spots(wheel_svg), hint=TN.WHEEL_HINT if unknown_info else wheel_map.HINT))
+            wheel_svg = wheel_map.emphasize_houses(report._fit_svg(st.session_state.get("wheel") or svg))
+            st.html(cards.wheel_html(wheel_svg, spots=wheel_spots(wheel_svg, everything=True), home="chart",
+                                     hint=TN.WHEEL_HINT if unknown_info else wheel_map.HINT))
             if unknown_info:
                 st.caption(TN.WHEEL_NOTE.format(mid=notime.mid_text(unknown_info), moon=notime.moon_span(unknown_info)))
         with right:
@@ -2097,8 +2245,9 @@ with main:
                         st.html(f'<p class="nc-set-title">{html.escape(texts_minor.TABLE_TITLE)}</p>' + body)
 
     elif view == "r0":
-        # заголовок і колесо поруч, портрет — на всю ширину під ними
-        p_left, p_right = st.columns([1.9, 1], gap="large", vertical_alignment="center")
+        # заголовок, картинка карти й колесо поруч, портрет — на всю ширину під ними. Картинка (сторіз 9:16) —
+        # тієї ж висоти, що й коло: колонка вужча за колонку кола в 9/16 (15.12.2026)
+        p_left, p_pic, p_right = st.columns([1.6, .59, 1], gap="medium", vertical_alignment="center")
         with p_left:
             st.html(cards.step_head_html(PORTRAIT_TAB, lead=reading["summary"], progress=1 / len(reading_keys)))
             if reading.get("no_time"):
@@ -2106,13 +2255,16 @@ with main:
             st.button(f"{CHART_STEP}: де стоять планети →", key="portrait_to_chart", type="tertiary",
                       on_click=go, args=("chart",))
         with p_right:
-            wheel_svg = report._fit_svg(st.session_state.get("wheel") or svg)
-            # маленьке коло: лише точки (номери домів і лінії аспектів тут задрібні для пальця)
-            st.html(cards.wheel_html(wheel_svg, small=True,
-                                     spots=[s for s in wheel_spots(wheel_svg) if s["kind"] == "point"]))
+            wheel_svg = wheel_map.emphasize_houses(report._fit_svg(st.session_state.get("wheel") or svg))
+            # маленьке коло — одне посилання на «Коло й таблиці» (15.12.2026, правка користувачки): точки тут
+            # задрібні для пальця, а там коло велике й натискається кожна лінія
+            st.html(cards.wheel_html(wheel_svg, small=True, open_step=CHART_STEP))
+        with p_pic:
+            share_slot = st.empty()
+            if draw_share(share_slot, reading["portrait"], meta.get("name", "")):
+                share_job = (share_slot, subject, reading["portrait"], meta.get("name", ""))
         draw_today()
         st.html(portrait.portrait_html(reading["portrait"], title=False))
-        draw_share(subject, reading["portrait"], meta.get("name", ""))
 
     elif view in reading_keys:
         pos = reading_keys.index(view)
@@ -2166,7 +2318,6 @@ with main:
                 st.caption("🕰️ " + tr_now["no_time"])
             if tr_now.get("free"):
                 st.html(cards.locked_html(TA.LOCK_TAB["transits"][0], TA.TRANSITS_TEASER))
-            st.caption(SUBPARTS_HINT)
 
     elif view == "month":
         st.html(cards.step_head_html(TIME_STEPS["month"], lead=TMO.LEAD))
@@ -2191,6 +2342,7 @@ with main:
             st.html(cards.MONTH_CSS + cards.month_html(
                 mo_now, today=dt.date.today(), free=free,
                 texts={"quiet": TMO.QUIET_DAY, "hint": TMO.HINT, "weekdays": TMO.WEEKDAYS, "legend": TMO.LEGEND}))
+            st.html(cards.MONTH_SCRIPT, unsafe_allow_javascript=True)     # клік на день — без прокрутки (15.12.2026)
             if free:
                 st.html(cards.locked_html(TA.LOCK_TAB["transits"][0], TMO.FREE_TEXT))
             # «у блоці «Транзити», у кроці «Небо на обрану дату»» — посилання (крок є, лише коли транзити пораховано)
@@ -2282,7 +2434,6 @@ with main:
             st.html(cards.glance_html(pr_now["glance"], TPR.TILE_TABS), unsafe_allow_javascript=True)
             st.markdown(pr_now["intro"])
             st.caption(pr_now["accuracy"])
-            st.caption(SUBPARTS_HINT)
 
     elif view == "solar":
         st.html(cards.step_head_html(TIME_STEPS["solar"], lead="Рік від одного дня народження до наступного."))
@@ -2327,7 +2478,6 @@ with main:
                 st.html(cards.glance_html(solar.glance(sr_now), SOLAR_TILE_TABS), unsafe_allow_javascript=True)
                 st.markdown(f"**Діє {sr_now['period_text']}.** {sr_now['moment_text']}")
                 st.caption(sr_now["summary"] + " " + sr_now["place_note"])
-                st.caption(SUBPARTS_HINT)
 
     elif view == "synastry":
         st.html(cards.step_head_html(TIME_STEPS["synastry"], lead="Ваша карта поруч із картою іншої людини."))
@@ -2347,26 +2497,22 @@ with main:
                     st.session_state.pop("synastry_pick", None)
                 # без порожньої колонки, а підписи кнопок переносяться (cards.WRAP_BUTTONS_CSS): на вікні ~800 px
                 # «Розрахувати сумісність» і «Ім'я в текстах» обрізалися (26.11.2026)
-                y1, y2, y3 = st.container(key="nc_syn_pick").columns([1.5, 1.1, 1], vertical_alignment="bottom")
+                y1, y2 = st.container(key="nc_syn_pick").columns([1.5, 1.1], vertical_alignment="bottom")
                 picked = y1.selectbox(TSY.PICK_LABEL, list(names), format_func=names.get, key="synastry_pick",
                                       help="Карти, які ви вже будували на цьому пристрої.", placeholder=SELECT_HINT)
                 other = next(e for e in others if history.label(e) == picked)
-                with y3.popover(TSY.NAME_EDIT_TITLE, width="stretch"):
-                    new_name = st.text_input(TSY.NAME_EDIT_NAME, value="" if other["name"] == NO_NAME else other["name"],
-                                             placeholder=NO_NAME, key=f"syn_name_{picked}")
-                    new_gen = st.text_input(TSY.NAME_EDIT_GEN, value=other.get("name_gen", ""), placeholder="Олени",
-                                            help=TSY.NAME_EDIT_GEN_HELP, key=f"syn_gen_{picked}")
-                    if st.button(TSY.NAME_EDIT_SAVE, type="primary"):
-                        saved = history.update(picked, name=new_name.strip() or NO_NAME, name_gen=new_gen.strip())
-                        if saved is not None:
-                            calcs.relabel(picked, history.label(saved), saved["name"])
-                            favorites.relabel(picked, history.label(saved), saved["name"])
-                            st.session_state["synastry_pick_next"] = history.label(saved)
-                            st.session_state["name_saved"] = True
-                            st.session_state.pop("history_pick", None)    # старий підпис більше не дійсний
-                            st.rerun()
+                # Ім'я й «Кого?» — поля одразу на сторінці, без спливного вікна (правка користувачки 12.12.2026);
+                # зберігаються самі, щойно поле змінили (Enter або клік поза полем)
+                n1, n2 = st.container(key="nc_syn_names").columns(2, vertical_alignment="bottom")
+                n1.text_input(TSY.NAME_EDIT_NAME, value="" if other["name"] == NO_NAME else other["name"],
+                              placeholder=NO_NAME, key=f"syn_name_{picked}", help=TSY.NAME_EDIT_NAME_HELP,
+                              on_change=save_person_name, args=(picked, "name"))
+                # «Кого?» одразу заповнене здогадкою з імені карти; людина може змінити або очистити (12.12.2026)
+                n2.text_input(TSY.NAME_EDIT_GEN, value=name_cases.gen_for(other), placeholder="Олени",
+                              help=TSY.NAME_EDIT_GEN_HELP, key=f"syn_gen_{picked}",
+                              on_change=save_person_name, args=(picked, "gen"))
                 if st.session_state.pop("name_saved", False):
-                    st.success(TSY.NAME_EDIT_SAVED)
+                    st.caption("✓ " + TSY.NAME_EDIT_SAVED)
                 if other["name"] == NO_NAME:
                     st.caption(TSY.NONAME_HINT)
                 draw_add_person()
@@ -2391,7 +2537,6 @@ with main:
                         st.caption("🕰️ " + syn_now["no_time"])
                     st.html(cards.glance_html(synastry.glance(syn_now), SYNASTRY_TILE_TABS), unsafe_allow_javascript=True)
                     st.caption(syn_now["summary"])
-                    st.caption(SUBPARTS_HINT)
 
     # Назад / далі по маршруту
     if view in step_keys:
@@ -2416,3 +2561,7 @@ with main:
 
 # Зміни, зроблені під час цього оновлення сторінки, — одразу в браузер (на сайті; на комп'ютері нічого не робить).
 store.sync("end")
+# Картинка карти на «Портреті» малюється останньою (кілька секунд): сторінка вже на екрані, на місці картинки
+# поки що кружляють зірочки (15.12.2026)
+if share_job:
+    make_share(*share_job)

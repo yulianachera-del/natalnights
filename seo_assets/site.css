@@ -1,0 +1,442 @@
+/* Статичні сторінки сайту (seo_site.py) — у вигляді застосунку (15.12.2026, прохання користувачки: «щоб не
+   виглядало як перехід на зовсім інший сайт»): та сама шапка, зоряне небо, «скляні» панелі, шрифти IBM Plex і
+   теми. Кольори тем (змінні --bg, --panel, …) seo_site.py дописує на початок цього файлу з site_theme.py —
+   тут їх не задаємо. Тема — атрибут data-theme на <html> (ставить скрипт у <head> зі сховища браузера, ключ
+   ncTheme, спільний із застосунком).
+   Усередині застосунку сторінка показується у вікні (iframe): клас nc-embed — без шапки, підвалу й власного неба. */
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlex-sans-normal-cyrillic.woff2") format("woff2");
+  font-weight: 100 700; font-style: normal; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlex-sans-normal-latin.woff2") format("woff2");
+  font-weight: 100 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/fonts/IBMPlex-sans-italic-cyrillic.woff2") format("woff2");
+  font-weight: 100 700; font-style: italic; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlex-mono-500-cyrillic.woff2") format("woff2");
+  font-weight: 500; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlex-mono-500-latin.woff2") format("woff2");
+  font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlex-mono-400-cyrillic.woff2") format("woff2");
+  font-weight: 400; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlex-mono-400-latin.woff2") format("woff2");
+  font-weight: 400; font-display: swap; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; background: var(--sky-color); color: var(--text); min-height: 100vh;
+  font: 17px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.glyph { font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif; }
+
+/* ---- небо (як у застосунку: тло-картинка + плитка зір, що повільно пливе) ---- */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: var(--sky-color) var(--sky-img) center / cover no-repeat; }
+body::after { background: var(--stars-img) 0 0 / 1200px 1200px repeat; opacity: .9;
+  animation: nc-drift var(--drift, 230s) linear infinite; }
+@keyframes nc-drift { to { background-position: 1200px 1200px; } }
+
+/* ---- шапка, як у застосунку ---- */
+.top { position: sticky; top: 0; z-index: 50; background: var(--bar); border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: .8rem; max-width: 1320px;
+  margin: 0 auto; height: 3.5rem; padding: 0 1.4rem; }
+.brand { display: flex; align-items: center; gap: .65rem; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand .logo { width: 34px; height: 34px; flex: 0 0 auto; color: var(--logo); }
+.brand-text { min-width: 0; line-height: 1.2; }
+.brand b { display: block; font: 500 .95rem "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .16em;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand small { display: block; font: .68rem "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; align-items: center; gap: .5rem; flex: 0 0 auto; }
+.pill { display: inline-flex; align-items: center; gap: .4rem; height: 2.3rem; padding: 0 .8rem 0 .65rem;
+  border: 1px solid var(--soft-line); border-radius: 999px; color: var(--ink); font-size: .86rem; white-space: nowrap;
+  cursor: pointer; background: transparent; text-decoration: none; user-select: none; }
+.pill:hover, details[open] > .pill { border-color: var(--accent); color: var(--accent); }
+.pill .ico { color: var(--accent); flex: 0 0 auto; }
+.pill.app { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600;
+  padding: 0 1rem; }
+.pill.app:hover { filter: brightness(1.08); color: var(--accent-text); }
+
+.calc-menu { position: relative; }
+.calc-menu > summary { list-style: none; }
+.calc-menu > summary::-webkit-details-marker { display: none; }
+.calc-menu .short { display: none; }
+.chev { width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.calc-menu[open] .chev { transform: translateY(1px) rotate(225deg); }
+.calc-panel { position: absolute; right: 0; top: calc(100% + .45rem); width: min(330px, 92vw); max-height: calc(100vh - 5rem);
+  overflow: auto; background: var(--drop); border: 1px solid var(--line); border-radius: 14px; padding: .35rem;
+  box-shadow: 0 14px 40px rgba(0,0,0,.18); display: flex; flex-direction: column; z-index: 60; }
+.calc-panel .group { margin: .45rem .7rem .2rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); }
+.calc-panel a { display: block; padding: .5rem .7rem; border-radius: 9px; color: var(--ink); text-decoration: none;
+  font-size: .93rem; }
+.calc-panel a:hover { background: var(--soft2); color: var(--accent); }
+.calc-panel a[aria-current] { background: var(--current); color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.calc-panel a.all { margin-top: .3rem; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; padding-top: .6rem; }
+.calc-panel a.all::after { content: " →"; color: var(--accent); }
+
+/* ---- «Бібліотека»: список у шапці й сторінки (seo_library.py) ---- */
+.lib-panel { width: min(540px, 94vw); }
+.lib-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; padding: 0 .25rem .2rem; }
+/* плитки (правка користувачки 16.12.2026): свій фон кожному пункту — стихія знака, планета, дім; від кольорів теми */
+.lib-panel a.lib-tile { --t: var(--accent); display: flex; align-items: center; gap: .4rem; padding: .36rem .45rem;
+  font-size: .86rem; border-radius: 9px; background: color-mix(in srgb, var(--t) 16%, var(--drop));
+  border: 1px solid color-mix(in srgb, var(--t) 28%, transparent); }
+.lib-panel a.lib-tile:hover { background: color-mix(in srgb, var(--t) 24%, var(--drop)); border-color: var(--t);
+  color: var(--ink); }
+.lib-tile .lib-mark { flex: 0 0 auto; width: 1.45rem; height: 1.45rem; display: grid; place-items: center;
+  border-radius: 999px; background: color-mix(in srgb, var(--t) 22%, transparent); color: var(--t);
+  font: 1rem "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif; }
+.lib-tile.t-house .lib-mark { font: 600 .78rem "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+.lib-tile .lib-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-panel a.lib-tile.t-fire { --t: #e07a4f; } .lib-panel a.lib-tile.t-earth { --t: #c49a3c; }
+.lib-panel a.lib-tile.t-air { --t: #9a84e0; } .lib-panel a.lib-tile.t-water { --t: #3fa0cf; }
+.lib-panel a.lib-tile.t-house { --t: var(--muted); }
+.lib-panel a.lib-tile[aria-current] { border-color: var(--t); box-shadow: inset 3px 0 0 var(--t); background:
+  color-mix(in srgb, var(--t) 24%, var(--drop)); }
+.lib-back { display: none; margin: 0 0 .4rem; font-size: .9rem; }
+html.nc-embed .lib-back { display: block; }
+.lib-hero { display: flex; align-items: center; gap: .9rem; margin: .2rem 0 .6rem; }
+.lib-hero .glyph { font-size: 2.6rem; line-height: 1; color: var(--accent); flex: 0 0 auto; }
+.lib-hero .glyph.num { font: 600 2.2rem "IBM Plex Mono", ui-monospace, Consolas, monospace; min-width: 2.6rem; text-align: center; }
+.lib-facts { display: grid; grid-template-columns: 1.45fr .8fr 1.35fr .9fr 1.1fr; gap: .5rem; margin: 0; }
+.lib-facts-note { margin: .45rem 0 0; }
+.lib-facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .65rem; min-width: 0; }
+.lib-facts dt { font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lib-facts dd { margin: .15rem 0 0; }
+.lib-list li { margin: .35rem 0; }
+.lib-row { margin: .35rem 0; }
+.lib-chips { margin: .4rem 0 .8rem; }
+.lib-entry { border-top: 1px solid var(--line); padding: .2rem 0 .4rem; scroll-margin-top: 4.5rem; }
+.lib-entry:target { background: var(--panel); border-radius: 10px; padding: .2rem .8rem .5rem; }
+.lib-entry h3 a { color: inherit; }
+.glyph { font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif; }
+.lib-card b { display: flex; align-items: center; gap: .4rem; }
+.lib-card .glyph { color: var(--accent); }
+.lib-note { margin-top: 2rem; }
+.lib-pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: .7rem; align-items: stretch; margin: 2rem 0 0; }
+/* помітніші кнопки (17.12.2026, прохання користувачки): тло й рамка акцентного кольору, стрілки, більша назва */
+.lib-pager a { border: 1.5px solid color-mix(in srgb, var(--accent) 75%, var(--line)); border-radius: 14px;
+  padding: .75rem 1.1rem; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 1.08rem;
+  background: color-mix(in srgb, var(--accent) 18%, var(--drop)); display: flex; flex-direction: column;
+  justify-content: center; box-shadow: 0 3px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+  transition: background .15s, border-color .15s, transform .15s; }
+.lib-pager a:hover, .lib-pager a:focus-visible { border-color: var(--accent); color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 30%, var(--drop)); transform: translateY(-1px); }
+.lib-pager small { color: var(--accent); font-size: .74rem; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; margin-bottom: .15rem; }
+.lib-pager .prev small::before { content: "← "; }
+.lib-pager .next small::after { content: " →"; }
+.lib-pager .next { text-align: right; }
+.lib-pager .up { align-items: center; font-size: .95rem; }
+@media (max-width: 640px) {
+  .lib-grid { grid-template-columns: repeat(3, 1fr); }
+  .lib-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-pager { grid-template-columns: 1fr 1fr; }
+  .lib-pager .up { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.theme { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--soft-line); border-radius: 999px; }
+.theme button { width: 2.2rem; height: 2.2rem; min-height: 0; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; font-size: 1.05rem; line-height: 1; filter: grayscale(.6); opacity: .7; }
+.theme button[aria-pressed="true"] { background: var(--current); filter: none; opacity: 1;
+  box-shadow: 0 0 0 1px var(--soft-line); }
+.theme button:hover { opacity: 1; filter: none; }
+
+/* ---- вміст: «скляна» панель на небі ---- */
+main { max-width: 900px; margin: 1.4rem auto 0; padding: 1.4rem 2rem 2rem; background: var(--page);
+  border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.12);
+  -webkit-backdrop-filter: blur(3px) saturate(1.15); backdrop-filter: blur(3px) saturate(1.15); }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.2; margin: .4rem 0 .8rem; color: var(--ink); }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 2.2rem 0 .7rem; color: var(--ink); }
+h3 { font-size: 1.1rem; margin: 1.2rem 0 .3rem; color: var(--ink); }
+.lead { font-size: 1.08rem; }
+.small, .privacy { font-size: .88rem; color: var(--muted); }
+.muted { color: var(--muted); }
+.crumbs { font-size: .85rem; color: var(--muted); display: flex; gap: .4rem; }
+
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; align-items: end;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem; margin: 1.2rem 0 .4rem; }
+.calc label { display: flex; flex-direction: column; gap: .3rem; font-weight: 600; font-size: .95rem; color: var(--ink); }
+.calc label small { font-weight: 400; color: var(--muted); }
+.calc input, .calc select { font: inherit; font-weight: 400; padding: .55rem .6rem; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--field); color: var(--ink); min-height: 2.8rem; }
+button, .button { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-text);
+  border: 0; border-radius: 10px; padding: .7rem 1.1rem; cursor: pointer; text-decoration: none;
+  display: inline-block; text-align: center; min-height: 2.8rem; }
+button:hover, .button:hover { filter: brightness(1.08); }
+
+.calc.angle .city { grid-column: span 2; }
+.city-list { grid-column: 1 / -1; list-style: none; margin: -.4rem 0 0; padding: .3rem; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--field); max-height: 18rem; overflow: auto; }
+.city-list[hidden] { display: none; }
+.city-list li { padding: .5rem .6rem; border-radius: 8px; cursor: pointer; color: var(--ink); }
+.city-list li:hover, .city-list li[aria-selected] { background: var(--current); color: var(--accent); }
+@media (max-width: 640px) { .calc.angle .city { grid-column: 1 / -1; } }
+.result:empty { display: none; }
+.result { margin: 1rem 0; }
+.result .error { color: var(--accent); font-weight: 600; }
+.res-card { background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; padding: 1rem 1.2rem;
+  margin: .8rem 0; }
+.res-card h3 { margin: 0 0 .4rem; font-size: 1.35rem; }
+.res-card .label { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.res-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.res-two .res-card { border-width: 1px; }
+.note-box { background: var(--panel2); border-radius: 10px; padding: .7rem .9rem; }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; margin: 2rem 0; }
+.cta p { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+
+.sign { border-top: 1px solid var(--line); }
+.sign:target { background: var(--panel); border-radius: 10px; padding: 0 .8rem .4rem; }
+.data { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.data th { text-align: left; font-size: .82rem; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--line); }
+.data th, .data td { padding: .45rem .5rem; vertical-align: top; }
+.data tbody tr:nth-child(odd) { background: var(--panel); }
+.data tr.ev { background: var(--ev); }
+.cycle { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: .4rem 1rem .6rem; margin: .9rem 0; }
+.cycle .data tbody tr:nth-child(odd) { background: transparent; }
+/* Період ретроградності — часова шкала (17.12.2026): тінь світліша, ретроградність — акцент */
+.rt-period { margin: .6rem 0 1.1rem; }
+.rt-span { margin: .2rem 0 0; font-family: var(--mono, inherit); font-size: .82rem; color: var(--muted); letter-spacing: .02em; }
+.rt-line { position: relative; padding: 3.9rem .4rem 3.9rem; }
+.rt-track { position: relative; height: 6px; border-radius: 3px; background: var(--line); }
+.rt-track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.rt-shadow { left: 0; right: 0; background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.rt-retro { left: var(--a); width: calc(var(--b) - var(--a)); background: var(--accent); }
+.rt-marks { list-style: none; margin: 0; padding: 0; position: absolute; left: .4rem; right: .4rem; top: calc(3.9rem + 3px); }
+.rt-mark { position: absolute; left: var(--x); top: 0; }
+.rt-dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--page); border: 2px solid var(--accent); box-sizing: border-box; }
+.rt-sr .rt-dot, .rt-sd .rt-dot { background: var(--accent); }
+.rt-lab { position: absolute; display: flex; flex-direction: column; gap: .05rem; white-space: nowrap;
+  font-size: .84rem; line-height: 1.3; }
+.rt-name { color: var(--muted); font-size: .78rem; }
+.rt-when { color: var(--ink); font-weight: 600; }
+.rt-deg { color: var(--text); font-family: var(--mono, inherit); font-size: .8rem; }
+.rt-sym { color: var(--accent); font-weight: 700; }
+.rt-sr .rt-lab, .rt-sd .rt-lab { bottom: .7rem; }
+.rt-pre .rt-lab, .rt-post .rt-lab { top: .7rem; }
+.rt-pre .rt-lab, .rt-sd .rt-lab { left: -6px; text-align: left; }
+.rt-post .rt-lab, .rt-sr .rt-lab { right: -6px; text-align: right; }
+@media (max-width: 560px) {               /* вузько — шкала згори вниз, відрізки між позначками */
+  .rt-line { padding: .3rem 0 0 1.5rem; }
+  .rt-track { display: none; }
+  .rt-marks { position: static; display: grid; gap: 0; }
+  .rt-mark { position: relative; left: auto; padding-bottom: .7rem; }
+  .rt-mark::before { content: ""; position: absolute; left: calc(-1.5rem + .45rem); top: .55rem; bottom: -.55rem;
+    width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .rt-sr::before { background: var(--accent); }
+  .rt-post::before { display: none; }
+  .rt-dot { left: calc(-1.5rem + .45rem - 3px); top: .3rem; z-index: 1; }
+  .rt-lab { position: static; white-space: normal; text-align: left !important; }
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips a { border: 1px solid var(--line); border-radius: 999px; padding: .2rem .7rem; text-decoration: none; font-size: .9rem; }
+.cols { columns: 2 16rem; padding-left: 1.1rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .8rem; }
+.card { display: flex; flex-direction: column; gap: .3rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 1rem; text-decoration: none; color: var(--ink); }
+.card:hover { border-color: var(--accent); }
+.card span { color: var(--muted); font-size: .92rem; }
+
+.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; margin: 1rem 0; }
+.today .res-card { margin: 0; border-width: 1px; }
+.today .big { font-size: 2.6rem; line-height: 1; }
+.next { padding-left: 1.1rem; }
+
+.faq-item { border-top: 1px solid var(--line); padding: .3rem 0; }
+.faq-item summary { cursor: pointer; list-style-position: outside; }
+.faq-item summary h3 { display: inline; font-size: 1.02rem; }
+
+.foot { max-width: 900px; margin: 1.2rem auto 1.5rem; padding: 1.2rem 2rem; font-size: .9rem; background: var(--page);
+  border: 1px solid var(--line); border-radius: 18px;
+  -webkit-backdrop-filter: blur(3px) saturate(1.15); backdrop-filter: blur(3px) saturate(1.15); }
+.foot-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.foot h2 { font-size: 1rem; margin: 0 0 .4rem; }
+.foot ul { list-style: none; padding: 0; margin: 0; columns: 2 10rem; }
+.foot li { margin: .15rem 0; }
+.foot .note { color: var(--muted); }
+
+@media (max-width: 860px) {
+  .lib-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calc-menu .word { display: none; }
+  .calc-menu .short { display: inline; }
+}
+@media (max-width: 640px) {
+  .lib-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body { font-size: 16px; }
+  .top-in { height: 3.3rem; padding: 0 .6rem; gap: .4rem; }
+  .brand .logo { width: 26px; height: 26px; }
+  .brand b { font-size: .76rem; letter-spacing: .05em; }
+  .brand small { font-size: .54rem; letter-spacing: .02em; text-transform: none; white-space: normal; }
+  .calc-menu .short, .chev { display: none; }
+  .calc-menu > summary { width: 2.2rem; padding: 0; justify-content: center; }
+  .calc-panel { position: fixed; top: 3.4rem; right: .5rem; left: .5rem; width: auto; }
+  .theme button { width: 1.95rem; height: 1.95rem; font-size: .95rem; }
+  .pill.app { display: none; }
+  main { margin: .6rem .5rem 0; padding: 1rem .9rem 1.4rem; border-radius: 14px; }
+  .foot { margin: .8rem .5rem 1rem; padding: 1rem .9rem; border-radius: 14px; }
+  .data { font-size: .88rem; }
+  .data th, .data td { padding: .35rem .3rem; }
+}
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* ---- усередині застосунку (вікно на місці кроку): лише вміст, тло — небо застосунку ---- */
+html.nc-embed body { background: transparent; min-height: 0; font-size: 16px; }
+html.nc-embed body::before, html.nc-embed body::after,
+html.nc-embed .top, html.nc-embed .foot, html.nc-embed .crumbs, html.nc-embed .cta { display: none; }
+html.nc-embed main { max-width: none; margin: 0; padding: 0 0 .5rem; background: transparent; border: 0; box-shadow: none;
+  border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nc-embed h1 { margin-top: 0; }
+
+/* ---- «Місяць сьогодні»: схема орбіти й шкала найближчих фаз (17.12.2026) ---- */
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; margin: -1px; padding: 0; border: 0; }
+.lph { --moon-lit: #f3dfa2; --moon-dark: #5b5f78; --lph-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  margin: .6rem 0 1rem; padding: 1rem 1rem 1.2rem; border: 1px solid var(--line); border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--panel); }
+[data-theme="dark"] .lph { --moon-dark: #2c3046; }
+.lph-orbit-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; overflow: visible; }
+.lph-orbit { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.lph-orbit-glow { fill: none; stroke: var(--lph-glow); stroke-width: 7; opacity: .35; }
+.lph-tick { stroke: var(--muted); stroke-width: 1.2; }
+.lph-dir { fill: var(--accent); opacity: .8; }
+.lph-axis { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+.lph-ray { stroke: #e8b64c; stroke-width: 1.4; opacity: .75; }
+.lph-ray-head { fill: #e8b64c; opacity: .75; }
+.lph-sun { fill: #d99a2b; font: 600 13px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.lph-earth { fill: #3f8fcf; }
+.lph-earth-night { fill: #1d3550; opacity: .85; }
+.lph-earth-label { fill: var(--muted); font: 600 12px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  letter-spacing: .08em; text-transform: uppercase; }
+.lph-moon-dark, .lph-dark { fill: var(--moon-dark); }
+.lph-moon-lit, .lph-lit { fill: var(--moon-lit); }
+.lph-at .lph-moon-dark { stroke: color-mix(in srgb, var(--moon-lit) 60%, transparent); stroke-width: 1; }
+.lph-name { fill: var(--ink); font: 700 15px/1 "IBM Plex Sans", system-ui, sans-serif; }
+.lph-date { fill: var(--muted); font: 500 13px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+.lph-now-ring { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.lph-now-dot { fill: var(--accent); }
+.lph-now-label { fill: var(--accent); font: 700 12px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  letter-spacing: .08em; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) {
+  .lph-now-ring { animation: lphSpin 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes lphSpin { to { transform: rotate(360deg); } }
+
+/* шкала часу */
+.lph-line { position: relative; margin: 1.4rem .4rem 0; padding: 2.2rem 0 0; min-height: 8.2rem; }
+.lph-axis-h { position: absolute; left: 0; right: 0; top: 2.2rem; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, var(--line))); }
+.lph-day { position: absolute; top: -3px; width: 1px; height: 8px; background: var(--muted); opacity: .45; }
+.lph-day.lph-week { height: 12px; top: -5px; opacity: .8; }
+.lph-today { position: absolute; left: 0; top: .5rem; display: flex; align-items: center; gap: .35rem;
+  color: var(--accent); font: 700 .72rem/1 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.lph-start { position: absolute; left: -4px; top: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--lph-glow); }
+.lph-mark small span { display: block; }
+.lph-mark { position: absolute; top: 2.2rem; transform: translateX(-50%); display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: .2rem; padding-top: .55rem; width: 7.6rem; }
+.lph-mark.lph-left { transform: none; align-items: flex-start; text-align: left; }
+.lph-mark.lph-right { transform: translateX(-100%); align-items: flex-end; text-align: right; }
+.lph-pin { position: absolute; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--drop);
+  border: 2px solid var(--accent); }
+.lph-mark.lph-left .lph-pin { left: -5px; } .lph-mark.lph-right .lph-pin { right: -5px; }
+.lph-mark b { font-size: .88rem; color: var(--ink); line-height: 1.2; }
+.lph-mark small { font: 500 .74rem/1.35 "IBM Plex Mono", ui-monospace, Consolas, monospace; color: var(--muted); }
+.lph-ico { display: block; filter: drop-shadow(0 0 4px var(--lph-glow)); }
+.lph-ico .lph-dark { stroke: color-mix(in srgb, var(--moon-lit) 45%, transparent); stroke-width: 1; }
+/* телефон: на орбіті лише назви фаз (більші), дати — на шкалі, а шкала — вертикальна */
+@media (max-width: 640px) {
+  .lph { padding: .6rem .5rem 1rem; }
+  .lph-date { display: none; }
+  .lph-name { font-size: 25px; }
+  .lph-sun { font-size: 20px; }
+  .lph-earth-label, .lph-now-label { font-size: 18px; }
+  .lph-line { padding: 0 0 0 1.7rem; margin: 1rem .3rem 0; min-height: 0; }
+  .lph-axis-h { top: .5rem; bottom: .9rem; left: .45rem; right: auto; width: 2px; height: auto;
+    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 30%, var(--line))); }
+  .lph-day { display: none; }
+  .lph-today { position: relative; top: auto; margin: 0 0 .4rem; }
+  .lph-mark, .lph-mark.lph-left, .lph-mark.lph-right { position: relative; left: auto !important; top: auto;
+    transform: none; width: auto; flex-direction: row; align-items: center; text-align: left; gap: .6rem;
+    padding: .45rem 0; }
+  .lph-pin, .lph-mark.lph-left .lph-pin, .lph-mark.lph-right .lph-pin { left: -1.6rem; right: auto; top: 50%;
+    transform: translateY(-50%); }
+  .lph-mark b { font-size: .95rem; min-width: 7.2rem; }
+  .lph-mark small span { display: inline; }
+  .lph-mark small { font-size: .8rem; }
+}
+
+/* Затемнення — схема «Сонце, Місяць, Земля» праворуч на плитці (17.12.2026) */
+.cycle.ecl { display: flex; align-items: center; gap: 1rem; justify-content: space-between; }
+.ecl-text { flex: 1 1 auto; min-width: 0; }
+.ecl-fig { flex: 0 0 auto; width: min(300px, 46%); height: auto; margin: .4rem 0; }
+.ecl-earth { fill: #3f8fcf; }
+.ecl-moon { fill: var(--moon-lit, #f3dfa2); }
+.ecl-red { fill: #b9583c; }
+.ecl-in { opacity: .85; }
+.ecl-night { fill: #0b1220; opacity: .45; }
+.ecl-pen { fill: #0b0f1a; opacity: .28; }
+.ecl-ant { fill: #0b0f1a; opacity: .4; }
+.ecl-umb { fill: #05070d; opacity: .72; }
+.ecl-lab { fill: var(--muted); font: 600 9.5px/1 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+@media (max-width: 560px) {
+  .cycle.ecl { flex-direction: column; align-items: stretch; }
+  .ecl-fig { width: 100%; max-width: 340px; align-self: center; }
+}
+
+/* Місячний календар — сітка місяця (17.12.2026): вигляд Місяця, знак, фази з часом */
+.mc-grid, .mc-legend { --moon-lit: #f3dfa2; --moon-dark: #5b5f78; }
+[data-theme="dark"] .mc-grid, [data-theme="dark"] .mc-legend { --moon-dark: #2c3046; }
+.mc-legend { display: flex; align-items: center; gap: .5rem; }
+.mc-legend .mc-disc { flex: 0 0 auto; }
+.mc-grid { list-style: none; margin: .4rem 0 1.4rem; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mc-wd { text-align: center; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: .1rem 0 .2rem; }
+.mc-day { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; min-height: 6.4rem;
+  padding: .35rem .45rem .45rem; border: 1px solid var(--soft-line, var(--line)); border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent); font-size: .8rem; line-height: 1.25; }
+.mc-we { background: color-mix(in srgb, var(--panel) 40%, transparent); }
+.mc-num { font-weight: 700; color: var(--ink); font-size: .9rem; }
+.mc-disc { position: absolute; top: .35rem; right: .4rem; }
+.mc-dark { fill: var(--moon-dark, #2a3140); stroke: color-mix(in srgb, var(--moon-lit, #f3dfa2) 45%, transparent); stroke-width: 1; }
+.mc-lit { fill: var(--moon-lit, #f3dfa2); }
+.mc-sign { color: var(--text); margin-top: .35rem; }
+.mc-to { color: var(--muted); font-size: .74rem; }
+.mc-to .glyph { color: var(--text); }
+.mc-ev { margin-top: auto; font-weight: 600; color: var(--accent); font-size: .76rem; }
+.mc-time { font-family: var(--mono, inherit); font-weight: 500; }
+.mc-day.mc-k0, .mc-day.mc-k4 { border-color: var(--accent); }
+.mc-day.mc-k4 { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); }
+.mc-day.mc-k0 { background: color-mix(in srgb, var(--ink) 9%, var(--panel)); }
+.mc-day.mc-k2, .mc-day.mc-k6 { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.mc-today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mc-today .mc-num { color: var(--accent); }
+@media (max-width: 640px) {
+  .mc-grid { gap: 2px; }
+  .mc-day { min-height: 4.6rem; padding: .25rem .2rem .3rem; align-items: center; text-align: center; border-radius: 7px; }
+  .mc-disc { position: static; width: 20px; height: 20px; order: -1; }
+  .mc-num { font-size: .78rem; }
+  .mc-sname, .mc-ev-name { display: none; }
+  .mc-sign { margin-top: 0; }
+  .mc-to { font-size: .62rem; line-height: 1.1; }
+  .mc-ev { font-size: .62rem; }
+}
+
+/* Реклама (ads.py): лише на окремих сторінках, у вікні застосунку — немає. Правові сторінки (legal.py). */
+.ad-slot { margin: 1.6rem 0 .4rem; min-height: 90px; }
+.ad-slot .ad-label { margin: 0 0 .25rem; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+html.nc-embed .ad-slot { display: none; }
+.foot .foot-legal { margin-top: .3rem; }
+.legal h2 { font-size: 1.15rem; margin: 1.4rem 0 .4rem; }
+.legal ul { padding-left: 1.2rem; }
+.legal li { margin: .3rem 0; }

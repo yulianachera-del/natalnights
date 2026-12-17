@@ -44,7 +44,7 @@ def bar_span(period, day):
     return max(start, day), min(end, last)
 
 
-def timeline_svg(periods, day, mars=False):
+def timeline_svg(periods, day, mars=False, today_pairs=()):
     rows = rows_for(periods, day, mars)
     if not rows:
         return ""
@@ -99,7 +99,11 @@ def timeline_svg(periods, day, mars=False):
             color = COLORS[p["nature"]]
             tip = f"{tr.title_of(p['planet'], p['point'], p['aspect'])}. {tr.period_line(p)}"
             tab = tr.T.MARS_TITLE if mars else tr.T.YEAR_TITLE      # вкладка зі списком, де є текст цього транзиту
-            out.append(f'<g class="bar" data-aspect="{p["aspect"]}" data-key="{e(tr.period_key(p))}" '
+            key = tr.period_key(p)
+            pair = (p["planet"], p["point"], p["aspect"])
+            if pair in today_pairs and tr.is_active(p, day):   # у списку тут лише дати — текст у «Небі на обрану дату»
+                tab, key = tr.T.TODAY_TITLE, tr.today_key(*pair)     # (15.12.2026, прохання користувачки)
+            out.append(f'<g class="bar" data-aspect="{p["aspect"]}" data-key="{e(key)}" '
                        f'data-tab="{e(tab)}" style="--row:{n}"><title>{e(tip)}</title>'
                        f'<rect x="{x1:.1f}" y="{mid - BAR_H / 2}" width="{x2 - x1:.1f}" height="{BAR_H}" '
                        f'rx="{BAR_H / 2}" fill="{color}" opacity="0.88"/>')
