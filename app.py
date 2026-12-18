@@ -1,5 +1,7 @@
+import contextlib
 import datetime as dt
 import sys
+import time as time_module
 _loaded_before = set(sys.modules)        # що вже було в пам'яті до цього оновлення сторінки
 import streamlit as st
 import natal_core as nc
@@ -207,6 +209,34 @@ CFG_ALLOWED = {"cfg_hs": list(nc.HOUSE_SYSTEMS), "cfg_theme": list(chart_style.T
 
 # --- три окремі розрахунки: карта, транзити, соляр ---------------------------------------------------
 
+# Скільки зазвичай триває розрахунок, с (18.12.2026): перший раз — ці оцінки (виміряно на комп'ютері користувачки),
+# далі — скільки він тривав минулого разу на цьому сервері (спільне для всіх відвідувачів, cache_resource)
+WAIT_GUESS = {"chart": 2, "transits": 4, "month": 3, "retro": 2, "year": 8, "progressions": 4, "solar": 3,
+              "synastry": 3, "pdf": 8, "favorite": 4}
+
+
+@st.cache_resource
+def wait_times():
+    return dict(WAIT_GUESS)
+
+
+@contextlib.contextmanager
+def waiting(kind, text):
+    """Замість крутилки — смужка з оцінкою, скільки лишилося (cards.wait_html). Після розрахунку смужка зникає,
+    а тривалість запам'ятовується для наступної оцінки."""
+    times = wait_times()
+    box = st.empty()
+    box.html(cards.wait_html(text, times.get(kind, 3)))
+    start = time_module.monotonic()
+    try:
+        yield
+    finally:
+        box.empty()
+        spent = time_module.monotonic() - start
+        if spent > .3:          # з кешу — миттєво, така «тривалість» оцінку не псує
+            times[kind] = round(.5 * times.get(kind, spent) + .5 * spent, 2)
+
+
 def compute_chart(name, dt_naive, city, res, hs_name, lang, theme, old_style, date, time, unknown=None):
     """Карта народження: положення, аспекти, коло. Транзити й соляр тут не рахуються.
     unknown — {"half", "at", "span"}: час народження невідомий (notime.py): три карти дня, показується лише спільне."""
@@ -267,10 +297,15 @@ def compute_transits(subject, day, lang, theme, save=True):
     st.session_state.pop("pdf", None)          # PDF містить транзити — його треба сформувати знову
 
 
-def compute_month(subject, day, lang, theme):
-    """«Ваш місяць» — календар на 30 днів від обраної дати (окремий блок маршруту, 06.12.2026)."""
+def compute_month(subject, day, lang, theme, save=False):
+    """«Ваш місяць» — календар на 30 днів від обраної дати (окремий блок маршруту, 06.12.2026).
+    save — у «Раніше пораховані» (18.12.2026), як транзити: лише за кнопкою чи дату, обрану на цій сторінці."""
     st.session_state["month"] = month.month_reading(subject, day)
     st.session_state["month_key"] = chart_id(subject, lang, theme) + (day,)
+    if save and chart_is_saved():
+        calcs.add({"kind": "month", "chart": st.session_state["chart_entry"],
+                   "name": st.session_state.get("meta", {}).get("name", ""), "day": day.isoformat()})
+    st.session_state.pop("pdf", None)          # PDF містить «Ваш місяць» (18.12.2026)
 
 
 def compute_year(subject, day, city, lang, theme, save=True):
@@ -887,7 +922,7 @@ st.html(cards.TERM_SCRIPT, unsafe_allow_javascript=True)     # поясненн�
 st.html(cards.CAL_SCRIPT, unsafe_allow_javascript=True)      # календар вибору дати — українською
 # …і з усіма роками, дозволеними в цьому полі (у Streamlit — лише 20 навколо обраного)
 st.html(cards.YEARS_CSS)
-st.html(cards.years_script(CAL_YEARS), unsafe_allow_javascript=True)
+st.html(cards.years_script(CAL_YEARS) + cards.PASTE_SCRIPT, unsafe_allow_javascript=True)
 # Дані відвідувача (карти, розрахунки, «Обране», налаштування). На сайті (NATAL_STORAGE=browser) вони лежать у
 # браузері самої людини: поки їх не прочитано, далі сторінку не малюємо, інакше «Ваші карти» мигнули б порожніми.
 if not store.sync("top"):
@@ -1351,7 +1386,7 @@ with form:
 auto_build = st.session_state.pop("auto_build", False)       # вибрали іншу карту або змінили налаштування
 if build or (auto_build and res.status != "gap"):
     try:
-        with st.spinner("Рахую карту..."):
+        with waiting("chart", "Рахую карту..."):
             compute_chart(name, dt_naive, city, res, hs_name, lang, theme, old_style, date, time, unknown)
     except Exception:                  # непередбачене від бібліотеки — зрозуміле повідомлення замість трасування
         with form:
@@ -1401,6 +1436,7 @@ pr = st.session_state.get("progressions") if st.session_state.get("progressions_
 tr = access.transits_for_level(tr, level)
 if level == access.FREE:
     sr = syn = None
+mo = st.session_state.get("month") if st.session_state.get("month_key", ())[:6] == this_chart else None
 if st.session_state.get("pdf_level") != level:       # PDF готували для іншої версії — підготувати заново
     st.session_state.pop("pdf", None)
 
@@ -1540,7 +1576,7 @@ def recompute_for(fav):
     """Пункт транзитів, соляра чи сумісності зберегли для іншої дати / міста / людини — рахуємо саме той розрахунок."""
     kind, ctx = fav["kind"], fav.get("ctx") or {}
     try:
-        with st.spinner("Рахую той самий розрахунок, що й тоді, коли пункт додали до обраного..."):
+        with waiting("favorite", "Рахую той самий розрахунок, що й тоді, коли пункт додали до обраного..."):
             if kind == "transits":
                 day = dt.date.fromisoformat(ctx["day"])
                 st.session_state["transit_day"] = day; share_day(day, "transit_day")
@@ -2042,6 +2078,10 @@ def open_saved_calc(kind):
     if kind == "transits":
         st.session_state["transit_day"] = dt.date.fromisoformat(entry["day"])
         share_day(st.session_state["transit_day"], "transit_day")
+    elif kind in ("month", "retro"):          # 18.12.2026; ретроградність рахується на кроці сама за датою
+        key = f"{kind}_day"
+        st.session_state[key] = dt.date.fromisoformat(entry["day"])
+        share_day(st.session_state[key], key)
     elif kind == "year":
         st.session_state["year_day"] = dt.date.fromisoformat(entry["day"])
         share_day(st.session_state["year_day"], "year_day")
@@ -2181,16 +2221,25 @@ with main:
                               width="content",
                               help="На сторінці показано чисте коло. У файлі SVG — повна карта: коло, списки "
                                    "планет і домів та сітка аспектів.")
+    # ретроградність відкрили вперше чи змінили її дату — готовий PDF уже не той (18.12.2026)
+    if "pdf" in st.session_state and st.session_state.get("pdf_extra") != (
+            rt_data["start"] if rt_data is not None and "retro" in seen else None):
+        st.session_state.pop("pdf", None)
     if view in ("settings", "search", site_menu.CALC_VIEW):     # на службових сторінках PDF не потрібен (регрешн 09.12.2026)
         pass
     elif "pdf" not in st.session_state:
         if tools.button("Підготувати PDF", width="content", key="pdf_make",
-                        help="У PDF потрапляють карта, тлумачення, а також транзити, соляр і сумісність, якщо їх "
-                             "уже пораховано."):
+                        help="У PDF потрапляють карта, тлумачення, а також транзити, «Ваш місяць», календар "
+                             "ретроградності, соляр, «Рік по місяцях», прогресії й сумісність, якщо їх уже "
+                             "пораховано чи відкривали."):
             try:
-                with st.spinner("Формую PDF, це кілька секунд..."):
+                with waiting("pdf", "Формую PDF..."):
+                    # «Ваш місяць» і «Календар ретроградності» — у PDF, коли їх відкривали для цієї карти (18.12.2026)
+                    rt_pdf = rt_data if "retro" in seen else None
                     st.session_state["pdf"] = report.build_pdf(subject, aspects, svg, meta, major_only, reading, tr,
-                                                               sr, syn, year=yr, progressions=pr)
+                                                               sr, syn, year=yr, progressions=pr, month=mo,
+                                                               retro=rt_pdf, free=level == access.FREE)
+                    st.session_state["pdf_extra"] = rt_pdf and rt_pdf["start"]
                     st.session_state["pdf_level"] = level
                 st.rerun()
             except report.PdfError as e:
@@ -2303,7 +2352,7 @@ with main:
         auto = current("transits", wanted) is None       # рахуємо самі, без кнопки (регрешн 09.12.2026)
         if (t2.button(TRANSITS_BUTTON, type="secondary", width="stretch")
                 or st.session_state.pop("recompute_transits", False) or auto):
-            with st.spinner("Рахую транзити на рік уперед, це кілька секунд..."):
+            with waiting("transits", "Рахую транзити на рік уперед..."):
                 compute_transits(subject, transit_day, lang, theme, save=auto_saves(auto, "transits"))
             st.rerun()     # оновити й маршрут, і кнопку PDF угорі
         tr_now = access.transits_for_level(current("transits", wanted), level)   # безкоштовно — тизер
@@ -2321,15 +2370,18 @@ with main:
 
     elif view == "month":
         st.html(cards.step_head_html(TIME_STEPS["month"], lead=TMO.LEAD))
+        saved_calcs_pills("month")
         m1, m2, _ = st.columns([1.1, 1.3, 0.6], vertical_alignment="bottom")
         st.session_state.setdefault("month_day", dt.date.today())
         month_day = m1.date_input(TMO.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY - dt.timedelta(days=60),
                                   key="month_day", format="DD.MM.YYYY", help=TMO.DAY_HELP + " " + SHARED_DAY_NOTE,
-                                  on_change=day_changed, args=("month_day",))
+                                  on_change=day_changed, args=("month_day", "month"))
         wanted = chart_id(subject, lang, theme) + (month_day,)
-        if m2.button(TMO.BUTTON, type="secondary", width="stretch") or current("month", wanted) is None:
-            with st.spinner("Рахую ваш місяць..."):
-                compute_month(subject, month_day, lang, theme)
+        auto = current("month", wanted) is None
+        if (m2.button(TMO.BUTTON, type="secondary", width="stretch")
+                or st.session_state.pop("recompute_month", False) or auto):
+            with waiting("month", "Рахую ваш місяць..."):
+                compute_month(subject, month_day, lang, theme, save=auto_saves(auto, "month"))
             st.rerun()
         mo_now = current("month", wanted)
         if mo_now is None:
@@ -2355,14 +2407,19 @@ with main:
 
     elif view == "retro":              # «Календар ретроградності» (08.12.2026): рахується одразу, без кнопки
         st.html(cards.step_head_html(TIME_STEPS["retro"], lead=TRT.LEAD))
+        saved_calcs_pills("retro")
         r1, _ = st.columns([1.1, 1.9])
         st.session_state.setdefault("retro_day", dt.date.today())
         retro_day = r1.date_input(TRT.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY - dt.timedelta(days=RETRO_TAIL),
                                   key="retro_day", format="DD.MM.YYYY", help=TRT.DAY_HELP + " " + SHARED_DAY_NOTE,
-                                  on_change=day_changed, args=("retro_day",))
+                                  on_change=day_changed, args=("retro_day", "retro"))
         if rt_data is None or rt_data["start"] != retro_day:
-            with st.spinner("Рахую ретроградності..."):
+            with waiting("retro", "Рахую ретроградності..."):
                 rt_data = retro.page(retro_day, subject)
+        st.session_state.pop("recompute_retro", None)       # «Раніше пораховані»: дату вже поставлено
+        if auto_saves(True, "retro") and chart_is_saved():   # дату обрали на цій сторінці — у «Раніше пораховані»
+            calcs.add({"kind": "retro", "chart": st.session_state["chart_entry"],
+                       "name": meta.get("name", ""), "day": retro_day.isoformat()})
         st.html(retro.RETRO_CSS + retro.page_html(rt_data, today=dt.date.today(), stars=page_stars))
 
     elif view == "year":
@@ -2395,7 +2452,7 @@ with main:
         auto = current("year", wanted) is None
         if (y4.button(TYR.BUTTON, type="secondary", width="stretch")
                 or st.session_state.pop("recompute_year", False) or auto):
-            with st.spinner(TYR.SPINNER):
+            with waiting("year", TYR.SPINNER):
                 compute_year(subject, year_day, year_city, lang, theme, save=auto_saves(auto, "year"))
             st.rerun()
         yr_now = access.year_for_level(current("year", wanted), level)
@@ -2421,7 +2478,7 @@ with main:
                                          on_change=day_changed, args=("progressions_day",))
         wanted = chart_id(subject, lang, theme) + (progressions_day,)
         if p2.button(TPR.BUTTON, type="secondary", width="stretch") or current("progressions", wanted) is None:
-            with st.spinner(TPR.SPINNER):
+            with waiting("progressions", TPR.SPINNER):
                 compute_progressions(subject, progressions_day, lang, theme)
             st.rerun()
         pr_now = current("progressions", wanted)
@@ -2466,7 +2523,7 @@ with main:
             wanted = chart_id(subject, lang, theme) + (solar_day, solar_city["lat"], solar_city["lng"])
             s4.markdown('<div class="nc-label-gap"></div>', unsafe_allow_html=True)   # кнопка — на рівні полів
             if s4.button(SOLAR_BUTTON, type="secondary", width="stretch") or current("solar", wanted) is None:
-                with st.spinner("Рахую соляр..."):
+                with waiting("solar", "Рахую соляр..."):
                     compute_solar(subject, solar_day, solar_city, lang, theme)
                 st.rerun()
             sr_now = current("solar", wanted)
@@ -2520,7 +2577,7 @@ with main:
                 if y2.button(TSY.PICK_BUTTON, type="primary" if current("synastry", wanted) is None else "secondary",
                              width="stretch") or st.session_state.pop("recompute_synastry", False):
                     try:
-                        with st.spinner("Рахую сумісність..."):
+                        with waiting("synastry", "Рахую сумісність..."):
                             compute_synastry(subject, other, names[picked], lang, theme)
                         st.rerun()
                     except ValueError as e:

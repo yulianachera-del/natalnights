@@ -595,11 +595,18 @@ html.nc-scrolled .st-key-nc_topbar .nc-brand {{ max-width: calc(100vw - var(--nc
 /* вузький телефон (регрешн 17.12.2026): після «Калькуляторів» і «Бібліотеки» праворуч лишалося ~50 px назві сайту —
    підзаголовок ішов по літері в рядок. Кнопки трохи менші й щільніші; у прокрученій шапці місце логотипа займає
    зірка «Думка дня», тож логотип тоді не показуємо (назва й підзаголовок лишаються, рішення 01.12.2026) */
+/* 18.12.2026 (прохання користувачки): кнопки шапки на телефоні — 44 px, як радять для пальця. П'ять таких кнопок
+   не лишили б місця назві, тож із двох кнопок теми видно одну — ту, що перемикає на іншу тему (обрана схована;
+   читач екрана її теж не чує — вона нічого не робить) */
 @media (max-width: 480px) {{
   .st-key-nc_menu_slot, .st-key-nc_menu_slot [data-testid="stHtml"] {{ gap: .25rem !important; }}
-  .st-key-nc_menu_slot .nc-theme-btn {{ width: 1.7rem; height: 1.7rem; font-size: .85rem; }}
-  .nc-calc-btn {{ width: 2rem; height: 2rem; }}
-  .nc-menu-btn {{ width: 2rem; height: 2rem; }}
+  .st-key-nc_menu_slot .nc-theme-switch {{ padding: 0; border: 0; box-shadow: none; background: none; }}
+  .st-key-nc_menu_slot .nc-theme-btn.nc-on {{ display: none; }}
+  .st-key-nc_menu_slot .nc-theme-btn {{ width: 44px; height: 44px; font-size: 1.1rem;
+    border: 1px solid {var("soft-line")}; background: {var("card")}; }}
+  .st-key-nc_menu_slot .nc-theme-btn:not(.nc-on) .nc-theme-icon {{ opacity: 1; filter: none; }}
+  .nc-calc-btn {{ width: 44px; height: 44px; }}
+  .nc-menu-btn {{ width: 44px; height: 44px; }}
   html.nc-scrolled .st-key-nc_topbar .nc-logo {{ display: none; }}
 }}
 @media (prefers-reduced-motion: reduce) {{

@@ -883,6 +883,113 @@ YEARS_CSS = f"""<style>
 </style>"""
 
 
+# Вставлення дати й часу (18.12.2026, регрешн): поле дати Streamlit складається з окремих частин (день, місяць, рік;
+# година, хвилина), і вставлене «15.03.1990» цілком потрапляло в «день». Скрипт ловить вставлення в такому полі,
+# розбирає текст (15.03.1990, 15/03/1990, 15-3-1990, 1990-03-15, 15031990, 14:30) і вводить цифри в кожну частину
+# по одній — так само, як людина з клавіатури. Рік із двох цифр — 19xx або 20xx (не пізніше поточного року).
+# Без скриптів (або коли текст не схожий на дату) — звичайне вставлення.
+PASTE_SCRIPT = """<script>
+if (!window.__ncPaste) {
+  window.__ncPaste = true;
+  var LEN = { day: 2, month: 2, year: 4, hour: 2, minute: 2, second: 2 };
+  function parts(text, types) {
+    var nums = (text.match(/\\d+/g) || []);
+    if (nums.length === 1 && nums[0].length > 2) {           // 15031990 або 1430: ріжемо за довжинами частин
+      var s = nums[0], out = [];
+      for (var i = 0; i < types.length && s; i++) {
+        var n = LEN[types[i]] || 2;
+        if (types[i] === 'year' && s.length === 2) n = 2;
+        out.push(s.slice(0, n)); s = s.slice(n);
+      }
+      nums = out;
+    }
+    if (nums.length < types.length) return null;
+    nums = nums.slice(0, types.length);
+    var y = types.indexOf('year');
+    if (y > 0 && nums[0].length === 4) {                      // 1990-03-15: рік — місяць — день
+      var iso = { year: nums[0], month: nums[1], day: nums[2] };
+      nums = types.map(function (t) { return iso[t]; });
+    }
+    if (y >= 0 && nums[y].length === 2) {
+      var now = new Date().getFullYear() % 100;
+      nums[y] = (+nums[y] > now ? '19' : '20') + nums[y];
+    }
+    return nums.map(function (v, i) {
+      var n = LEN[types[i]] || 2;
+      while (v.length < n) v = '0' + v;
+      return v;
+    });
+  }
+  // по одній цифрі з паузою: поле оновлюється після кожної, інакше наступна частина затирає попередню
+  function typeAll(segs, vals) {
+    var steps = [];
+    segs.forEach(function (s, i) { vals[i].split('').forEach(function (d) { steps.push([s, d]); }); });
+    (function next(k) {
+      if (k >= steps.length) return;
+      var seg = steps[k][0];
+      if (document.activeElement !== seg) seg.focus();
+      seg.dispatchEvent(new InputEvent('beforeinput', { data: steps[k][1], inputType: 'insertText', bubbles: true, cancelable: true }));
+      setTimeout(function () { next(k + 1); }, 25);
+    })(0);
+  }
+  document.addEventListener('paste', function (e) {
+    var seg = e.target.closest && e.target.closest('[role="spinbutton"][data-type]');
+    var group = seg && seg.closest('[role="group"]');
+    if (!group || !group.closest('[data-testid="stDateInput"], [data-testid="stTimeInput"]')) return;
+    var segs = Array.prototype.slice.call(group.querySelectorAll('[role="spinbutton"][data-type]'));
+    var types = segs.map(function (s) { return s.getAttribute('data-type'); });
+    if (types.indexOf('dayPeriod') >= 0) return;
+    var text = (e.clipboardData || window.clipboardData).getData('text') || '';
+    var vals = parts(text, types);
+    if (!vals) return;
+    e.preventDefault();
+    e.stopPropagation();
+    typeAll(segs, vals);
+  }, true);
+}
+</script>"""
+
+
+# Очікування з оцінкою часу (18.12.2026, прохання користувачки: «поки зроби, щоб показувати, скільки лишилося»).
+# Під час розрахунку сервер зайнятий і нічого не надсилає, тож відлік і смужка — лише CSS у браузері: смужка
+# наповнюється за очікуваний час (до 92 %, щоб не «завершитися» раніше розрахунку), число зменшується щосекунди
+# (стовпчик чисел N…1 зсувається на рядок раз на секунду; @property не годиться — Streamlit вирізає з <style>
+# правило з «<integer>», бо схоже на тег). Коли час
+# минув, а розрахунок триває, замість числа — «ще трохи…». Очікуваний час — скільки цей самий розрахунок тривав
+# минулого разу (app.waiting). «Зменшити рух» — без анімації смужки, відлік лишається.
+WAIT_CSS = f"""<style>
+@keyframes ncWaitBar {{ from {{ width: 3%; }} to {{ width: 92%; }} }}
+@keyframes ncWaitCount {{ from {{ transform: translateY(0); }} to {{ transform: translateY(calc(-1.25em * var(--nc-n))); }} }}
+@keyframes ncWaitShow {{ to {{ visibility: visible; }} }}
+@keyframes ncWaitHide {{ to {{ visibility: hidden; position: absolute; }} }}
+.nc-wait {{ margin: .6rem 0 1rem; padding: .9rem 1.1rem; border: 1px solid {var('line')}; border-radius: 14px;
+  background: {var('drop')}; color: {var('ink')}; font-size: .95rem; }}
+.nc-wait-row {{ display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }}
+.nc-wait-left {{ color: {var('muted')}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.nc-wait-num {{ display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; vertical-align: bottom; }}
+.nc-wait-strip {{ display: block; animation: ncWaitCount var(--nc-sec) steps(var(--nc-n), end) forwards; }}
+.nc-wait-strip b {{ display: block; height: 1.25em; font-weight: inherit; text-align: right; }}
+.nc-wait-num-wrap {{ animation: ncWaitHide 0s linear var(--nc-sec) forwards; }}
+.nc-wait-more {{ visibility: hidden; animation: ncWaitShow 0s linear var(--nc-sec) forwards; }}
+.nc-wait-track {{ margin-top: .55rem; height: 6px; border-radius: 99px; background: {var('soft2')}; overflow: hidden; }}
+.nc-wait-bar {{ height: 100%; width: 3%; border-radius: 99px; background: {var('accent')};
+  animation: ncWaitBar var(--nc-sec) cubic-bezier(.3,.6,.4,1) forwards; }}
+@media (prefers-reduced-motion: reduce) {{ .nc-wait-bar {{ animation: none; width: 40%; }} }}
+</style>"""
+
+
+def wait_html(text, seconds):
+    """Смужка очікування: текст, «лишилося ≈ N с» і смужка на очікуваний час."""
+    sec = min(90, max(1, int(round(seconds))))
+    strip = "".join(f"<b>{n}</b>" for n in range(sec, 0, -1))
+    return (WAIT_CSS + f'<div class="nc-wait" role="status" style="--nc-sec: {sec}s; --nc-n: {sec};">'
+            f'<div class="nc-wait-row"><span>{html.escape(text)}</span>'
+            f'<span class="nc-wait-left" aria-hidden="true"><span class="nc-wait-num-wrap">лишилося ≈ '
+            f'<span class="nc-wait-num"><span class="nc-wait-strip">{strip}</span></span>&nbsp;с</span>'
+            f'<span class="nc-wait-more">ще трохи…</span></span></div>'
+            f'<div class="nc-wait-track"><div class="nc-wait-bar"></div></div></div>')
+
+
 def years_script(fields):
     """Сітка років у календарях. fields: ключ поля дати → (перший рік, останній рік)."""
     return YEARS_SCRIPT % json.dumps(fields)
@@ -1149,8 +1256,15 @@ ROUTE_CSS = f"""<style>
 html.nc-reading [data-testid="stLayoutWrapper"]:has(> .st-key-nc_stepnav) {{ transform: translateY(calc(100% + 1.2rem));
   opacity: 0; }}
 html.nc-reading .st-key-nc_stepnav button {{ pointer-events: none; }}
+/* поки крок рахується (18.12.2026, регрешн): унизу лишалися кнопки «Назад / Далі» з попереднього показу, і клік
+   по них перезапускав розрахунок. Streamlit позначає такі елементи data-stale="true" — їх не можна натиснути
+   одразу, а якщо розрахунок триває довше пів секунди, вони зникають (звичайний перехід триває менше, тож
+   кнопки не блимають). Нові кнопки з'являються разом із готовим кроком */
+.st-key-nc_stepnav [data-stale="true"] button {{ pointer-events: none !important; cursor: progress; }}
+.st-key-nc_stepnav [data-stale="true"] {{ opacity: 0 !important; transition: opacity .2s ease .5s; }}
 @media (prefers-reduced-motion: reduce) {{
-  [data-testid="stLayoutWrapper"]:has(> .st-key-nc_stepnav) {{ transition: none; }} }}
+  [data-testid="stLayoutWrapper"]:has(> .st-key-nc_stepnav) {{ transition: none; }}
+  .st-key-nc_stepnav [data-stale="true"] {{ transition: opacity 0s linear .5s; }} }}
 /* рядок відкритої карти в панелі — дрібніше, в один рядок */
 .st-key-nc_rail [data-testid="stExpander"] summary p {{ font-size: .84rem !important; font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}

@@ -114,9 +114,12 @@ header[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] * {{ po
 /* вузький телефон (регрешн 17.12.2026): текст назви не стискається вужче за саму назву — інакше підзаголовок
    ламався по літері в рядок; назва трохи дрібніша, щоб уміститися повністю (кнопки праворуч — site_menu.CSS) */
 @media (max-width: 480px) {{
-  .nc-brand {{ gap: .45rem; }}
+  .nc-brand {{ gap: .4rem; }}
   .nc-brand-text {{ min-width: 4.9rem; }}
   .nc-brand-name {{ font-size: .7rem; letter-spacing: .02em; max-width: none; }}
+  .nc-logo {{ width: 24px; height: 24px; }}
+  /* підзаголовок читабельний (18.12.2026): було .54rem ≈ 8,6 px */
+  .nc-brand-tagline {{ font-size: .66rem; line-height: 1.15; letter-spacing: 0; }}
 }}
 </style>"""
 

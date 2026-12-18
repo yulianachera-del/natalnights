@@ -77,6 +77,8 @@ def create():
 
 def main():
     import uvicorn
+    import quiet_logs
+    quiet_logs.install()                     # без відомого шуму в журналі (обірвані з'єднання на Windows тощо)
     prepare_env()
     # proxy_headers: хостинг стоїть перед нами зі своїм HTTPS — адреси й схема мають бути його, а не внутрішні
     uvicorn.run(create(), host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8600")),

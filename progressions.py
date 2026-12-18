@@ -18,6 +18,7 @@ import chart_lang
 import chart_style
 import interpret as it
 import natal_core as nc
+import quiet_logs
 import solar
 import texts_core as TC
 import texts_progressions as T
@@ -45,11 +46,8 @@ SIGN_TO = {"Ari": "в Овен", "Tau": "у Телець", "Gem": "у Близн
 
 @contextlib.contextmanager
 def _quiet():
-    logging.disable(logging.WARNING)
-    try:
+    with quiet_logs.quiet():           # спільний лічильник для одночасних розрахунків (18.12.2026)
         yield
-    finally:
-        logging.disable(logging.NOTSET)
 
 
 def birth_utc(subject):

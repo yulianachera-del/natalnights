@@ -42,6 +42,21 @@
   }
   function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // Помилка форми (18.12.2026): курсор — у поле, з яким проблема, а читач екрана чує текст помилки
+  // (aria-invalid + aria-describedby). Наступна спроба знімає позначки з усіх полів форми.
+  function clearInvalid(form) {
+    Array.prototype.forEach.call(form.querySelectorAll("[aria-invalid]"), function (el) {
+      el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby");
+    });
+  }
+  function fieldError(out, field, text) {
+    out.innerHTML = '<p class="error" id="nc-form-error">' + esc(text) + "</p>";
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "nc-form-error");
+      field.focus();
+    }
+  }
 
   // ---- часові пояси ----
   var partsCache = {};
@@ -89,11 +104,10 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var date = form.date.value, time = form.time.value, tz = form.zone.value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { out.innerHTML = '<p class="error">' + esc(m.bad_date) + "</p>"; return; }
+      clearInvalid(form);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fieldError(out, form.date, m.bad_date);
       var y = +date.slice(0, 4), mo = +date.slice(5, 7), d = +date.slice(8, 10);
-      if (y < cfg.first || y > cfg.last) {
-        out.innerHTML = '<p class="error">' + esc(fill(m.range, { first: cfg.first, last: cfg.last })) + "</p>"; return;
-      }
+      if (y < cfg.first || y > cfg.last) return fieldError(out, form.date, fill(m.range, { first: cfg.first, last: cfg.last }));
       var start = zonedToUtcMin(y, mo, d, 0, 0, tz);
       var nx = new Date(Date.UTC(y, mo - 1, d + 1));
       var end = zonedToUtcMin(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate(), 0, 0, tz);
@@ -202,21 +216,22 @@
         '<p class="small">' + esc(where) + "</p>" + (src ? "<p>" + src.innerHTML + "</p>" : "") +
         '<a href="#sign-' + key + '">' + esc(m.more) + "</a></div>";
     }
-    function err(text) { out.innerHTML = '<p class="error">' + esc(text) + "</p>"; out.scrollIntoView({ block: "nearest" }); }
+    function err(text, field) { fieldError(out, field, text); if (!field) out.scrollIntoView({ block: "nearest" }); }
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       closeList();
+      clearInvalid(form);
       var date = form.date.value, time = form.time.value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err(m.bad_date);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err(m.bad_date, form.date);
       var y = +date.slice(0, 4), mo = +date.slice(5, 7), d = +date.slice(8, 10);
-      if (y < cfg.first || y > cfg.last) return err(fill(m.range, { first: cfg.first, last: cfg.last }));
-      if (!/^\d{2}:\d{2}$/.test(time)) return err(m.need_time);
+      if (y < cfg.first || y > cfg.last) return err(fill(m.range, { first: cfg.first, last: cfg.last }), form.date);
+      if (!/^\d{2}:\d{2}$/.test(time)) return err(m.need_time, form.time);
       if (!chosen) {                          // ввели назву без вибору зі списку: беремо єдиний точний збіг
         var found = search(input.value), q = low(input.value.trim());
         var same = found.filter(function (x) { return x.c.low.indexOf(q) >= 0; });
         if (same.length === 1 || (found.length === 1 && q.length >= 3)) { chosen = (same[0] || found[0]); input.value = label(chosen); }
-        else return err(found.length ? m.need_city : m.no_city);
+        else return err(found.length ? m.need_city : m.no_city, input);
       }
       var c = chosen.c, birth = zonedToUtcMin(y, mo, d, +time.slice(0, 2), +time.slice(3, 5), c.tz);
       var at = function (t) { return angles(t, c.lat, c.lng); };

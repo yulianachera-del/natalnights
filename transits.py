@@ -16,6 +16,7 @@ from kerykeion.settings.config_constants import PREDICTIVE_ACTIVE_ASPECTS
 from kerykeion.transits.factory import TransitsTimeRangeFactory
 
 import natal_core as nc
+import quiet_logs
 import notime
 import texts_notime as TN
 import chart_lang
@@ -52,12 +53,10 @@ _cache = {}
 
 @contextmanager
 def _quiet():
-    """Бібліотека попереджає, що добовий крок замалий для Місяця неба; Місяць неба ми не використовуємо."""
-    logging.disable(logging.WARNING)
-    try:
+    """Бібліотека попереджає, що добовий крок замалий для Місяця неба; Місяць неба ми не використовуємо.
+    Лічильник одночасних розрахунків — quiet_logs (18.12.2026)."""
+    with quiet_logs.quiet():
         yield
-    finally:
-        logging.disable(logging.NOTSET)
 
 
 def _to_utc(iso):

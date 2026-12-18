@@ -292,6 +292,15 @@ button:hover, .button:hover { filter: brightness(1.08); }
   .data { font-size: .88rem; }
   .data th, .data td { padding: .35rem .3rem; }
 }
+/* телефон (18.12.2026, прохання користувачки): кнопки шапки — 44 px, як радять для пальця; підзаголовок читабельний
+   (.54rem ≈ 8,6 px → .66rem). Кнопок тут чотири (калькулятори, бібліотека, дві теми) — назві місця вистачає */
+@media (max-width: 640px) {
+  .calc-menu > summary { width: 44px; height: 44px; }
+  .theme { padding: 0; border: 0; gap: .25rem; }
+  .theme button { width: 44px; height: 44px; font-size: 1.1rem; box-shadow: 0 0 0 1px var(--soft-line); }
+  .tools { gap: .25rem; }
+  .brand small { font-size: .66rem; letter-spacing: 0; line-height: 1.15; }
+}
 @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
 
 /* ---- усередині застосунку (вікно на місці кроку): лише вміст, тло — небо застосунку ---- */

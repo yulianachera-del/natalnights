@@ -13,7 +13,8 @@ from pathlib import Path
 import store
 
 LIMIT = 30
-KINDS = ("transits", "synastry", "year")      # year — «Рік по місяцях» (06.12.2026)
+KINDS = ("transits", "synastry", "year", "month", "retro")   # year — «Рік по місяцях» (06.12.2026);
+# month — «Ваш місяць», retro — «Календар ретроградності» (18.12.2026, регрешн: їх не було в «Раніше пораховані»)
 
 
 def path():
@@ -92,6 +93,12 @@ def label(entry):
     if entry["kind"] == "transits":
         day = dt.date.fromisoformat(entry["day"]).strftime("%d.%m.%Y")
         return f"{entry['name']} — транзити на {day}"
+    if entry["kind"] == "month":
+        day = dt.date.fromisoformat(entry["day"]).strftime("%d.%m.%Y")
+        return f"{entry['name']} — ваш місяць від {day}"
+    if entry["kind"] == "retro":
+        day = dt.date.fromisoformat(entry["day"]).strftime("%d.%m.%Y")
+        return f"{entry['name']} — календар ретроградності на {day}"
     if entry["kind"] == "year":
         place = f", {entry['place']}" if entry.get("place") else ""
         return f"{entry['name']} — рік по місяцях {entry.get('years', entry['day'][:4])}{place}"

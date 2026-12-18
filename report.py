@@ -380,6 +380,59 @@ def _year_html(yr) -> str:
     return "\n".join(parts)
 
 
+def _month_html(mo, free=False) -> str:
+    """«Ваш місяць» (18.12.2026, регрешн: у PDF його не було). Сітку з кліками папір не передасть, тож — дні з подіями
+    по черзі: день, куди йде Місяць, події з текстами й порадами, як у застосунку. Дні без подій — одним рядком
+    наприкінці. Безкоштовна версія — лише назви подій і картка повного звіту (як на сторінці)."""
+    if not mo:
+        return ""
+    import cards
+    import texts_month as TM
+    e = html.escape
+    parts = ['<div class="page-break"></div>', f"<h1>{e(mo['title'])}</h1>",
+             f"<p><b>{e(mo['date_text'])}.</b> {e(TM.LEAD)}</p>"]
+    if mo.get("no_time"):
+        parts.append(f"<p class='muted'>{e(mo['no_time'])}</p>")
+    quiet, sections = [], []
+    for d in mo["days"]:
+        day = d["day"]
+        head = f"{cards.MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {cards.MONTH_GEN[day.month - 1]}"
+        if not d["events"]:
+            quiet.append(f"{day.day} {cards.MONTH_GEN[day.month - 1]}")
+            continue
+        if free:
+            titles = "; ".join(glyphs.plain(ev["title"]) for ev in d["events"])
+            parts.append(f"<p class='item'><b>{e(head)}.</b> {glyphs.decorate_html(e(titles))}</p>")
+            continue
+        sections.append({"title": head, "intro": d["moon"], "items": d["events"]})
+    if sections:
+        parts.append(_sections_html(sections))
+    if quiet:
+        parts.append(f"<p class='muted'>{e(TM.QUIET_DAY)} — {e(', '.join(quiet))}.</p>")
+    if free:
+        parts.append(f"<p class='locked'>{e(TM.FREE_TEXT)}</p>")
+    parts.append(f"<p class='muted'>{e(TM.ACCURACY)}</p>")
+    return "\n".join(parts)
+
+
+def _retro_html(rt) -> str:
+    """«Календар ретроградності» (18.12.2026, регрешн): та сама сторінка, що в застосунку (смуга на 12 місяців і
+    картки циклів — HTML без SVG і скриптів), без посилань-переходів і зірочок; кольори смуги друкуються."""
+    if not rt:
+        return ""
+    import retro
+    import texts_retro as TR
+    e = html.escape
+    body = retro.page_html(rt, today=rt["start"])
+    # переходи до карток — звичайні span: розташування відрізків смуги (style) і підказки лишаються
+    body = re.sub(r'<a class="nc-link (nc-rt-go[^"]*)" href="#" data-nc-step="[^"]*" data-nc-to="[^"]*"',
+                  r'<span class="\1"', body)
+    body = body.replace("</a>", "</span>")
+    return "\n".join(['<div class="page-break"></div>', f"<h1>{e(TR.TITLE)}</h1>", f"<p>{e(TR.LEAD)}</p>",
+                      '<div class="retro-pdf" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">',
+                      retro.RETRO_CSS, body, "</div>", f"<p class='muted'>{e(TR.NOTE)}</p>"])
+
+
 def _synastry_html(syn) -> str:
     """Розділ «Сумісність» (syn — результат synastry.synastry_reading)."""
     if not syn:
@@ -400,7 +453,7 @@ def _synastry_html(syn) -> str:
 
 
 def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None, transits=None, solar=None,
-                      synastry=None, year=None, progressions=None) -> str:
+                      synastry=None, year=None, progressions=None, month=None, retro=None, free=False) -> str:
     """meta: name, date_text, time_text, place, coords, tz_label, offset_text, house_system, notes (список рядків)."""
     e = html.escape
     facts = [
@@ -433,6 +486,8 @@ def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None
 {_table(texts_minor.TABLE_TITLE, nc.minor_table(subject))}
 {_reading_html(reading)}
 {_transits_html(transits)}
+{_month_html(month, free)}
+{_retro_html(retro)}
 {_solar_html(solar)}
 {_year_html(year)}
 {_progressions_html(progressions)}
@@ -492,9 +547,10 @@ def html_to_pdf(html_text: str, timeout: int = 90) -> bytes:
 
 
 def build_pdf(subject, aspects, svg, meta, major_only=True, reading=None, transits=None, solar=None,
-              synastry=None, year=None, progressions=None) -> bytes:   # year, progressions — останніми: app.py
+              synastry=None, year=None, progressions=None, month=None, retro=None,
+              free=False) -> bytes:   # нові параметри — лише в кінці: app.py передає попередні позиційно
     return html_to_pdf(build_report_html(subject, aspects, svg, meta, major_only, reading, transits, solar, synastry,
-                                         year, progressions))                        # передає попередні позиційно
+                                         year, progressions, month, retro, free))
 
 
 def safe_filename(name: str) -> str:
