@@ -138,7 +138,7 @@ section.sec:first-of-type { margin-top: 3mm; }
    завдяки break-after: avoid (26.11.2026) */
 .item-wrap.long, .item-wrap.long p.item { break-inside: auto; }
 p.item { orphans: 3; widows: 3; }
-.sec-head { break-after: avoid; page-break-after: avoid; }
+.sec-head { break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid; }   /* назва + вступ — разом (22.12.2026: англійською вступ «Основи» розривався між сторінками) */
 .sec-head + .item-wrap.long p.item { orphans: 5; }
 .item-wrap.long p.item:first-child:has(+ p.meaning) { break-inside: avoid; break-after: avoid; }
 p.item:has(+ p.meaning) { break-after: avoid; break-inside: avoid; }   /* рядок дат транзиту — разом із текстом */
@@ -165,15 +165,20 @@ p.item.meaning { margin-top: -1.2mm; }
 LONG_ITEM = 700   # символів: довший пункт у PDF може розриватися між сторінками
 
 
-def _reading_html(reading) -> str:
-    """Розділ «Тлумачення» (reading — результат interpret.build_reading)."""
+def _reading_html(reading, en=False) -> str:
+    """Розділ «Тлумачення» (reading — результат interpret.build_reading або, англійською, en_reading.build)."""
     if not reading:
         return ""
     e = html.escape
-    parts = ['<div class="page-break"></div>', "<h1>Тлумачення</h1>", f"<p class='muted'>{e(reading['summary'])}</p>"]
+    parts = ['<div class="page-break"></div>', f"<h1>{'Reading' if en else 'Тлумачення'}</h1>",
+             f"<p class='muted'>{e(reading['summary'])}</p>"]
     if reading.get("portrait"):
-        parts.append(f'<div class="portrait">{portrait.portrait_html(reading["portrait"])}</div>')
-    parts.append(_sections_html(reading["sections"]))
+        if en:                            # англійський портрет — свої дані й свій HTML (en_portrait, 21.12.2026)
+            import en_portrait
+            parts.append(f'<div class="portrait">{en_portrait.portrait_html(reading["portrait"])}</div>')
+        else:
+            parts.append(f'<div class="portrait">{portrait.portrait_html(reading["portrait"])}</div>')
+    parts.append(_sections_html(reading["sections"], en=en or None))
     if reading.get("free"):               # безкоштовна версія: наприкінці — що є в повному звіті
         parts.append(f"<h2>{e(texts_access.FREE_PDF_TITLE)}</h2><p class='locked'>{e(texts_access.FREE_PDF_TEXT)}</p>")
         parts += [f"<p class='locked'><b>{e(head)}.</b> {e(text)}</p>"
@@ -189,7 +194,7 @@ def _anchor(anchor_id):
     return f"<span class='pdf-anchor' id='{anchor_id}'></span>"
 
 
-def _sections_html(sections) -> str:
+def _sections_html(sections, en=None) -> str:     # en — мова значків у заголовках (None — за сторінкою)
     """Розділи тлумачення для PDF. Назва розділу (і вступ) склеєна з першим блоком у div.keep, який не
     розривається між сторінками: назва ніколи не лишається внизу аркуша окремо від тексту (25.11.2026)."""
     e = html.escape
@@ -210,11 +215,14 @@ def _sections_html(sections) -> str:
             if section.get("view"):           # «Сумісність»: ті самі малюнки, що в застосунку, без руху
                 blocks.append(f'<div class="balance-pdf">{synastry_view.render(section["view"], animated=False)}</div>')
             for item in section["items"]:
-                title = f"<b>{glyphs.decorate_html(item['title'])}.</b> " if item["title"] else ""
+                title = f"<b>{glyphs.decorate_html(item['title'], en=en or None)}.</b> " if item["title"] else ""
                 image = ""
                 if item.get("image"):
-                    picture = emblems.img(emblems.picture_for(item["image"]), 22, "image-pic")
-                    image = f"<br><i class='image'>{picture}Образ: {e(item['image'])}</i>"
+                    # англійський образ — малюнок за українським підписом з тим самим ключем (як cards.item_html)
+                    picture = emblems.img(emblems.picture_for(item.get("image_key") or item["image"]), 22,
+                                          "image-pic", alt="" if item.get("image_key") else None)
+                    label = "Image" if item.get("image_key") else "Образ"
+                    image = f"<br><i class='image'>{picture}{label}: {e(item['image'])}</i>"
                 level = f" {item['level']}" if item.get("level") else ""   # помітність дому
                 if item.get("position") and item.get("meaning"):     # транзит: положення й тлумачення окремо
                     texts = item.get("meaning_parts") or [item["meaning"]]
@@ -228,7 +236,8 @@ def _sections_html(sections) -> str:
                 steps = ""
                 if item.get("steps"):                                 # «Що можна зробити:» — окремим блоком
                     steps = ("<div class='steps'><b>Що можна зробити:</b><ul>"
-                             + "".join(f"<li><b>{e(k)}:</b> {e(v)}</li>" for k, v in item["steps"]) + "</ul></div>")
+                             + "".join(f"<li>{f'<b>{e(k)}:</b> ' if k else ''}{e(v)}</li>"   # порожній підпис — те саме джерело
+                                       for k, v in item["steps"]) + "</ul></div>")
                 long = " long" if len(item.get("text") or "") + len(item.get("meaning") or "") > LONG_ITEM else ""
                 body = cards.links_html(body, item.get("links"), pdf=True)      # «у кроці «…»» — перехід у PDF
                 if item.get("why"):                     # «Чому так?» — у PDF одним дрібним рядком після порад
@@ -250,7 +259,7 @@ def _sections_html(sections) -> str:
             parts.append(f'<section class="sec">{_anchor(sec_id)}<div class="keep">' + "".join(head + first) + "</div>"
                          + "".join(rest) + "</section>")
         if section.get("minor"):           # «Квінтилі й напівсекстилі» — окремим підрозділом після основних
-            parts.append(_sections_html([section["minor"]]))
+            parts.append(_sections_html([section["minor"]], en=en))
     return "\n".join(parts)
 
 
@@ -259,24 +268,39 @@ def _transits_html(tr) -> str:
     if not tr:
         return ""
     e = html.escape
-    parts = ['<div class="page-break"></div>', f"<h1>Транзити на {e(tr['date_text'])}</h1>",
+    en = tr.get("en", False)                 # англійською — en_transits (22.12.2026)
+    words = TRANSITS_EN if en else TRANSITS_UK
+    parts = ['<div class="page-break"></div>', f"<h1>{e(words['title'].format(date=tr['date_text']))}</h1>",
              f"<p class='muted'>{e(tr['summary'])}</p>"]
+    if tr.get("no_time") and en:
+        parts.append(f"<p class='muted'>{e(tr['no_time'])}</p>")
     if tr.get("svg"):
         parts.append(f'<div class="chart">{_fit_svg(tr["svg"])}</div>')
-        parts.append(f"<p class='muted'>Внутрішнє коло — карта народження, зовнішнє — небо на "
-                     f"{e(tr['date_text'])}.</p>")
+        parts.append(f"<p class='muted'>{e(words['wheel'].format(date=tr['date_text']))}</p>")
     timeline = tr.get("timeline") or {}
     if timeline.get("slow") or timeline.get("mars"):
         # назва й підпис — в одному нерозривному блоці з першим графіком, щоб не лишались унизу сторінки самі
-        head = ("<h2>Рік на графіку</h2><p class='muted'>Смуга — коли транзит діє, кружечок — день точного "
-                "аспекту, пунктир — обрана дата.</p>")
-        for label, key in (("Юпітер, Сатурн, Уран, Нептун, Плутон", "slow"), ("Марс", "mars")):
+        head = f"<h2>{e(words['graph'])}</h2><p class='muted'>{e(words['graph_note'])}</p>"
+        for label, key in ((words["slow"], "slow"), (words["mars"], "mars")):
             if timeline.get(key):
                 parts.append(f"<div class='timeline'>{_anchor(cards.anchor('timeline:' + key))}{head}"
                              f"<p class='tl-title'>{e(label)}</p>{timeline[key]}</div>")
                 head = ""
-    parts.append(_sections_html(_shorter_transits(tr["sections"], tr.get("date"))))
+    parts.append(_sections_html(_shorter_transits(tr["sections"], tr.get("date"), en)))
     return "\n".join(parts)
+
+
+TRANSITS_UK = {"title": "Транзити на {date}", "wheel": "Внутрішнє коло — карта народження, зовнішнє — небо на {date}.",
+               "graph": "Рік на графіку",
+               "graph_note": "Смуга — коли транзит діє, кружечок — день точного аспекту, пунктир — обрана дата.",
+               "slow": "Юпітер, Сатурн, Уран, Нептун, Плутон", "mars": "Марс"}
+TRANSITS_EN = {"title": "Transits on {date}", "wheel": "Inner wheel — your birth chart, outer — the sky on {date}.",
+               "graph": "The year on a chart",
+               "graph_note": "A bar is when a transit is in effect, a dot is the day of the exact aspect, the dashed "
+                             "line is the chosen date.",
+               "slow": "Jupiter, Saturn, Uranus, Neptune, Pluto", "mars": "Mars"}
+REPEAT_NOTE_EN = "This transit is interpreted above, under “The sky on the chosen date”."
+MARS_MORE_EN = "{n} more Mars transits until {last} — on the “Mars” chart above and in the app (the “Transits” step)."
 
 
 MARS_PDF_DAYS = 92          # у PDF — транзити Марса, що починаються в найближчі 3 місяці
@@ -285,7 +309,7 @@ MARS_MORE = ("Ще {n} Марса до {last} — на графіку «Марс
              "(крок «Транзити»).")
 
 
-def _shorter_transits(sections, day):
+def _shorter_transits(sections, day, en=False):
     """Коротша версія транзитів для PDF (26.11.2026, рішення користувачки; у застосунку все без змін):
     1) у «Найближчих 12 місяцях» пара, вже розтлумачена в «Небі на обрану дату», — лише рядок дат і посилання;
     2) Марс — лише транзити, що починаються в найближчі MARS_PDF_DAYS днів, решта — одним рядком."""
@@ -307,13 +331,26 @@ def _shorter_transits(sections, day):
             new = kept
             if rest:
                 last = max(i["period"]["end"] or i["period"]["exacts"][-1][0] for i in rest)
-                new = kept + [{"title": "", "text": MARS_MORE.format(n=transits.count_word(len(rest), "транзит", "транзити", "транзитів"),last=transits.fmt_day(last)),
-                               "links": [{"text": "«Марс»", "step": section["title"], "key": "timeline:mars"}]}]
+                if en:
+                    import en_transits
+                    more = MARS_MORE_EN.format(n=len(rest), last=en_transits.fmt_day(transits._local_day(last)))
+                    links = [{"text": "“Mars”", "step": section["title"], "key": "timeline:mars"}]
+                else:
+                    more = MARS_MORE.format(n=transits.count_word(len(rest), "транзит", "транзити", "транзитів"),
+                                            last=transits.fmt_day(last))
+                    links = [{"text": "«Марс»", "step": section["title"], "key": "timeline:mars"}]
+                new = kept + [{"title": "", "text": more, "links": links}]
         else:
             for i in items:
                 if (i.get("planet"), i.get("point"), i.get("aspect")) in today and i.get("position"):
-                    i = dict(i, meaning=REPEAT_NOTE, meaning_parts=None, text=f"{i['position']} {REPEAT_NOTE}",
-                             links=[transits.today_link(i["planet"], i["point"], i["aspect"])])
+                    note = REPEAT_NOTE_EN if en else REPEAT_NOTE
+                    if en:
+                        import en_transits
+                        link = en_transits.today_link(i["planet"], i["point"], i["aspect"])
+                        link = dict(link, text="“The sky on the chosen date”")
+                    else:
+                        link = transits.today_link(i["planet"], i["point"], i["aspect"])
+                    i = dict(i, meaning=note, meaning_parts=None, text=f"{i['position']} {note}", links=[link])
                 new.append(i)
         out.append(dict(section, items=new))
     return out
@@ -324,12 +361,18 @@ def _solar_html(sr) -> str:
     if not sr:
         return ""
     e = html.escape
+    if sr.get("en"):            # англійський соляр (22.12.2026, en_solar)
+        import en_solar
+        period = en_solar.PERIOD.format(period=sr["period_text"])
+        note = en_solar.WHEEL_NOTE.format(place=sr["place"])
+    else:
+        period, note = f"Діє {sr['period_text']}.", f"Коло соляра: доми — для міста {sr['place']}."
     parts = ['<div class="page-break"></div>', f"<h1>{e(sr['title'])}</h1>",
-             f"<p><b>Діє {e(sr['period_text'])}.</b> {e(sr['moment_text'])}</p>",
+             f"<p><b>{e(period)}</b> {e(sr['moment_text'])}</p>",
              f"<p class='muted'>{e(sr['summary'])}</p>"]
     if sr.get("svg"):
         parts.append(f'<div class="chart">{_fit_svg(sr["svg"])}</div>')
-        parts.append(f"<p class='muted'>Коло соляра: доми — для міста {e(sr['place'])}.</p>")
+        parts.append(f"<p class='muted'>{e(note)}</p>")
     parts.append(_sections_html(sr["sections"]))
     return "\n".join(parts)
 
@@ -339,6 +382,8 @@ def _progressions_html(pr) -> str:
     if not pr:
         return ""
     import texts_progressions as TPR
+    if pr.get("en"):                                  # англійською (22.12.2026)
+        import texts_progressions_en as TPR
     e = html.escape
     parts = ['<div class="page-break"></div>', f"<h1>{e(pr['title'])}</h1>", f"<p>{e(pr['intro'])}</p>",
              f"<p class='muted'>{e(pr['accuracy'])}</p>"]
@@ -355,6 +400,8 @@ def _year_html(yr) -> str:
     if not yr:
         return ""
     import texts_year as TY
+    if yr.get("en"):                                  # англійською (22.12.2026)
+        import texts_year_en as TY
     e = html.escape
     parts = ['<div class="page-break"></div>', f"<h1>{e(yr['title'])}</h1>",
              f"<p><b>{e(TY.PERIOD.format(period=yr['period_text']))}</b> {e(TY.INTRO)}</p>"]
@@ -387,7 +434,12 @@ def _month_html(mo, free=False) -> str:
     if not mo:
         return ""
     import cards
-    import texts_month as TM
+    en = mo.get("en", False)                 # англійською — en_month (22.12.2026)
+    if en:
+        import texts_month_en as TM
+        from texts_seo_en import MONTHS_NOM
+    else:
+        import texts_month as TM
     e = html.escape
     parts = ['<div class="page-break"></div>', f"<h1>{e(mo['title'])}</h1>",
              f"<p><b>{e(mo['date_text'])}.</b> {e(TM.LEAD)}</p>"]
@@ -396,9 +448,14 @@ def _month_html(mo, free=False) -> str:
     quiet, sections = [], []
     for d in mo["days"]:
         day = d["day"]
-        head = f"{cards.MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {cards.MONTH_GEN[day.month - 1]}"
+        if en:
+            head = f"{TM.WEEKDAYS_FULL[day.weekday()]}, {MONTHS_NOM[day.month - 1]} {day.day}"
+            short = f"{MONTHS_NOM[day.month - 1]} {day.day}"
+        else:
+            head = f"{cards.MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {cards.MONTH_GEN[day.month - 1]}"
+            short = f"{day.day} {cards.MONTH_GEN[day.month - 1]}"
         if not d["events"]:
-            quiet.append(f"{day.day} {cards.MONTH_GEN[day.month - 1]}")
+            quiet.append(short)
             continue
         if free:
             titles = "; ".join(glyphs.plain(ev["title"]) for ev in d["events"])
@@ -408,7 +465,10 @@ def _month_html(mo, free=False) -> str:
     if sections:
         parts.append(_sections_html(sections))
     if quiet:
-        parts.append(f"<p class='muted'>{e(TM.QUIET_DAY)} — {e(', '.join(quiet))}.</p>")
+        if en:                            # англійською — одним реченням (23.12.2026)
+            parts.append(f"<p class='muted'>{e(TM.QUIET_DAYS.format(days=', '.join(quiet)))}</p>")
+        else:
+            parts.append(f"<p class='muted'>{e(TM.QUIET_DAY)} — {e(', '.join(quiet))}.</p>")
     if free:
         parts.append(f"<p class='locked'>{e(TM.FREE_TEXT)}</p>")
     parts.append(f"<p class='muted'>{e(TM.ACCURACY)}</p>")
@@ -421,7 +481,7 @@ def _retro_html(rt) -> str:
     if not rt:
         return ""
     import retro
-    import texts_retro as TR
+    TR = retro._T(rt.get("en"))           # англійською — texts_retro_en (22.12.2026)
     e = html.escape
     body = retro.page_html(rt, today=rt["start"])
     # переходи до карток — звичайні span: розташування відрізків смуги (style) і підказки лишаються
@@ -441,7 +501,9 @@ def _synastry_html(syn) -> str:
     parts = ['<div class="page-break"></div>', f"<h1>{e(syn['title'])}</h1>", f"<p class='muted'>{e(syn['summary'])}</p>"]
     if syn.get("svg"):
         parts.append(f'<div class="chart">{_fit_svg(syn["svg"])}</div>')
-        parts.append(f"<p class='muted'>Внутрішнє коло — ваша карта, зовнішнє — карта: {e(syn['other'])}.</p>")
+        wheel_note = ("The inner wheel is your chart, the outer one is {other}'s." if syn.get("en")
+                      else "Внутрішнє коло — ваша карта, зовнішнє — карта: {other}.")
+        parts.append(f"<p class='muted'>{e(wheel_note.format(other=syn['other']))}</p>")
     has_comp = syn.get("composite") is not None
     parts.append(_sections_html(syn["sections"][:-1] if has_comp else syn["sections"]))
     if has_comp:                          # композит — зі своїм колом перед текстом
@@ -452,39 +514,62 @@ def _synastry_html(syn) -> str:
     return "\n".join(parts)
 
 
+LABELS = {         # підписи першої сторінки: українські й англійські (PDF англійською — 22.12.2026)
+    "uk": {"date": "Дата народження", "time": "Місцевий час", "place": "Місце", "coords": "Координати",
+           "tz": "Часовий пояс", "houses": "Система домів", "cusps": "Куспіди домів", "planets": "Планети й точки",
+           "major": "Аспекти (основні)", "all": "Аспекти (усі)", "title": "Натальна карта: {name}",
+           "footer": "Розрахунок: Swiss Ephemeris (через Kerykeion). Тропічний зодіак, геоцентричні положення."},
+    "en": {"date": "Date of birth", "time": "Local time", "place": "Place", "coords": "Coordinates",
+           "tz": "Time zone", "houses": "House system", "cusps": "House cusps", "planets": "Planets and points",
+           "major": "Aspects (major)", "all": "Aspects (all)", "title": "Birth chart: {name}",
+           "footer": "Calculated with Swiss Ephemeris (via Kerykeion). Tropical zodiac, geocentric positions."},
+}
+
+
 def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None, transits=None, solar=None,
-                      synastry=None, year=None, progressions=None, month=None, retro=None, free=False) -> str:
-    """meta: name, date_text, time_text, place, coords, tz_label, offset_text, house_system, notes (список рядків)."""
+                      synastry=None, year=None, progressions=None, month=None, retro=None, free=False,
+                      en=False) -> str:
+    """meta: name, date_text, time_text, place, coords, tz_label, offset_text, house_system, notes (список рядків).
+    en=True — PDF англійського застосунку: англійські підписи, тлумачення вже англійське (en_reading), а
+    решту (таблиці, назви систем домів, примітки часу) перекладає той самий словник, що й сторінку
+    (texts_app_en через i18n.tr). Розділи, яких англійською ще немає, app.py сюди не передає."""
     e = html.escape
+    L = LABELS["en" if en else "uk"]
     facts = [
-        ("Дата народження", meta["date_text"]), ("Місцевий час", meta["time_text"]),
-        ("Місце", meta["place"]), ("Координати", meta["coords"]),
-        ("Часовий пояс", f'{meta["tz_label"]} ({meta["offset_text"]})'),
-        ("Система домів", meta["house_system"]),
+        (L["date"], meta["date_text"]), (L["time"], meta["time_text"]),
+        (L["place"], meta["place"]), (L["coords"], meta["coords"]),
+        (L["tz"], f'{meta["tz_label"]} ({meta["offset_text"]})'),
+        (L["houses"], meta["house_system"]),
     ]
     facts_html = "".join(f"<tr><td>{e(k)}</td><td>{e(str(v))}</td></tr>" for k, v in facts)
     import notime
     import texts_notime as TN
     info = notime.of(subject)             # час народження невідомий (notime.py): без домів, орбіси — межами
-    notes = list(meta.get("notes") or []) + ([notime.banner(info)] if info else [])
+    if info and en:
+        import en_notime
+        banner = en_notime.banner(info)
+    else:
+        banner = info and notime.banner(info)
+    notes = list(meta.get("notes") or []) + ([banner] if info else [])
     notes_html = "".join(f"<div class='note'>{e(n)}</div>" for n in notes)
-    houses_html = (f"<h2>Куспіди домів</h2><p class='muted'>{e(TN.NO_HOUSES_TABLE)}</p>" if info
-                   else _table("Куспіди домів", nc.houses_table(subject)))
-    aspects_title = "Аспекти (основні)" if major_only else "Аспекти (усі)"
-    return fix_links(f"""<!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><title>Натальна карта: {e(meta["name"])}</title>
+    houses_html = (f"<h2>{e(L['cusps'])}</h2><p class='muted'>{e(TN.NO_HOUSES_TABLE)}</p>" if info
+                   else _table(L["cusps"], nc.houses_table(subject)))
+    aspects_title = L["major"] if major_only else L["all"]
+    title = e(L["title"].format(name=meta["name"]))
+    page = fix_links(f"""<!doctype html>
+<html lang="{'en' if en else 'uk'}"><head><meta charset="utf-8"><title>{title}</title>
 <style>{CSS}</style></head><body>
-<h1>Натальна карта: {e(meta["name"])}</h1>
+<h1>{title}</h1>
 <table class="facts">{facts_html}</table>
 {notes_html}
 <div class="chart">{_fit_svg(svg)}</div>
 <div class="columns">
-  <div>{_table("Планети й точки", nc.planets_table(subject))}</div>
+  <div>{_table(L["planets"], nc.planets_table(subject))}</div>
   <div>{houses_html}</div>
 </div>
 {_table(aspects_title, nc.aspects_table(aspects, major_only, ranges=info and info["ranges"]))}
 {_table(texts_minor.TABLE_TITLE, nc.minor_table(subject))}
-{_reading_html(reading)}
+{_reading_html(reading, en)}
 {_transits_html(transits)}
 {_month_html(month, free)}
 {_retro_html(retro)}
@@ -492,8 +577,18 @@ def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None
 {_year_html(year)}
 {_progressions_html(progressions)}
 {_synastry_html(synastry)}
-<footer>Розрахунок: Swiss Ephemeris (через Kerykeion). Тропічний зодіак, геоцентричні положення.</footer>
+<footer>{e(L["footer"])}</footer>
 </body></html>""")
+    if en:
+        page = english_page(page)
+    return page
+
+
+def english_page(page):
+    """Решта українських рядків англійського PDF — через словник застосунку (той самий, що на сторінці).
+    Коментарі CSS (українською) прибираються; що лишилося кирилицею — у i18n.MISSING (його ловить тест)."""
+    import i18n
+    return i18n.tr(i18n.strip_comments(page), html_mode=True, where="pdf", force_en=True)
 
 
 def fix_links(page):
@@ -548,9 +643,9 @@ def html_to_pdf(html_text: str, timeout: int = 90) -> bytes:
 
 def build_pdf(subject, aspects, svg, meta, major_only=True, reading=None, transits=None, solar=None,
               synastry=None, year=None, progressions=None, month=None, retro=None,
-              free=False) -> bytes:   # нові параметри — лише в кінці: app.py передає попередні позиційно
+              free=False, en=False) -> bytes:   # нові параметри — лише в кінці: app.py передає попередні позиційно
     return html_to_pdf(build_report_html(subject, aspects, svg, meta, major_only, reading, transits, solar, synastry,
-                                         year, progressions, month, retro, free))
+                                         year, progressions, month, retro, free, en))
 
 
 def safe_filename(name: str) -> str:

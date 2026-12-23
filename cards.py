@@ -304,6 +304,12 @@ START_HINT = ("Час — як у документах: часовий пояс 
               "Оберіть «Координати вручну».")
 
 
+
+def open_tip(step):
+    """Підказка посилання на крок: «Відкрити «Соляр»»; англійською — з англійськими лапками (22.12.2026)."""
+    import i18n
+    return f"Open “{step}”" if i18n.en() else f"Відкрити «{step}»"
+
 def reading_guide_html(labels):
     """Вступ «Як читати цю карту» над вкладками тлумачення. labels — пронумеровані назви вкладок у порядку читання;
     групи нижче посилаються на них за номерами, тож вступ не розійдеться з вкладками."""
@@ -362,7 +368,7 @@ def wheel_html(svg, small=False, spots=None, hint=None, home=None, open_step=Non
     note = f'<p class="nc-wheel-hint">{html.escape(hint)}</p>' if spots and hint else ""
     home_attr = f' data-nc-wheel-home="{html.escape(home)}"' if home and spots else ""
     if open_step:
-        tip = html.escape(f"Відкрити «{open_step}»")
+        tip = html.escape(open_tip(open_step))
         links.append(f'<a class="nc-link nc-wheel-open" href="#" data-nc-step="{html.escape(open_step)}" '
                      f'title="{tip}" aria-label="{tip}"></a>')
     return (f'<div class="nc-wheel{" nc-wheel-small" if small else ""}{" nc-wheel-map" if spots or open_step else ""}"'
@@ -498,7 +504,7 @@ def links_html(text, links, pdf=False):
         else:
             to = f' data-nc-to="{html.escape(key)}"' if key else ""
             tag = (f'<a class="nc-link" href="#" data-nc-step="{html.escape(step)}"{to} '
-                   f'title="Відкрити «{html.escape(step)}»">')
+                   f'title="{html.escape(open_tip(step))}">')
         text = text[:found.start()] + tag + found.group(0) + "</a>" + text[found.end():]
     return text
 
@@ -551,10 +557,15 @@ def _item_html(item, first, seen):
     else:
         parts.append(f'<div class="nc-text">{text_html(item["text"], seen)}</div>')
     if item.get("image"):
-        picture = emblems.img(emblems.picture_for(item["image"]), 34, "nc-image-pic")
-        parts.append(f'<div class="nc-image">{picture}<span>Образ: {html.escape(item["image"])}</span></div>')
+        # англійський образ — малюнок за українським підписом з тим самим ключем (en_big3, «image_key»)
+        picture = emblems.img(emblems.picture_for(item.get("image_key") or item["image"]), 34, "nc-image-pic",
+                             alt="" if item.get("image_key") else None)      # підпис поруч — опис не потрібен
+        label = "Image" if item.get("image_key") else "Образ"
+        parts.append(f'<div class="nc-image">{picture}<span>{label}: {html.escape(item["image"])}</span></div>')
     if item.get("steps"):                                # «Що можна зробити:» — окремим блоком, видно і в «Коротко»
-        rows = "".join(f'<li><b>{html.escape(k)}:</b> {glossary.mark(v, seen)}</li>' for k, v in item["steps"])
+        # порожній підпис — порада того самого джерела, що й попередня (англійське тлумачення, 21.12.2026)
+        rows = "".join(f'<li>{f"<b>{html.escape(k)}:</b> " if k else ""}{glossary.mark(v, seen)}</li>'
+                       for k, v in item["steps"])
         parts.append(f'<div class="nc-steps"><div class="nc-steps-title">{html.escape(STEPS_TITLE)}</div>'
                      f'<ul>{rows}</ul></div>')
     if item.get("why"):                                  # «Чому так?» — з яких даних пункт (06.12.2026)
@@ -1021,7 +1032,7 @@ def glance_html(pairs, targets=None):
     tiles = []
     for label, value in pairs:
         tab = targets.get(label)
-        attrs = (f' data-nc-tab="{html.escape(tab)}" role="button" tabindex="0" title="Відкрити «{html.escape(tab)}»"'
+        attrs = (f' data-nc-tab="{html.escape(tab)}" role="button" tabindex="0" title="{html.escape(open_tip(tab))}"'
                  if tab else "")
         tiles.append(f'<div class="nc-tile{" nc-tile-link" if tab else ""}"{attrs}>'
                      f'<div class="nc-tile-label">{html.escape(label)}</div>'
@@ -1501,7 +1512,7 @@ RAIL_SCRIPT = """<script>
 </script>""" % {"gap": RAIL_GAP, "min": RAIL_MIN}
 
 
-SCROLL_TOP_SCRIPT = """<script>/* {n} */
+SCROLL_TOP_SCRIPT = """<script>window.ncRunN = {n};   // номер робить скрипт щоразу новим (коментар англійською версією вирізається)
 (function () {
   // телефон або вузький вміст: ліва панель стоїть над текстом — одразу до початку кроку
   if (window.innerWidth <= 640 || document.documentElement.classList.contains('nc-narrow')) {
@@ -1669,7 +1680,7 @@ if (!window.__ncWheel) {
 
 # «Побудувати нову карту»: форма відкривається з самого верху (з довгого кроку сторінка лишалася б посередині).
 # На відміну від SCROLL_TOP_SCRIPT, на телефоні не шукає рядок кроку: у цю мить він ще може бути на сторінці.
-FORM_TOP_SCRIPT = """<script>/* {n} */
+FORM_TOP_SCRIPT = """<script>window.ncRunN = {n};   // номер робить скрипт щоразу новим (коментар англійською версією вирізається)
 (function () {
   function up() {
     [document.querySelector('[data-testid="stMain"]'), document.querySelector('[data-testid="stAppViewContainer"]'),
@@ -1777,6 +1788,17 @@ START_CSS = f"""<style>
 [data-placeholder="true"][data-type="year"]::after {{ content: "рррр"; }}
 [data-placeholder="true"][data-type="hour"]::after {{ content: "гг"; }}
 [data-placeholder="true"][data-type="minute"]::after {{ content: "хх"; }}
+/* головна до побудови вміщується на екрані ноутбука без прокрутки (19.12.2026, прохання користувачки; 1536×730 —
+   1920×1080 зі збільшенням 125 % мінус рядок браузера). Службові елементи над сторінкою (скрипти, фіксовані шапка,
+   меню, зірка) мають нульову висоту, але кожен додавав проміжок 1rem — разом ≈80 px порожнечі над заголовком */
+[data-testid="stMainBlockContainer"]:has(.st-key-nc_start_form) > div > :not(:has(.st-key-nc_start_form)) {{
+  margin-bottom: -1rem; }}
+[data-testid="stMainBlockContainer"]:has(.st-key-nc_start_form) {{ padding-top: .6rem !important; padding-bottom: .6rem !important;
+  margin-bottom: 0 !important; }}
+[data-testid="stColumn"]:has(.st-key-nc_start_form) h1 {{ font-size: clamp(2rem, 2.5vw, 2.75rem);
+  padding: .2rem 0 .4rem; }}
+.st-key-nc_start_form {{ padding: 1rem 1.4rem .8rem; gap: .65rem !important; }}
+.st-key-nc_start_form [data-testid="stAlert"] > div {{ padding-top: .55rem; padding-bottom: .55rem; }}
 .nc-hero-wheel {{ margin: 0; text-align: center; }}
 .nc-hero-wheel img {{ width: 100%; max-width: 430px; height: auto; animation: ncHeroTurn 240s linear infinite; }}
 .nc-hero-wheel figcaption {{ color: {MUTED}; font-size: .85rem; margin-top: .4rem; }}
@@ -2023,14 +2045,15 @@ MONTH_GEN = ["січня", "лютого", "березня", "квітня", "т
              "листопада", "грудня"]
 
 
-def _month_marks(day):
-    """Позначки в клітинці: кольорові крапки аспектів і значки особливих подій."""
+def _month_marks(day, en=False):
+    """Позначки в клітинці: кольорові крапки аспектів і значки особливих подій (en — підказки англійською)."""
     dots = "".join(f'<i class="nc-md-dot" style="background:{MONTH_NATURE_COLOR[e["nature"]]}"></i>'
                    for e in day["events"] if e["kind"] == "transit")
     icons = []
     for e in day["events"]:
         if e["kind"] == "lunation":
-            icons.append(f'<b title="{"Молодик" if e["lunation"] == "new" else "Повня"}">'
+            name = (("New Moon", "Full Moon") if en else ("Молодик", "Повня"))[e["lunation"] != "new"]
+            icons.append(f'<b title="{name}">'
                          f'{"●" if e["lunation"] == "new" else "○"}</b>')
         elif e["kind"] == "station":
             icons.append(f'<b title="{html.escape(e["title"])}">{"℞" if e["station"] == "retro" else "D"}</b>')
@@ -2050,8 +2073,22 @@ def month_html(month, today=None, free=False, texts=None):
     (radio) на кожен день і правила CSS «:checked», тож працює й на телефоні. free — лише назви подій."""
     texts = texts or {}
     days = month["days"]
+    en = month.get("en", False)            # англійський календар (en_month, 22.12.2026)
+    if en:
+        import texts_library_en
+        import texts_month_en as TME
+        import texts_seo_en
+        from en_reading import nth
     chosen = next((i for i, d in enumerate(days) if d["day"] == today), 0)
     radios, cells, panels, rules = [], [], [], []
+
+    def moon_title(d):
+        """Підказка клітинки: дім карти, яким іде Місяць (без часу народження — знак Місяця неба)."""
+        if en:
+            return (TME.MOON_IN_HOUSE.format(h=nth(d["moon_house"])) if d["moon_house"] else
+                    TME.MOON_IN_SIGN.format(loc=texts_library_en.SIGN_LOC.get(d.get("moon_sign"), "")))
+        return (f"Місяць у вашому {d['moon_house']}-му домі" if d["moon_house"] else
+                f"Місяць {_sign_loc(d.get('moon_sign'))}")
     lead = days[0]["day"].weekday()
     cells += ['<div class="nc-md-blank"></div>'] * lead
     for i, d in enumerate(days):
@@ -2059,18 +2096,20 @@ def month_html(month, today=None, free=False, texts=None):
         rid = f"nc-md-{i}"
         radios.append(f'<input type="radio" name="nc-md" id="{rid}" class="nc-md-radio"'
                       f'{" checked" if i == chosen else ""}>')
-        dots, icons = _month_marks(d)
-        month_name = f'<span class="nc-md-mon">{MONTH_GEN[day.month - 1][:3]}</span>' if (i == 0 or day.day == 1) else ""
+        dots, icons = _month_marks(d, en)
+        mon = (texts_seo_en.MONTHS_NOM if en else MONTH_GEN)[day.month - 1][:3]
+        month_name = f'<span class="nc-md-mon">{mon}</span>' if (i == 0 or day.day == 1) else ""
         today_cls = " nc-md-today" if day == today else ""
         cells.append(f'<label for="{rid}" class="nc-md-cell{today_cls}" title="{day.strftime("%d.%m.%Y")}">'
                      f'<span class="nc-md-num">{day.day}{month_name}</span>'
-                     + (f'<span class="nc-md-moon" title="Місяць у вашому {d["moon_house"]}-му домі">'
+                     + (f'<span class="nc-md-moon" title="{moon_title(d)}">'
                         f'{glyphs.g(glyphs.PLANET["Moon"])} {d["moon_house"]}</span>' if d["moon_house"] else
                         # без часу народження дому немає — лише знак Місяця неба (notime.py)
-                        f'<span class="nc-md-moon" title="Місяць {_sign_loc(d.get("moon_sign"))}">'
+                        f'<span class="nc-md-moon" title="{moon_title(d)}">'
                         f'{glyphs.g(glyphs.PLANET["Moon"])} {glyphs.g(glyphs.SIGN.get(d.get("moon_sign"), ""))}</span>')
                      + f'<span class="nc-md-marks">{dots}{icons}</span></label>')
-        head = f'{MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {MONTH_GEN[day.month - 1]}'
+        head = (f'{TME.WEEKDAYS_FULL[day.weekday()]}, {texts_seo_en.MONTHS_NOM[day.month - 1]} {day.day}' if en
+                else f'{MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {MONTH_GEN[day.month - 1]}')
         body = [f'<p class="nc-md-moontext">{html.escape(d["moon"])}</p>']
         if not d["events"]:
             body.append(f'<p class="nc-md-quiet">{html.escape(texts.get("quiet", ""))}</p>')
@@ -2091,11 +2130,16 @@ def month_html(month, today=None, free=False, texts=None):
     # «☽ 2» у клітинці — дім карти, яким іде Місяць (без часу народження — знак Місяця неба), 10.12.2026
     moon = glyphs.g(glyphs.PLANET["Moon"])
     with_house = any(d["moon_house"] for d in days)
-    legend = (f'<span><b>{moon} 2</b> номер дому вашої карти, яким іде Місяць</span>' if with_house else
-              f'<span><b>{moon} {glyphs.g(glyphs.SIGN["Ari"])}</b> знак, у якому Місяць</span>') + legend
-    legend += '<span><b>●</b> молодик</span><span><b>○</b> повня</span><span><b>℞ / D</b> планета змінює напрямок</span>'
+    words = ((TME.LEGEND_MOON_HOUSE, TME.LEGEND_MOON_SIGN, TME.LEGEND_NEW, TME.LEGEND_FULL, TME.LEGEND_STATION,
+              TME.LEGEND_INGRESS) if en else
+             ("номер дому вашої карти, яким іде Місяць", "знак, у якому Місяць", "молодик", "повня",
+              "планета змінює напрямок", "Сонце переходить у ваш наступний дім"))
+    legend = (f'<span><b>{moon} 2</b> {words[0]}</span>' if with_house else
+              f'<span><b>{moon} {glyphs.g(glyphs.SIGN["Ari"])}</b> {words[1]}</span>') + legend
+    legend += (f'<span><b>●</b> {words[2]}</span><span><b>○</b> {words[3]}</span>'
+               f'<span><b>℞ / D</b> {words[4]}</span>')
     if any(e["kind"] == "ingress" for d in days for e in d["events"]):
-        legend += f'<span><b>{glyphs.g(glyphs.PLANET["Sun"])}→</b> Сонце переходить у ваш наступний дім</span>'
+        legend += f'<span><b>{glyphs.g(glyphs.PLANET["Sun"])}→</b> {words[5]}</span>'
     return (f'<style>{"".join(rules)}</style><div class="nc-month">'
             f'<p class="nc-md-hint">{html.escape(texts.get("hint", ""))}</p>'
             f'{"".join(radios)}<div class="nc-md-legend">{legend}</div>'
@@ -2212,7 +2256,7 @@ if (!window.__ncStars) {
 
 # Пошук чи обране відкрили пункт: знаходимо його за data-nc-id, розгортаємо «Показати всі», гортаємо й підсвічуємо.
 # Починаємо із затримкою, щоб SCROLL_TOP_SCRIPT нового кроку вже відгортав сторінку на початок.
-FLASH_SCRIPT = """<script>/* {n} */
+FLASH_SCRIPT = """<script>window.ncRunN = {n};   // номер робить скрипт щоразу новим (коментар англійською версією вирізається)
 (function () {
   var uid = {uid};
   var tries = 0;
@@ -2260,7 +2304,7 @@ mark.nc-hit {{ background: color-mix(in srgb, {ACCENT} 22%, transparent); color:
 </style>"""
 
 # Пошук відкрито: курсор одразу в полі (одна дія — і можна писати).
-SEARCH_FOCUS_SCRIPT = """<script>/* {n} */
+SEARCH_FOCUS_SCRIPT = """<script>window.ncRunN = {n};   // номер робить скрипт щоразу новим (коментар англійською версією вирізається)
 setTimeout(function () {
   var input = document.querySelector('.st-key-search_q input');
   // на телефоні не відкриваємо клавіатуру самі: вона закрила б підказки й теми

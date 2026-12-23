@@ -164,12 +164,30 @@ ANGLES = {"Ascendant", "Medium_Coeli", "Descendant", "Imum_Coeli"}
 ANGLE_NOTE = ("Це аспект між двома кутами карти. Він залежить лише від широти місця народження й системи домів, "
               "тож окремого тлумачення не має: про кожен кут розповідають доми, з яких він починається.")
 
+# Англійською (22.12.2026, «перевір розбіжності»): ті самі картки на колі, тексти — з en_aspects / en_minor
+POP_LOCKED_EN = "The reading of quintiles and semi-sextiles is in the full report."
+TO_EN = {"Descendant": ("to the Descendant", "with the Descendant"), "Imum_Coeli": ("to the IC", "with the IC"),
+         "Ascendant": ("to the Ascendant", "with the Ascendant"), "Medium_Coeli": ("to the MC", "with the MC")}
+FACING_EN = {"Descendant": "the Descendant lies exactly opposite the Ascendant",
+             "Imum_Coeli": "the IC lies exactly opposite the MC"}
+MIRROR_NOTE_EN = "{A} {x} is also {b} {y}: {why}, so the reading is the same."
+ANGLE_NOTE_EN = ("This is an aspect between two angles of the chart. It depends only on the latitude of the birthplace "
+                 "and the house system, so it has no reading of its own: each angle is described by the house it "
+                 "begins.")
+
+
+def _en_aspect(aspect):
+    """«a square», «an opposition»."""
+    import texts_aspects_en as TA
+    word = TA.LABEL.get(aspect, aspect)
+    return ("an " if word[0] in "aeiou" else "a ") + word
+
 
 def _to(point, aspect):
     return TO[point][1 if aspect == "conjunction" else 0]
 
 
-def mirrored(a, lib_aspects):
+def mirrored(a, lib_aspects, en=False):
     """Аспект до Десцендента чи IC → (той самий аспект до Асцендента чи MC, примітка); інакше (None, "")."""
     end = next((p for p in (a.p1_name, a.p2_name) if p in MIRROR), None)
     if end is None or a.aspect not in MIRROR_ASPECT:
@@ -180,13 +198,27 @@ def mirrored(a, lib_aspects):
     aspect = MIRROR_ASPECT[a.aspect]
     twin = W.find_aspect(lib_aspects, other, aspect, MIRROR[end]) or a.model_copy(
         update={"p1_name": other, "p2_name": MIRROR[end], "aspect": aspect})
+    if en:
+        def to(point, asp):
+            return TO_EN[point][1 if asp == "conjunction" else 0]
+        note = MIRROR_NOTE_EN.format(A=_en_aspect(a.aspect).capitalize(), x=to(end, a.aspect),
+                                     b=_en_aspect(aspect), y=to(MIRROR[end], aspect), why=FACING_EN[end])
+        return twin, note
     note = MIRROR_NOTE.format(A=nc.ASPECTS_UK[a.aspect].capitalize(), x=_to(end, a.aspect),
                               b=nc.ASPECTS_UK[aspect], y=_to(MIRROR[end], aspect), why=FACING[end])
     return twin, note
 
 
-def pop_title(a):
+def pop_title(a, en=False):
     """Назва аспекту, як у заголовках пунктів: «Сонце — з'єднання — Місяць (орб 5,8°)»."""
+    if en:
+        import en_big3 as E3
+        import en_minor
+        import texts_aspects_en as TA
+        if a.aspect not in nc.MAJOR:
+            return en_minor.title(a)
+        return TA.ITEM_TITLE.format(p1=E3.short_name(a.p1_name), label=TA.LABEL.get(a.aspect, a.aspect),
+                                    p2=E3.short_name(a.p2_name), orb=E3.orb(a.orbit))
     import interpret
     import minor_reading
     if a.aspect not in nc.MAJOR:
@@ -194,6 +226,29 @@ def pop_title(a):
     label = interpret.ASPECT_TEXT[a.aspect][0] if a.aspect in interpret.ASPECT_TEXT else nc.ASPECTS_UK[a.aspect]
     return (f"{nc.PLANET_UK.get(a.p1_name, a.p1_name)} — {label} — {nc.PLANET_UK.get(a.p2_name, a.p2_name)} "
             f"(орб {interpret.fmt_orb(a.orbit)}°)")
+
+
+def pop_text_en(subject, a, aspects, free):
+    """pop_text англійською: ті самі частини, що в пункті «The closest aspects» (en_aspects.details)."""
+    import en_aspects
+    title = pop_title(a, en=True)
+    if a.aspect in nc.MAJOR:
+        try:
+            return title, en_aspects.details(a, subject, 0, set())
+        except Exception:
+            try:
+                return title, en_aspects.pair_text(a.p1_name, a.aspect, a.p2_name)
+            except Exception:
+                return title, ""
+    if free:
+        return title, POP_LOCKED_EN
+    import en_minor
+    import minor_reading
+    try:
+        item = en_minor.item(subject, a, aspects, minor_reading.Memory())
+        return title, " ".join(item["paragraphs"])
+    except Exception:
+        return title, ""
 
 
 def pop_text(subject, a, aspects, free):
@@ -219,7 +274,7 @@ def pop_text(subject, a, aspects, free):
         return title, ""
 
 
-def spots(svg, reading, subject, aspects, everything=False):
+def spots(svg, reading, subject, aspects, everything=False, en=False):
     """Точки для накладання на картинку кола: [{x, y (у % ширини), kind, label, step, key}].
     everything=True (12.12.2026, «не всі аспекти клікабельні») — ще й кожна лінія аспекту на всю довжину (kind
     «line»: x, y — початок, length — довжина у % ширини, angle — кут) і точки аспектів без власного пункту
@@ -261,13 +316,17 @@ def spots(svg, reading, subject, aspects, everything=False):
                 alt = (f"aspect-{a.p2_name}-{a.aspect}-{a.p1_name}" if a.aspect in nc.MAJOR
                        else f"minor-{a.p2_name}-{a.aspect}-{a.p1_name}")
                 key = alt if alt in keys else key
-            label = W.asp(a)
+            if en:                               # «Moon — opposition — IC, orb 3.6» (en_base.asp)
+                import en_base
+                label = en_base.asp(a)
+            else:
+                label = W.asp(a)
             (x1, y1), (x2, y2) = x, y
             pop = None
             if key not in keys:
                 if not everything:
                     continue
-                twin, note = mirrored(a, lib_aspects)
+                twin, note = mirrored(a, lib_aspects, en)
                 twin_key = None
                 if twin is not None:
                     for k in (f"aspect-{twin.p1_name}-{twin.aspect}-{twin.p2_name}",
@@ -276,12 +335,12 @@ def spots(svg, reading, subject, aspects, everything=False):
                 if twin_key:                  # дзеркальний аспект має свій пункт — лінія веде на нього
                     key, kind = twin_key, "mirror"
                 else:
-                    title, text = pop_text(subject, twin or a, aspects, reading.get("free"))
+                    title, text = (pop_text_en if en else pop_text)(subject, twin or a, aspects, reading.get("free"))
                     if twin is not None:
-                        title = pop_title(a)
+                        title = pop_title(a, en)
                         text = note + (" " + text if text else "")
                     if {a.p1_name, a.p2_name} <= ANGLES:
-                        title, text = pop_title(a), ANGLE_NOTE
+                        title, text = pop_title(a, en), (ANGLE_NOTE_EN if en else ANGLE_NOTE)
                     pop = (title, text)
                     key = "pop-" + key.split("-", 1)[1]
             if everything:

@@ -35,7 +35,10 @@ from zoneinfo import ZoneInfo
 
 import ads
 import legal
+import legal_en
 import texts_seo as T
+import texts_seo as T_UK
+import texts_seo_en as T_EN
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
@@ -47,12 +50,74 @@ SOURCE_URL = "https://github.com/yulianachera-del/natalnights"      # як site_
 
 FIRST, LAST = 1920, 2040            # роки, для яких є переходи між знаками
 YEAR_FROM = 2026                    # перший рік календарних сторінок (старі сторінки не прибираємо)
-BODIES = ["Sun", "Moon", "Mercury", "Venus", "Mars"]
+BODIES = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Mean_North_Lunar_Node", "Chiron",
+          "Mean_Lilith"]
+# Точки, яких SignIngressFactory сам не перебирає (лише Сонце…Плутон): той самий пошук бібліотеки з номером точки
+# Swiss Ephemeris (POINT_NUMBER_MAP) і кроком 2 доби (вузол ≈0,05°/добу, Ліліт ≈0,11°, Хірон до ≈0,15°).
+EXTRA_POINTS = {"Mean_North_Lunar_Node": 2.0, "Chiron": 2.0, "Mean_Lilith": 2.0}
+STEADY = {"Moon", "Mean_North_Lunar_Node", "Mean_Lilith"}   # не мають петель: перебування — між двома переходами
 SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
 PHASE_KEYS = ["new", "first_quarter", "full", "last_quarter"]
 KYIV = ZoneInfo("Europe/Kyiv")
+UTC = dt.timezone.utc
+
+# ---- Мови сайту (19.12.2026): українська — як і раніше, англійська — у розділі /en/ (texts_seo_en) ----
+# Збирання йде по черзі: спершу всі українські сторінки, потім англійські (use_lang). T — модуль текстів мови,
+# що зараз збирається; ZONE — час дат на сторінках: українська — київський, англійська — UTC.
+LANG = "uk"
+ZONE = KYIV
+LANG_MODULES = {"uk": T_UK, "en": T_EN}
+LANGS = [("uk", "UA", "Українська"), ("en", "EN", "English")]
+LANG_TITLE = "Мова · Language"
+
+
+def use_lang(lang):
+    global T, LANG, ZONE
+    T, LANG, ZONE = LANG_MODULES[lang], lang, (KYIV if lang == "uk" else UTC)
+
+
+def is_en():
+    return LANG == "en"
+
+
+def home():
+    """Адреса головної мови, що збирається: "" (/) чи "en" (/en/)."""
+    return getattr(T, "HOME_SLUG", "")
+
+
+def legal_mod():
+    return legal_en if is_en() else legal
+
+
+def counterpart(pid, lang):
+    """Та сама сторінка іншою мовою: pid — (вид, параметр). None — перекладу немає (бібліотека, 404)."""
+    if pid is None:
+        return None
+    M = LANG_MODULES[lang]
+    kind, arg = pid
+    if kind == "index":
+        return getattr(M, "HOME_SLUG", "")
+    if kind == "calc":
+        return M.CALCS[arg]["slug"]
+    if kind == "angle":
+        return M.ANGLES[arg]["slug"]
+    if kind == "today":
+        return M.TODAY["slug"]
+    if kind == "syzygy":
+        return M.SYZYGY["slug"]
+    if kind in ("mooncal", "retro_m", "retro_all", "ecl"):
+        spec = {"mooncal": M.MOONCAL, "retro_m": M.RETRO_MERCURY, "retro_all": M.RETRO_ALL, "ecl": M.ECLIPSES}[kind]
+        return spec["slug"].format(year=arg)
+    if kind == "lib":                     # «Бібліотека»: лише сторінки, уже перекладені (seo_library.counterpart)
+        import seo_library
+        return seo_library.counterpart(arg, lang)
+    if kind in ("privacy", "terms"):
+        lm = legal_en if lang == "en" else legal
+        return lm.PRIVACY_SLUG if kind == "privacy" else lm.TERMS_SLUG
+    return None
 UNIX_JD = 2440587.5
 CLUSTER_GAP = 250 * 1440            # хвилин: повернення в той самий знак ретроградною петлею — ближче за це
+CYCLE_GAP = 1500 * 1440             # хвилин: для циклу повільних точок (петля Хірона триває до ≈10 місяців)
 CACHE_VERSION = 1
 ASSET_VERSION = {"v": "0"}   # частина вмісту стилів і скрипту в адресі: після оновлення браузер бере нові файли
 
@@ -99,11 +164,32 @@ def ingresses(body):
     звідки]]} (знаки — номери 0 = Овен)."""
     def build():
         from kerykeion import SignIngressFactory
-        with _quiet():
+        with _quiet(), _extra_points(body):
             found = SignIngressFactory.from_iso_range(f"{FIRST}-01-01", f"{LAST + 1}-01-01", planets=[body])
         items = [[_minute(i.julian_day), i.sign_num, i.from_sign_num] for i in found.ingresses]
         return {"start": items[0][2], "items": items}
     return _cached(f"ingress_{body}", build)
+
+
+class _extra_points:
+    """Дозволяє пошуку переходів бібліотеки взяти вузол, Хірон чи Ліліт (на час виклику; потім — як було)."""
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        if self.body in EXTRA_POINTS:
+            import sys as _sys
+            from kerykeion import SignIngressFactory
+            from kerykeion.settings.config_constants import POINT_NUMBER_MAP
+            self.mod = _sys.modules[SignIngressFactory.__module__]
+            self.mod._PLANET_IDS[self.body] = POINT_NUMBER_MAP[self.body]
+            self.mod._PLANET_STEP_DAYS[self.body] = EXTRA_POINTS[self.body]
+        return self
+
+    def __exit__(self, *exc):
+        if self.body in EXTRA_POINTS:
+            self.mod._PLANET_IDS.pop(self.body, None)
+            self.mod._PLANET_STEP_DAYS.pop(self.body, None)
 
 
 def lunations():
@@ -126,6 +212,44 @@ def lunations():
         out.sort()
         return out
     return _cached("lunations", build)
+
+
+ECLIPSE_KINDS = [("solar", "total"), ("solar", "annular"), ("solar", "partial"), ("solar", "annular-total"),
+                 ("lunar", "total"), ("lunar", "partial"), ("lunar", "penumbral")]
+SYZYGY_FROM = 2015
+ECLIPSE_MATCH_DAYS = 1          # затемнення — та сама сизигія, якщо максимум ближче за це (насправді хвилини–години)
+
+
+def syzygies():
+    """Молодики й повні SYZYGY_FROM…LAST: [[хвилина, 0 молодик / 1 повня, довгота Місяця × 100, номер затемнення
+    в ECLIPSE_KINDS + 1 або 0]]. Моменти й положення — LunationFinderFactory, затемнення — EclipseFactory.search_global
+    (сонячне — біля молодика, місячне — біля повні)."""
+    def build():
+        from kerykeion import EclipseFactory, LunationFinderFactory
+        with _quiet():
+            found = LunationFinderFactory.from_iso_range(f"{SYZYGY_FROM}-01-01", f"{LAST + 1}-01-01").lunations
+            ecl = EclipseFactory.search_global(start_year=SYZYGY_FROM, count=70)
+        marks = []
+        for kind, items in (("solar", ecl.solar_eclipses), ("lunar", ecl.lunar_eclipses)):
+            assert items[-1].maximum_jd > _jd_of_year(LAST + 1), "затемнень знайдено не на весь діапазон"
+            marks += [(kind, e.type, e.maximum_jd) for e in items]
+        out = []
+        for lu in found:
+            if lu.phase not in ("new", "full"):
+                continue
+            kind = "solar" if lu.phase == "new" else "lunar"
+            code = 0
+            for k, t, jd in marks:
+                if k == kind and abs(jd - lu.julian_day) < ECLIPSE_MATCH_DAYS:
+                    code = ECLIPSE_KINDS.index((k, t)) + 1
+            out.append([_minute(lu.julian_day), 0 if lu.phase == "new" else 1, round(lu.moon.abs_pos * 100) % 36000,
+                        code])
+        return out
+    return _cached("syzygies", build)
+
+
+def _jd_of_year(year):
+    return UNIX_JD + (dt.datetime(year, 1, 1) - dt.datetime(1970, 1, 1)).total_seconds() / 86400
 
 
 def stays(items):
@@ -156,7 +280,15 @@ def stays(items):
 
 
 def span_words(days):
-    """Тривалість у родовому відмінку після «від» / «до»: «2 тижнів», «1,5 місяця», «7 місяців»."""
+    if is_en():
+        return T.span_words(days)
+    """Тривалість у родовому відмінку після «від» / «до»: «2 тижнів», «1,5 місяця», «7 місяців», «2,5 року»,
+    «8 років»."""
+    if days >= 730:
+        years = round(days / 365.25 * 2) / 2
+        if years != int(years):
+            return f"{str(years).replace('.', ',')} року"
+        return f"{int(years)} {'року' if int(years) % 10 == 1 and int(years) % 100 != 11 else 'років'}"
     if days < 56:
         weeks = max(1, round(days / 7))
         return f"{weeks} {'тижня' if weeks == 1 else 'тижнів'}"
@@ -164,14 +296,51 @@ def span_words(days):
     if months != int(months):
         return f"{str(months).replace('.', ',')} місяця"
     months = int(months)
-    return f"{months} {'місяця' if months == 1 else 'місяців'}"
+    return f"{months} {'місяця' if months % 10 == 1 and months % 100 != 11 else 'місяців'}"
+
+
+def cycle_years(body):
+    """Середній час повного кола зодіаку, роки: проміжки між першими входами в той самий знак за основним напрямком
+    руху (повернення назад і повторні входи ретроградною петлею — ближче CYCLE_GAP — не рахуються), усереднено за
+    всі знаки й весь діапазон даних."""
+    items = ingresses(body)["items"]
+    step = 11 if body == "Mean_North_Lunar_Node" else 1      # вузол іде зодіаком у зворотному напрямку
+    gaps = []
+    for sign in range(12):
+        starts = []
+        for m, s, f in items:
+            if s == sign and (s - f) % 12 == step and (not starts or m - starts[-1] > CYCLE_GAP):
+                starts.append(m)
+        gaps += [(b - a) / 1440 / 365.25 for a, b in zip(starts, starts[1:])]
+    return sum(gaps) / len(gaps)
+
+
+def years_words(years):
+    """«11,9 року», «12 років» — після «за» / «близько»."""
+    if is_en():
+        return T.years_words(years)
+    value = round(years, 1)
+    if value != int(value):
+        return f"{str(value).replace('.', ',')} року"
+    return f"{int(value)} {'року' if int(value) % 10 == 1 and int(value) % 100 != 11 else 'років'}"
 
 
 def span_text(body):
+    fill = _span_text(body)
+    if body not in ("Sun", "Moon", "Mercury", "Venus", "Mars"):
+        c = cycle_years(body)
+        fill["cycle"] = years_words(c)
+        fill["age"] = f"{math.floor(c)}–{math.ceil(c)}"
+    return fill
+
+
+def _span_text(body):
     items = ingresses(body)["items"]
-    if body == "Moon":          # Місяць не буває ретроградним: перебування — між двома сусідніми переходами
+    if body in STEADY:          # без петель (Місяць, середні вузол і Ліліт): перебування — між двома переходами
         gaps = [(b[0] - a[0]) / 1440 for a, b in zip(items, items[1:])]
-        return {"min": str(round(min(gaps))), "max": str(round(max(gaps)))}
+        if body == "Moon":
+            return {"min": str(round(min(gaps))), "max": str(round(max(gaps)))}
+        return {"min": span_words(min(gaps)), "max": span_words(max(gaps))}
     low, high = stays(items)
     return {"min": span_words(low), "max": span_words(high)}
 
@@ -192,7 +361,7 @@ def eclipses(year):
             moment = dt.datetime.fromisoformat(e.datestamp.replace("Z", "+00:00"))
             if moment.tzinfo is None:
                 moment = moment.replace(tzinfo=dt.timezone.utc)
-            local = moment.astimezone(KYIV)
+            local = moment.astimezone(ZONE)
             if local.year == year:
                 out.append({"kind": kind, "type": e.type, "moment": local, "sign": e.sign, "deg": e.degree})
     return sorted(out, key=lambda e: e["moment"])
@@ -219,18 +388,28 @@ def absolute(slug):
 
 
 def sign_nom(key):
+    if is_en():
+        return T.SIGN_NOM[key]
     import glyphs
     return glyphs.SIGN_FORMS[key][0]
 
 
 def sign_gen(key):
+    if is_en():
+        return T.SIGN_NOM[key]
     import glyphs
     return glyphs.SIGN_FORMS[key][2]
 
 
 def sign_loc(key):
+    if is_en():
+        return T.SIGN_LOC[key]
     from interpret import SIGN_LOC
     return SIGN_LOC[key]
+
+
+def opposite(key):
+    return SIGNS[(SIGNS.index(key) + 6) % 12]
 
 
 def glyph(key):
@@ -239,16 +418,21 @@ def glyph(key):
 
 
 def day_text(d, base_year=None):
+    if is_en():
+        return T.day_text(d, base_year)
     from texts_transits import MONTHS_GEN
     text = f"{d.day} {MONTHS_GEN[d.month - 1]}"
     return text if base_year == d.year else f"{text} {d.year}"
 
 
 def kyiv(minute):
-    return dt.datetime.fromtimestamp(minute * 60, dt.timezone.utc).astimezone(KYIV)
+    """Мить (хвилини UTC) → час сторінки: київський (українська) або UTC (англійська)."""
+    return dt.datetime.fromtimestamp(minute * 60, dt.timezone.utc).astimezone(ZONE)
 
 
 def deg_text(pos, sign):
+    if is_en():
+        return f"{int(pos)}° {sign_nom(sign)}"
     return f"{int(pos)}° {sign_gen(sign)}"
 
 
@@ -271,11 +455,12 @@ def json_ld(*blocks):
 
 def breadcrumbs(slug, name, parents=()):
     """parents — [(slug, назва), …] між головною й сторінкою (бібліотека: Головна › Бібліотека › Овен)."""
-    if not slug:
+    if slug == home():
         return "", None
-    chain = [("", T.CRUMB_HOME)] + list(parents)
+    chain = [(home(), T.CRUMB_HOME)] + list(parents)
     links = "".join(f'<a href="{url(s)}">{esc(n)}</a><span aria-hidden="true">›</span>' for s, n in chain)
-    nav = f'<nav class="crumbs" aria-label="Навігація">{links}<span>{esc(name)}</span></nav>'
+    nav = (f'<nav class="crumbs" aria-label="{esc(getattr(T, "CRUMB_LABEL", "Навігація"))}">{links}'
+           f'<span>{esc(name)}</span></nav>')
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": absolute(s)}
         for i, (s, n) in enumerate(chain + [(slug, name)])]}
@@ -289,12 +474,22 @@ def faq_html(items):
                    for q, a in items)
     data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
-    return f'<section class="faq"><h2>Часті запитання</h2>{rows}</section>', data
+    title = getattr(T, "FAQ_TITLE", "Часті запитання")
+    return f'<section class="faq"><h2>{esc(title)}</h2>{rows}</section>', data
+
+
+def app_url():
+    """Адреса застосунку мовою сторінки: англійська — з ?lang=en (i18n.LANG_PARAM)."""
+    if not is_en():
+        return APP_URL
+    return APP_URL + ("&" if "?" in APP_URL else "?") + "lang=en"
 
 
 def cta_html():
+    if not T.APP_CTA:
+        return ""
     return (f'<aside class="cta"><div><strong>{esc(T.APP_CTA)}</strong><p>{esc(T.APP_CTA_NOTE)}</p></div>'
-            f'<a class="button" href="{esc(APP_URL)}">{esc(T.APP_CTA)} →</a></aside>')
+            f'<a class="button" href="{esc(app_url())}">{esc(T.APP_CTA)} →</a></aside>')
 
 
 CALC_ICON = ('<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
@@ -314,13 +509,18 @@ def menu_html(slug):
     def link(s, n, cls=""):
         here = ' aria-current="page"' if s == slug else ""
         return f'<a href="{url(s)}"{cls}{here}>{esc(n)}</a>'
-    body = "".join(f'<p class="group">{esc(title)}</p>' + "".join(link(s, n) for s, n in items)
+    def tile(s, n):            # плитки, як у «Бібліотеці» (18.12.2026, правка користувачки)
+        here = ' aria-current="page"' if s == slug else ""
+        inner, kind = T.menu_tile_html(s, n, esc)
+        return f'<a class="lib-tile t-{kind}" href="{url(s)}"{here}>{inner}</a>'
+    body = "".join(f'<p class="group">{esc(title)}</p><div class="lib-grid calc-grid">'
+                   + "".join(tile(s, n) for s, n in items) + "</div>"
                    for title, items in T.menu_groups(T.calendar_year(dt.date.today())))
-    body += link("", T.MENU_ALL, ' class="all"')
+    body += link(home(), T.MENU_ALL, ' class="all"')
     return (f'<details class="calc-menu"><summary class="pill" title="{esc(T.MENU_TITLE)}">{CALC_ICON}'
             f'<span class="word">{esc(T.MENU_TITLE)}</span><span class="short">{esc(T.MENU_SHORT)}</span>'
             f'<span class="chev" aria-hidden="true"></span></summary>'
-            f'<nav class="calc-panel" aria-label="{esc(T.MENU_TITLE)}">{body}</nav></details>')
+            f'<nav class="calc-panel lib-panel calc-tiles" aria-label="{esc(T.MENU_TITLE)}">{body}</nav></details>')
 
 
 BOOK_ICON = ('<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
@@ -332,7 +532,7 @@ BOOK_ICON = ('<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-h
 def lib_menu_html(slug):
     """Список «Бібліотека» — ті самі пункти, що в шапці застосунку (seo_library.menu_groups)."""
     import seo_library
-    import texts_library as L
+    L = seo_library.L                     # тексти мови, що збирається (20.12.2026)
 
     def link(s, n, cls=""):
         here = ' aria-current="page"' if s == slug else ""
@@ -342,8 +542,8 @@ def lib_menu_html(slug):
         here = ' aria-current="page"' if s == slug else ""
         inner, kind = seo_library.tile_html(s, n, esc)
         return f'<a class="lib-tile t-{kind}" href="{url(s)}"{here}>{inner}</a>'
-    body = "".join(f'<p class="group">{esc(title)}</p><div class="lib-grid">' + "".join(tile(s, n) for s, n in items)
-                   + "</div>" for title, items in seo_library.menu_groups())
+    body = "".join(f'<p class="group">{esc(title)}</p><div class="lib-grid{" lib-grid-retro" if title == L.GROUP_RETRO else " lib-grid-3" if title == seo_library.LP.GROUP else " lib-grid-asp" if title == L.GROUP_ASPECTS else ""}">'
+                   + "".join(tile(s, n) for s, n in items) + "</div>" for title, items in seo_library.menu_groups())
     body += link(L.SLUG, L.MENU_ALL, ' class="all"')
     return (f'<details class="calc-menu lib-menu"><summary class="pill" title="{esc(L.MENU_TITLE)}">{BOOK_ICON}'
             f'<span class="word">{esc(L.MENU_TITLE)}</span><span class="short">{esc(L.MENU_TITLE)}</span>'
@@ -351,14 +551,45 @@ def lib_menu_html(slug):
             f'<nav class="calc-panel lib-panel" aria-label="{esc(L.MENU_TITLE)}">{body}</nav></details>')
 
 
-def header_html(slug):
-    """Шапка як у застосунку: логотип і назва ліворуч; праворуч — «Калькулятори й календарі», тема, вхід у застосунок."""
-    theme = "".join(f'<button type="button" data-theme-set="{k}" aria-pressed="false" title="{esc(t)}" '
-                    f'aria-label="{esc(t)}">{icon}</button>' for k, icon, t in THEME_BUTTONS)
-    return (f'<header class="top"><div class="top-in"><a class="brand" href="/">{logo_svg()}'
+def lang_menu_html(slug, pid):
+    """Перемикач мов (19.12.2026, прохання користувачки: угорі праворуч, завжди видно, між темою й меню,
+    випадаючим списком). Пункт іншої мови веде на ту саму сторінку цією мовою; якщо перекладу немає
+    (бібліотека, 404) — цієї мови в списку немає."""
+    items = []
+    for code, short, name in LANGS:
+        if code == LANG:
+            target = slug if slug is not None else home()
+        else:
+            target = counterpart(pid, code)
+        if code == LANG:
+            items.append(f'<a href="{url(target)}" lang="{code}" hreflang="{code}" aria-current="true">'
+                         f'<b class="lang-code">{short}</b> {esc(name)}</a>')
+        elif target is None:          # перекладу немає — мову не пропонуємо (рішення користувачки 19.12.2026)
+            continue
+        else:
+            items.append(f'<a href="{url(target)}" lang="{code}" hreflang="{code}" data-lang-set="{code}">'
+                         f'<b class="lang-code">{short}</b> {esc(name)}</a>')
+    current = dict((c, sh) for c, sh, _ in LANGS)[LANG]
+    title = getattr(T, "LANG_LABEL", "Мова")
+    return (f'<details class="calc-menu lang-menu"><summary class="pill" title="{esc(title)}" '
+            f'aria-label="{esc(title)}: {esc(current)}"><span class="lang-now">{current}</span>'
+            f'<span class="chev" aria-hidden="true"></span></summary>'
+            f'<nav class="calc-panel lang-panel" aria-label="{esc(title)}">{"".join(items)}</nav></details>')
+
+
+def header_html(slug, pid=None):
+    """Шапка як у застосунку: логотип і назва ліворуч; праворуч — «Калькулятори й календарі», «Бібліотека», тема,
+    мова, вхід у застосунок. Англійською — без «Бібліотеки» й застосунку (поки лише українською)."""
+    labels = getattr(T, "THEME_LABELS", None) or {k: t for k, _, t in THEME_BUTTONS}
+    theme = "".join(f'<button type="button" data-theme-set="{k}" aria-pressed="false" title="{esc(labels[k])}" '
+                    f'aria-label="{esc(labels[k])}">{icon}</button>' for k, icon, _ in THEME_BUTTONS)
+    lib = lib_menu_html(slug)
+    app = f'<a class="pill app" href="{esc(app_url())}">{esc(T.APP_SHORT)}</a>' if T.APP_SHORT else ""
+    group = getattr(T, "THEME_GROUP", "Тема сайту")
+    return (f'<header class="top"><div class="top-in"><a class="brand" href="{url(home())}">{logo_svg()}'
             f'<span class="brand-text"><b>{esc(T.SITE_NAME)}</b><small>{esc(T.TAGLINE)}</small></span></a>'
-            f'<div class="tools">{menu_html(slug)}{lib_menu_html(slug)}<div class="theme" role="group" aria-label="Тема сайту">{theme}</div>'
-            f'<a class="pill app" href="{esc(APP_URL)}">{esc(T.APP_SHORT)}</a></div></div></header>')
+            f'<div class="tools">{menu_html(slug)}{lib}{lang_menu_html(slug, pid)}<div class="theme" role="group" aria-label="{esc(group)}">{theme}</div>'
+            f'{app}</div></div></header>')
 
 
 # Тема й вікно — до першого малювання (без «спалаху» іншої теми): спільний із застосунком ключ ncTheme
@@ -404,36 +635,114 @@ def footer_html():
     def group(title, items):
         return (f'<div><h2>{esc(title)}</h2><ul>'
                 + "".join(f'<li><a href="{url(s)}">{esc(n)}</a></li>' for s, n in items) + "</ul></div>")
-    import texts_library as L
-    lib = [(L.SLUG, L.GROUP_ALL)] + [(f"{L.SLUG}/#{a}", n) for a, n in (
-        (L.ANCHOR_SIGNS, L.GROUP_SIGNS), (L.ANCHOR_PLANETS, L.GROUP_PLANETS), (L.ANCHOR_HOUSES, L.GROUP_HOUSES))]
+    lib_group = ""
+    if True:                           # «Бібліотека» — обома мовами з 20.12.2026
+        import seo_library
+        L = seo_library.L
+        lib = [(L.SLUG, L.GROUP_ALL)] + [(f"{L.SLUG}/#{a}", n) for a, n in (
+            (L.ANCHOR_SIGNS, L.GROUP_SIGNS), (L.ANCHOR_PLANETS, L.GROUP_PLANETS), (L.ANCHOR_HOUSES, L.GROUP_HOUSES))]
+        lib_group = group(T.FOOTER_GROUPS[2], lib)
     note = esc(T.SOURCE_NOTE.format(first=FIRST, last=LAST))
+    lm = legal_mod()
     return (f'<footer class="foot"><div class="foot-links">{group(T.FOOTER_GROUPS[0], calcs)}'
-            f'{group(T.FOOTER_GROUPS[1], cals)}{group(T.FOOTER_GROUPS[2], lib)}</div>'
+            f'{group(T.FOOTER_GROUPS[1], cals)}{lib_group}</div>'
             f'<p class="note">{note} <a href="{SOURCE_URL}">{esc(T.SOURCE_LINK)}</a> · AGPL-3.0</p>'
-            f'<p class="note foot-legal"><a href="{url(legal.PRIVACY_SLUG)}">{esc(legal.PRIVACY_TITLE)}</a> · '
-            f'<a href="{url(legal.TERMS_SLUG)}">{esc(legal.TERMS_TITLE)}</a></p></footer>')
+            f'<p class="note foot-legal"><a href="{url(lm.PRIVACY_SLUG)}">{esc(lm.PRIVACY_TITLE)}</a> · '
+            f'<a href="{url(lm.TERMS_SLUG)}">{esc(lm.TERMS_TITLE)}</a></p></footer>')
 
 
-def page(slug, title, description, h1, body, ld=(), scripts=(), crumb=None, parents=()):
+# Картинки для прев'ю посилань (og_image.py): ключ → «/og/ключ.jpg?v=…». Заповнює make_og; немає браузера —
+# словник порожній і сторінки без og:image (прев'ю лише з текстом, як до 18.12.2026).
+OG = {}
+OG_SITE = "site"
+OG_HOME = "home"          # головна й застосунок /karta/ — фото користувачки (og_image.HOME_PHOTO)
+
+
+def og_key(key):
+    """Ключ картинки прев'ю в межах мови: «site» → «en-site», адреса «en/…» → «en-…» (ім'я файлу без «/»)."""
+    return key.replace("/", "-") if key.startswith("en/") else (f"en-{key}" if is_en() else key)
+
+
+def make_og():
+    """Одна картинка для всього сайту й окрема для кожного калькулятора (знаки, асцендент, MC, десцендент) —
+    для кожної мови свої (англійські — з англійськими підписами, 19.12.2026)."""
+    import hashlib
+    import og_image
+    OG.clear()
+    host = "" if SITE_URL == PLACEHOLDER_SITE else SITE_URL.split("://", 1)[-1]
+    for lang in ("uk", "en"):
+        use_lang(lang)
+        try:
+            if is_en():
+                site_line, calc_line, kicker = T.OG_SITE_LINE, T.OG_CALC_LINE, T.OG_CALC_KICKER
+                extra = {"button": T.OG_BUTTON, "tagline": T.OG_TAGLINE, "lang": "en"}
+            else:
+                site_line, calc_line, kicker, extra = og_image.SITE_LINE, og_image.CALC_LINE, og_image.CALC_KICKER, {}
+            jobs = [(OG_SITE, T.INDEX["h1"], site_line, "arch", "")]
+            jobs += [(c["slug"], c["h1"], calc_line, "bow", kicker) for c in T.CALCS.values()]
+            jobs += [(a["slug"], a["h1"], calc_line, "arch", kicker) for a in T.ANGLES]
+            for key, title, line, art, kick in jobs:
+                name = og_image.make(og_key(key), title, line, art, OUT / "og", kicker=kick, host=host, **extra)
+                if name is None:                     # браузера немає — без картинок узагалі, а не частково
+                    OG.clear()
+                    return
+                version = hashlib.sha1((OUT / "og" / name).read_bytes()).hexdigest()[:8]
+                OG[og_key(key)] = (f"/og/{name}?v={version}", title)
+        finally:
+            use_lang("uk")
+    name = og_image.photo(OG_HOME, OUT / "og")
+    version = hashlib.sha1((OUT / "og" / name).read_bytes()).hexdigest()[:8]
+    OG[OG_HOME] = (f"/og/{name}?v={version}", None)
+
+
+def og_meta(key):
+    """Розмітка картинки прев'ю: своя для калькулятора, інакше спільна; без картинок — малий текстовий прев'ю."""
+    import og_image
+    path, title = OG.get(og_key(key)) or OG.get(og_key(OG_SITE)) or (None, None)
+    if path is None:
+        return '<meta name="twitter:card" content="summary">'
+    alt_site = T.OG_ALT_SITE if is_en() else og_image.ALT_SITE
+    alt = esc(f"{title} — {T.SITE_NAME}, {alt_site}" if title else og_image.HOME_ALT)
+    image = esc(SITE_URL + path)
+    w, h = og_image.SIZE
+    return (f'<meta property="og:image" content="{image}">\n<meta property="og:image:type" content="image/jpeg">\n'
+            f'<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n'
+            f'<meta property="og:image:alt" content="{alt}">\n<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:image" content="{image}">')
+
+
+def alternates_html(pid):
+    """hreflang: та сама сторінка іншими мовами; x-default — англійська."""
+    if pid is None:
+        return ""
+    links = [(code, counterpart(pid, code)) for code, _, _ in LANGS]
+    links = [(c, s) for c, s in links if s is not None]
+    if len(links) < 2:
+        return ""
+    out = "".join(f'<link rel="alternate" hreflang="{c}" href="{esc(absolute(s))}">\n' for c, s in links)
+    default = dict(links).get("en", links[0][1])     # людям з інших мов — англійська (ширша аудиторія)
+    return out + f'<link rel="alternate" hreflang="x-default" href="{esc(absolute(default))}">\n'
+
+
+def page(slug, title, description, h1, body, ld=(), scripts=(), crumb=None, parents=(), og=OG_SITE, pid=None):
     nav, crumb_ld = breadcrumbs(slug, crumb or h1, parents)
-    head_title = title if not slug else f"{title} | {T.SITE_NAME}"
+    head_title = title if slug == home() else f"{title} | {T.SITE_NAME}"
     script_tags = "".join(f'<script src="{s}" defer></script>' for s in scripts)
     doc = f"""<!DOCTYPE html>
-<html lang="uk">
+<html lang="{getattr(T, "HTML_LANG", "uk")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(head_title)}</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{esc(absolute(slug))}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="uk_UA">
+{alternates_html(pid)}<meta property="og:type" content="website">
+<meta property="og:locale" content="{getattr(T, "OG_LOCALE", "uk_UA")}">
 <meta property="og:site_name" content="{esc(T.SITE_NAME)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(absolute(slug))}">
-<meta name="twitter:card" content="summary">
+{og_meta(og)}
 {HEAD_SCRIPT}
 {ads.head_html()}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -444,12 +753,12 @@ def page(slug, title, description, h1, body, ld=(), scripts=(), crumb=None, pare
 <script src="/assets/zirnyk.js?v={ASSET_VERSION['v']}" defer></script>
 </head>
 <body>
-{header_html(slug)}
+{header_html(slug, pid)}
 <main>
 {nav}
 <h1>{esc(h1)}</h1>
 {body}
-{ads.slot_html()}
+{ads.slot_html(getattr(T, "ADS_LABEL", None))}
 </main>
 {footer_html()}
 </body>
@@ -464,8 +773,8 @@ def page(slug, title, description, h1, body, ld=(), scripts=(), crumb=None, pare
 def web_app_ld(slug, name, description):
     return {"@context": "https://schema.org", "@type": "WebApplication", "name": name, "url": absolute(slug),
             "description": description, "applicationCategory": "LifestyleApplication", "operatingSystem": "Any",
-            "inLanguage": "uk", "isAccessibleForFree": True,
-            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"}}
+            "inLanguage": getattr(T, "HTML_LANG", "uk"), "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": getattr(T, "CURRENCY", "UAH")}}
 
 
 # ======================================================================================
@@ -474,16 +783,20 @@ def web_app_ld(slug, name, description):
 
 def sign_list_html(body, texts, title, item):
     rows = []
+    south = T.CALCS[body].get("south") if body else None
     for key in SIGNS:
+        extra = (f'<p class="small sign-south">{esc(south.format(loc=sign_loc(opposite(key))))}</p>'
+                 if south else "")
         rows.append(f'<section class="sign" id="sign-{key}"><h3><span class="glyph">{glyph(key)}</span> '
                     f'{esc(item.format(planet=T.CALCS[body]["planet"] if body else "", loc=sign_loc(key)))}</h3>'
-                    f'<p class="sign-text">{esc(texts[key])}</p></section>')
+                    f'{extra}<p class="sign-text">{esc(texts[key])}</p></section>')
     return f'<section class="signs"><h2>{esc(title)}</h2>{"".join(rows)}</section>'
 
 
 def form_html():
     zones = "".join(f'<option value="{esc(z)}">{esc(n)}</option>' for z, n in T.ZONES)
-    return (f'<form class="calc" data-calc novalidate>'
+    local = " data-local-zone" if getattr(T, "ZONE_PICK_LOCAL", False) else ""
+    return (f'<form class="calc" data-calc{local} novalidate>'
             f'<label>{esc(T.FORM_DATE)}<input type="date" name="date" required min="{FIRST}-01-01" '
             f'max="{LAST}-12-31"></label>'
             f'<label>{esc(T.FORM_TIME)} <small>({esc(T.FORM_TIME_HINT)})</small><input type="time" name="time">'
@@ -499,14 +812,32 @@ def calc_config(body):
     return {"body": body, "planet": c["planet"], "first": FIRST, "last": LAST, "msg": T.JS,
             "change": T.CHANGE[body], "signs": SIGNS,
             "nom": {k: sign_nom(k) for k in SIGNS}, "loc": {k: sign_loc(k) for k in SIGNS},
-            "glyph": {k: glyph(k) for k in SIGNS}}
+            "glyph": {k: glyph(k) for k in SIGNS}, "south": c.get("south", ""),
+            "more_url": planet_more_url(body),
+            "more_sign": sign_more_urls() if body == "Sun" else {}}
+
+
+def sign_more_urls():
+    """«Знак зодіаку»: «Докладніше» веде на статтю про знак (19.12.2026, рішення користувачки)."""
+    import seo_library
+    return {k: url(seo_library.sign_slug(k)) for k in SIGNS}
+
+
+def planet_more_url(body):
+    """«Докладніше» під результатом калькулятора планети веде на статтю про планету в бібліотеці (19.12.2026,
+    прохання користувачки). Для вузлів, Хірона й Ліліт статей ще немає — посилання лишається на опис знака нижче."""
+    import seo_library
+    L = seo_library.L
+    if body in seo_library.LP.POINTS:                        # вузли, Хірон, Ліліт — статті з 19.12.2026
+        return url(seo_library.point_slug(body))
+    return url(seo_library.planet_slug(body)) if body in L.PLANETS and body != "Sun" else ""
 
 
 def sun_dates_html():
     year = dates_year()
     items = ingresses("Sun")["items"]
-    start = dt.datetime(year, 1, 1, tzinfo=KYIV).timestamp() / 60
-    end = dt.datetime(year + 1, 1, 1, tzinfo=KYIV).timestamp() / 60
+    start = dt.datetime(year, 1, 1, tzinfo=ZONE).timestamp() / 60
+    end = dt.datetime(year + 1, 1, 1, tzinfo=ZONE).timestamp() / 60
     inside = [x for x in items if start <= x[0] < end]
     prev = [x for x in items if x[0] < start][-1]
     nxt = [x for x in items if x[0] >= end][0]
@@ -518,9 +849,21 @@ def sun_dates_html():
                     f'<td>{esc(day_text(ta.date(), year))}, {ta:%H:%M}</td><td>{esc(day_text(tb.date(), year))}, {tb:%H:%M}</td>'
                     f'</tr>')
     c = T.CALCS["Sun"]
+    head = "".join(f"<th>{esc(h)}</th>" for h in c.get("dates_head", ("Знак", "Сонце входить", "Сонце виходить")))
     return (f'<section><h2>{esc(c["dates_title"].format(year=year))}</h2>'
-            f'<table class="data"><thead><tr><th>Знак</th><th>Сонце входить</th><th>Сонце виходить</th></tr>'
+            f'<table class="data"><thead><tr>{head}</tr>'
             f'</thead><tbody>{"".join(rows)}</tbody></table><p class="small">{esc(c["dates_note"])}</p></section>')
+
+
+def sign_texts(body):
+    """Тлумачення знаків калькулятора: з повної карти (texts_core) або нові (texts_points: Хірон, Ліліт)."""
+    key = T.SIGN_TEXT_KEY[body]
+    if is_en():
+        import texts_signs_en as TE
+        return getattr(TE, key)
+    import texts_core as TC
+    import texts_points as TP
+    return getattr(TC, key, None) or getattr(TP, key)
 
 
 def build_calc(body):
@@ -529,8 +872,8 @@ def build_calc(body):
     fill = {"first": FIRST, "last": LAST, **span_text(body)}
     description = c["description"].format(**fill)
     lead = c["lead"].format(**fill)
-    texts = getattr(TC, T.SIGN_TEXT_KEY[body])
-    faq, faq_ld = faq_html(c["faq"])
+    texts = sign_texts(body)
+    faq, faq_ld = faq_html([(q.format(**fill), a.format(**fill)) for q, a in c["faq"]])
     cfg = json.dumps(calc_config(body), ensure_ascii=False).replace("</", "<\\/")
     body_html = (f'<p class="lead">{esc(lead)}</p>{form_html()}'
                  f'<script type="application/json" id="zc-config">{cfg}</script>'
@@ -538,7 +881,7 @@ def build_calc(body):
                  f'{sign_list_html(body, texts, c["list_title"], T.SIGN_ITEM)}{faq}')
     page(c["slug"], c["title"], description, c["h1"], body_html,
          ld=[web_app_ld(c["slug"], c["h1"], description), faq_ld],
-         scripts=[f"/data/{body.lower()}.js"], crumb=c["nav"])
+         scripts=[f"/data/{body.lower()}.js"], crumb=c["nav"], og=c["slug"], pid=("calc", body))
 
 
 def angle_form_html():
@@ -560,33 +903,94 @@ def angle_config(a):
     import places
     return {"key": a["key"], "point": a["point"], "first": FIRST, "last": LAST, "msg": T.ANGLE_JS,
             "signs": SIGNS, "nom": {k: sign_nom(k) for k in SIGNS}, "loc": {k: sign_loc(k) for k in SIGNS},
-            "glyph": {k: glyph(k) for k in SIGNS}, "countries": places.COUNTRY_UK,
-            "others": [{"key": b["key"], "point": b["point"], "url": url(b["slug"])} for b in T.ANGLES if b is not a]}
+            "glyph": {k: glyph(k) for k in SIGNS}, "countries": {} if is_en() else places.COUNTRY_UK,
+            "others": [{"key": b["key"], "point": b["point"], "url": url(b["slug"])} for b in T.ANGLES if b is not a],
+            "more_url": url(seo_library_point_slug(a["key"])) if seo_library_point_slug(a["key"]) else "",
+            "more_text": a["more"],
+            "ic": ({**{k: a["ic"][k] for k in ("lead", "result", "more")}, "point": "IC",
+                    "url": url(_ic_slug()) if _ic_slug() else "#ic-signs"} if "ic" in a else None)}
+
+
+def _ic_slug():
+    """Стаття про IC; None — англійською ще не перекладено."""
+    import seo_library
+    return seo_library.point_slug("Imum_Coeli") if "Imum_Coeli" in seo_library.LP.POINTS else None
+
+
+def seo_library_point_slug(key):
+    """Кут калькулятора → стаття бібліотеки (19.12.2026)."""
+    import seo_library
+    point = {"Asc": "Ascendant", "MC": "Medium_Coeli", "Dsc": "Descendant"}[key]
+    return seo_library.point_slug(point) if point in seo_library.LP.POINTS else None    # None — ще не перекладено
 
 
 def build_angle(a):
     """Асцендент, MC чи десцендент: форма (дата, час, місто) → кут рахує браузер (zirnyk.js, initAngle)."""
-    import texts_core as TC
+    if is_en():
+        import texts_signs_en as TC
+    else:
+        import texts_core as TC
     texts = getattr(TC, {"Asc": "ASC_IN", "MC": "MC_IN", "Dsc": "DSC_IN"}[a["key"]])
     faq, faq_ld = faq_html(a["faq"])
     cfg = json.dumps(angle_config(a), ensure_ascii=False).replace("</", "<\\/")
-    rows = "".join(f'<section class="sign" id="sign-{k}"><h3><span class="glyph">{glyph(k)}</span> '
-                   f'{esc(a["item"].format(loc=sign_loc(k)))}</h3><p class="sign-text">{esc(texts[k])}</p></section>'
-                   for k in SIGNS)
+    more = (f'<p><a href="{url(seo_library_point_slug(a["key"]))}">{esc(a["more"])}</a></p>'
+            if seo_library_point_slug(a["key"]) else "")
+    # знаки плитками (19.12.2026, прохання користувачки): спершу MC, того ж дня — асцендент і десцендент
+    rows = tabs_html(a["list_title"], "sign", "".join(
+        f'<section class="lib-entry" id="sign-{k}"><h3><span class="glyph">{glyph(k)}</span> '
+        f'{esc(a["item"].format(loc=sign_loc(k)))}</h3><p class="sign-text">{esc(texts[k])}</p></section>'
+        for k in SIGNS))
     body = (f'<p class="lead">{esc(a["lead"])}</p>{angle_form_html()}'
             f'<script type="application/json" id="za-config">{cfg}</script>'
-            f'<section><h2>{esc(a["how_title"])}</h2><p>{esc(a["how"])}</p></section>'
-            f'{cta_html()}<section class="signs"><h2>{esc(a["list_title"])}</h2>{rows}</section>{faq}')
+            f'<section><h2>{esc(a["how_title"])}</h2><p>{esc(a["how"])}</p>{more}</section>{ic_about_html(a)}'
+            f'{cta_html()}<section class="signs"><h2>{esc(a["list_title"])}</h2>{rows}</section>{ic_html(a)}{faq}')
     page(a["slug"], a["title"], a["description"], a["h1"], body,
          ld=[web_app_ld(a["slug"], a["h1"], a["description"]), faq_ld], scripts=["/data/cities.js"],
-         crumb=a["nav"])
+         crumb=a["nav"], og=a["slug"], pid=("angle", T.ANGLES.index(a)))
+
+
+def tabs_html(label, prefix, rows):
+    """Плитки 12 знаків (#<prefix>-<знак>) над текстами; один текст за раз — zirnyk.js initLibTabs."""
+    chips = "".join(f'<a href="#{prefix}-{k}"><span class="glyph" aria-hidden="true">{glyph(k)}</span> '
+                    f'{esc(sign_nom(k))}</a>' for k in SIGNS)
+    return (f'<div class="lib-tabs" data-lib-tabs aria-label="{esc(label)}">'
+            f'<p class="chips lib-chips">{chips}</p>{rows}</div>')
+
+
+def ic_about_html(a):
+    """Калькулятор MC: що таке IC — одразу під «Як калькулятор рахує MC» (19.12.2026)."""
+    if "ic" not in a:
+        return ""
+    ic = a["ic"]
+    target = url(_ic_slug()) if _ic_slug() else "#ic-signs"
+    return (f'<section id="ic"><h2>{esc(ic["title"])}</h2><p>{esc(ic["lead"])}</p>'
+            f'<p><a href="{target}">{esc(ic["more"])}</a></p></section>')
+
+
+def ic_html(a):
+    """Калькулятор MC: IC у 12 знаках плитками (19.12.2026). Результат IC браузер складає з цих текстів
+    (#ic-<знак> .sign-text)."""
+    if "ic" not in a:
+        return ""
+    if is_en():
+        import texts_signs_en as TC
+    else:
+        import texts_core as TC
+    ic = a["ic"]
+    rows = "".join(f'<section class="lib-entry" id="ic-{k}"><h3><span class="glyph">{glyph(k)}</span> '
+                   f'{esc(ic["result"].format(loc=sign_loc(k)))}</h3><p class="sign-text">{esc(TC.IC_IN[k])}</p>'
+                   f'</section>' for k in SIGNS)
+    return (f'<section class="signs" id="ic-signs"><h2>{esc(ic["list_title"])}</h2>'
+            f'{tabs_html(ic["list_title"], "ic", rows)}</section>')
 
 
 def build_today():
     from sky_today import MOON_MOOD, PHASE_ICON, PHASE_MOOD, PHASES
+    if is_en():
+        MOON_MOOD, PHASE_MOOD, PHASES = T.MOON_MOOD, T.PHASE_MOOD, T.PHASES
     t = T.TODAY
     faq, faq_ld = faq_html(t["faq"])
-    cfg = {"phases": PHASES, "icons": PHASE_ICON, "phase_mood": PHASE_MOOD, "moon_mood": MOON_MOOD,
+    cfg = {"tz": None if is_en() else "Europe/Kiev", "phases": PHASES, "icons": PHASE_ICON, "phase_mood": PHASE_MOOD, "moon_mood": MOON_MOOD,
            "signs": SIGNS, "nom": {k: sign_nom(k) for k in SIGNS}, "loc": {k: sign_loc(k) for k in SIGNS},
            "glyph": {k: glyph(k) for k in SIGNS}, "labels": {k: t[k] for k in ("until", "now", "phase", "sign",
                                                                                "mood_label", "orbit_aria",
@@ -602,7 +1006,72 @@ def build_today():
             f'<p class="small">{esc(t["orbit_note"])} {esc(t["zone_note"])}</p><p class="chips">{links}</p></section>'
             f'<script type="application/json" id="zt-config">{cfg_json}</script>{cta_html()}{faq}')
     page(t["slug"], t["title"], t["description"], t["h1"], body, ld=[faq_ld],
-         scripts=["/data/moon.js", "/data/lunations.js"], crumb=t["nav"])
+         scripts=["/data/moon.js", "/data/lunations.js"], crumb=t["nav"], pid=("today", None))
+
+
+def syzygy_name(kind, key):
+    """«Молодик у Козерозі», «Повня в Раку» (у/в — за милозвучністю, interpret.euphony)."""
+    from interpret import euphony
+    if is_en():
+        return (T.SYZYGY["new_item"] if kind == "new" else T.SYZYGY["full_item"]).format(loc=sign_loc(key))
+    return euphony((T.SYZYGY["new_item"] if kind == "new" else T.SYZYGY["full_item"]).format(loc=sign_loc(key)))
+
+
+def build_syzygy():
+    """«Повня й молодик сьогодні»: найближчі молодик і повня (браузер шукає в ZD.Syzygy) + тексти для всіх знаків."""
+    if is_en():
+        import texts_signs_en as TP
+        loc = T.SIGN_LOC
+
+        def new_text(k):
+            return TP.new_text(k, loc)
+
+        def full_text(k, sun):
+            return TP.full_text(k, sun, loc)
+    else:
+        import texts_points as TP
+        new_text, full_text = TP.new_text, TP.full_text
+    p = T.SYZYGY
+    faq, faq_ld = faq_html(p["faq"])
+    sections = []
+    for kind, table, title, icon in (("new", TP.NEW_MOON, p["new_title"], "🌑"), ("full", TP.FULL_MOON, p["full_title"],
+                                                                                    "🌕")):
+        rows = []
+        for key in SIGNS:
+            text = new_text(key) if kind == "new" else full_text(key, opposite(key))
+            name = syzygy_name(kind, key)
+            rows.append(f'<section class="lib-entry" id="{kind}-{key}"><h3><span class="glyph">{glyph(key)}</span> '
+                        f'{esc(name)}</h3><p class="sign-text">{esc(text)}</p>'
+                        f'<p class="sign-step"><b>{esc(p["step"])}</b> {esc(table[key][1])}</p></section>')
+        # плитки знаків, як у «Бібліотеці» (19.12.2026): видно один текст, клік на знак перемикає (zirnyk.js initLibTabs);
+        # без скрипту — усі 12 підряд
+        chips = "".join(f'<a href="#{kind}-{k}"><span class="glyph" aria-hidden="true">{glyph(k)}</span> '
+                        f'{esc(sign_nom(k))}</a>' for k in SIGNS)
+        sections.append(f'<section class="signs"><h2>{icon} {esc(title)}</h2>'
+                        f'<div class="lib-tabs" data-lib-tabs aria-label="{esc(title)}">'
+                        f'<p class="chips lib-chips">{chips}</p>{"".join(rows)}</div></section>')
+    built = [y for y in years()]
+    cfg = {"tz": None if is_en() else "Europe/Kiev",
+           "signs": SIGNS, "nom": {k: sign_nom(k) for k in SIGNS}, "gen": {k: sign_gen(k) for k in SIGNS},
+           "loc": {k: sign_loc(k) for k in SIGNS}, "glyph": {k: glyph(k) for k in SIGNS},
+           "labels": {k: p[k] for k in ("next_new", "next_full", "today_new", "today_full", "new_item",
+                                        "full_item", "line", "eclipse", "eclipse_link", "step", "list_new",
+                                        "list_full")},
+           "names": {kind: {k: syzygy_name(kind, k) for k in SIGNS} for kind in ("new", "full")},
+           "eclipses": ["", *[T.ECLIPSE_TYPE[k] for k in ECLIPSE_KINDS]],
+           "ecl_urls": {str(y): url(T.ECLIPSES["slug"].format(year=y)) for y in built}}
+    cfg_json = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
+    chips = "".join(f'<a href="{url(T.MOONCAL["slug"].format(year=y))}">{esc(T.MOONCAL["nav"].format(year=y))}</a>'
+                    for y in built)
+    body = (f'<p class="lead">{esc(p["lead"])}</p>'
+            f'<div class="today syz" data-syz><noscript><p>{esc(p["noscript"])}</p></noscript></div>'
+            f'<section><h2>{esc(p["list_title"])}</h2><ul class="next" data-syz-list></ul>'
+            f'<p class="small">{esc(p["zone_note"])}</p>'
+            f'<p class="chips"><a href="{url(T.TODAY["slug"])}">{esc(T.TODAY["nav"])}</a>{chips}</p></section>'
+            f'<script type="application/json" id="zs-config">{cfg_json}</script>'
+            f'{"".join(sections)}{cta_html()}{faq}')
+    page(p["slug"], p["title"], p["description"], p["h1"], body, ld=[faq_ld], scripts=["/data/syzygies.js"],
+         crumb=p["nav"], pid=("syzygy", None))
 
 
 def moon_disc_svg(angle, size=28):
@@ -630,11 +1099,19 @@ def calendar_months(year, today=None):
     return lead + [(year, m) for m in range(1, 13)]
 
 
+def _months_gen():
+    """«1 грудня», а не «1 грудень» — підпис дня для читачів екрана в календарі (22.12.2026)."""
+    from texts_transits import MONTHS_GEN
+    return MONTHS_GEN
+
+
 def build_moon_calendar(year):
     """Наочний місячний календар (17.12.2026, прохання користувачки): кожен місяць — сітка Пн–Нд; у дні —
     вигляд Місяця о полудні (кут між двома сусідніми фазами бібліотеки, приблизно), знак Місяця й година переходу,
     молодик, чверті й повня з часом (ZD.Lunations бібліотеки). Київський час."""
     from sky_today import PHASE_ICON, PHASES
+    if is_en():
+        PHASES = T.PHASES
     m = T.MOONCAL
     moon = ingresses("Moon")
     times = [x[0] for x in moon["items"]]
@@ -652,7 +1129,7 @@ def build_moon_calendar(year):
         return (k * 45 + 45 * (minute - t0) / (t1 - t0)) % 360
 
     def minute_of(day, hour=0):
-        return dt.datetime(day.year, day.month, day.day, hour, tzinfo=KYIV).timestamp() / 60
+        return dt.datetime(day.year, day.month, day.day, hour, tzinfo=ZONE).timestamp() / 60
 
     months_spec = calendar_months(year)
     months, summary = [], []
@@ -679,7 +1156,7 @@ def build_moon_calendar(year):
             cls = "mc-day" + "".join(f" mc-k{k}" for _, k in events) + (" mc-we" if day.weekday() >= 5 else "")
             start = f' style="grid-column-start:{day.weekday() + 1}"' if day.day == 1 else ""
             cells.append(f'<li class="{cls}" data-date="{day:%Y-%m-%d}"{start}>'
-                         f'<span class="mc-num">{day.day}<span class="sr-only"> {esc(T.MONTHS_NOM[month - 1].lower())}, '
+                         f'<span class="mc-num">{day.day}<span class="sr-only"> {esc(T.MONTHS_NOM[month - 1] if is_en() else _months_gen()[month - 1])}, '
                          f'{esc(T.WEEKDAYS[day.weekday()])}</span></span>{moon_disc_svg(angle)}{sign}{ev}</li>')
             for t_, k in events:
                 if y == year and k == 4:
@@ -706,14 +1183,14 @@ def build_moon_calendar(year):
             f'{"".join(months)}{cta_html()}{faq}')
     slug = m["slug"].format(year=year)
     page(slug, m["title"].format(**fill), m["description"].format(**fill), m["h1"].format(**fill), body,
-         ld=[faq_ld], crumb=m["nav"].format(**fill))
+         ld=[faq_ld], crumb=m["nav"].format(**fill), pid=("mooncal", year))
 
 
 def cycle_line_html(c, year):
     """Один період ретроградності — пряма часова шкала (17.12.2026, прохання користувачки замість таблиці):
     тінь перед → розворот назад → розворот уперед → тінь після; відрізки й позначки стоять пропорційно часу,
     підписи — дата (з часом для розворотів) і градус знака. Розвороти підписано над лінією, тінь — під нею."""
-    m = {k: c[k]["moment"].astimezone(KYIV) for k in ("pre", "sr", "sd", "post")}
+    m = {k: c[k]["moment"].astimezone(ZONE) for k in ("pre", "sr", "sd", "post")}
     t0, t1 = m["pre"].timestamp(), m["post"].timestamp()
     pct = {k: (v.timestamp() - t0) / max(1, t1 - t0) * 100 for k, v in m.items()}
     marks = []
@@ -732,13 +1209,34 @@ def cycle_line_html(c, year):
             f'<ol class="rt-marks">{"".join(marks)}</ol></div></div>')
 
 
+class _RetroEn:
+    """Тексти ретроградності англійською під іменами texts_retro."""
+    def __getattr__(self, name):
+        return getattr(T, {"NAME": "RETRO_NAME", "RETRO_ADJ": "RETRO_ADJ", "FREQ": "RETRO_FREQ", "GOOD": "RETRO_GOOD",
+                           "CAREFUL": "RETRO_CAREFUL", "SHADOW_ABOUT": "RETRO_SHADOW_ABOUT",
+                           "GOOD_LABEL": "RETRO_GOOD_LABEL", "CAREFUL_LABEL": "RETRO_CAREFUL_LABEL"}[name])
+
+
+def retro_texts():
+    if is_en():
+        return _RetroEn()
+    import texts_retro as TR
+    return TR
+
+
+def retro_duration(c):
+    import retro
+    if is_en():
+        return T.duration((c["sd"]["day"] - c["sr"]["day"]).days)
+    return retro.duration(c)
+
+
 def planet_cycles_html(planet, own, year):
     """Картка планети: «Уран ретроградний: 2 періоди», шкала на кожен період і один опис для всіх."""
-    import retro
-    import texts_retro as TR
+    TR = retro_texts()
     title = (T.RETRO_PLANET_TITLE_FEM if planet in TR.RETRO_ADJ else T.RETRO_PLANET_TITLE).format(
         name=TR.NAME[planet], count=periods_text(len(own)))
-    durs = list(dict.fromkeys(retro.duration(c) for c in own))
+    durs = list(dict.fromkeys(retro_duration(c) for c in own))
     freq = TR.FREQ[planet]
     if len(own) > 1:                                     # «цього разу» — лише коли період один
         assert T.RETRO_THIS_TIME in freq, planet
@@ -759,35 +1257,41 @@ def durations_text(durs):
 
 
 def periods_text(n):
+    if is_en():
+        return T.periods_text(n)
     word = "період" if n % 10 == 1 and n % 100 != 11 else (
         "періоди" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "періодів")
     return f"{n} {word}"
 
 
 def build_retro(year, mercury_only):
-    import texts_retro as TR
     import retro
+    TR = retro_texts()
     spec = T.RETRO_MERCURY if mercury_only else T.RETRO_ALL
     cycles = [c for c in retro_cycles(year) if not mercury_only or c["planet"] == "Mercury"]
-    in_year = [c for c in cycles if c["sr"]["moment"].astimezone(KYIV).year <= year
-               and c["sd"]["moment"].astimezone(KYIV).year >= year]
+    in_year = [c for c in cycles if c["sr"]["moment"].astimezone(ZONE).year <= year
+               and c["sd"]["moment"].astimezone(ZONE).year >= year]
     count_word = T.RETRO_COUNT.get(len(in_year), str(len(in_year)))
     fill = {"year": year, "count_word": count_word, "count_cap": count_word[:1].upper() + count_word[1:]}
-    blocks = []
+    blocks, jumps = [], []
     for planet in retro.PLANETS:
         own = [c for c in cycles if c["planet"] == planet]
         if not own:
             continue
         head = "" if mercury_only else f'<h2><span class="glyph">{glyph(planet)}</span> {esc(TR.NAME[planet])}</h2>'
-        blocks.append(f'<section>{head}{planet_cycles_html(planet, own, year)}</section>')
+        anchor = f"rt-{planet.lower()}"
+        blocks.append(f'<section id="{anchor}" class="rt-sec">{head}{planet_cycles_html(planet, own, year)}</section>')
+        jumps.append(f'<a href="#{anchor}"><span class="glyph">{glyph(planet)}</span> {esc(TR.NAME[planet])}</a>')
+    # Список планет угорі — переходи до графіків на цій сторінці (19.12.2026, прохання користувачки)
+    jump = "" if mercury_only else f'<nav class="chips rt-jump" aria-label="{esc(T.RETRO_JUMP)}">{"".join(jumps)}</nav>'
     faq, faq_ld = faq_html([(q.format(**fill), a.format(**fill)) for q, a in spec["faq"]])
     other = (T.RETRO_ALL if mercury_only else T.RETRO_MERCURY)
     link = f'<p class="chips"><a href="{url(other["slug"].format(year=year))}">{esc(other["nav"].format(year=year))}</a></p>'
-    body = (f'<p class="lead">{esc(spec["lead"].format(**fill))}</p><p class="small">{esc(TR.SHADOW_ABOUT)}</p>'
+    body = (f'<p class="lead">{esc(spec["lead"].format(**fill))}</p>{jump}<p class="small">{esc(TR.SHADOW_ABOUT)}</p>'
             f'{"".join(blocks)}{link}{cta_html()}{faq}')
     slug = spec["slug"].format(year=year)
     page(slug, spec["title"].format(**fill), spec["description"].format(**fill), spec["h1"].format(**fill), body,
-         ld=[faq_ld], crumb=spec["nav"].format(**fill))
+         ld=[faq_ld], crumb=spec["nav"].format(**fill), pid=("retro_m" if mercury_only else "retro_all", year))
 
 
 def eclipse_svg(kind, kind_type, n=0):
@@ -863,7 +1367,7 @@ def build_eclipses(year):
             f'{cta_html()}{faq}')
     slug = e["slug"].format(year=year)
     page(slug, e["title"].format(**fill), e["description"].format(**fill), e["h1"].format(**fill), body,
-         ld=[faq_ld], crumb=e["nav"].format(**fill))
+         ld=[faq_ld], crumb=e["nav"].format(**fill), pid=("ecl", year))
 
 
 def build_index():
@@ -871,28 +1375,33 @@ def build_index():
     calcs = [(c["slug"], c["nav"], T.CARD_BLURB[c["slug"]]) for c in T.CALCS.values()]
     calcs += [(a["slug"], a["nav"], T.CARD_BLURB[a["slug"]]) for a in T.ANGLES]
     y = dates_year()
-    cals = [(T.TODAY["slug"], T.TODAY["nav"], T.CARD_BLURB["misyats-sogodni"]),
-            (T.MOONCAL["slug"].format(year=y), T.MOONCAL["nav"].format(year=y), T.CARD_BLURB["misyachnyy-kalendar"]),
-            (T.RETRO_MERCURY["slug"].format(year=y), T.RETRO_MERCURY["nav"].format(year=y),
-             T.CARD_BLURB["retrogradnyy-merkuriy"]),
-            (T.RETRO_ALL["slug"].format(year=y), T.RETRO_ALL["nav"].format(year=y),
-             T.CARD_BLURB["retrogradni-planety"]),
-            (T.ECLIPSES["slug"].format(year=y), T.ECLIPSES["nav"].format(year=y), T.CARD_BLURB["zatemnennya"])]
+
+    def stem(spec):
+        return spec["slug"].split("-{")[0]
+    cals = [(T.TODAY["slug"], T.TODAY["nav"], T.CARD_BLURB[T.TODAY["slug"]]),
+            (T.SYZYGY["slug"], T.SYZYGY["nav"], T.CARD_BLURB[T.SYZYGY["slug"]])]
+    cals += [(spec["slug"].format(year=y), spec["nav"].format(year=y), T.CARD_BLURB[stem(spec)])
+             for spec in (T.MOONCAL, T.RETRO_MERCURY, T.RETRO_ALL, T.ECLIPSES)]
 
     def cards(items):
         return '<div class="cards">' + "".join(
             f'<a class="card" href="{url(s)}"><b>{esc(n)}</b><span>{esc(b)}</span></a>' for s, n, b in items) + "</div>"
-    import texts_library as L
-    lib = [(L.SLUG, L.GROUP_ALL, L.LEAD.split(":")[0] + ".")] + [
-        (f"{L.SLUG}/#{a}", n, b) for a, n, b in ((L.ANCHOR_SIGNS, L.GROUP_SIGNS, L.GROUP_SIGNS_LEAD),
-                                                 (L.ANCHOR_PLANETS, L.GROUP_PLANETS, L.GROUP_PLANETS_LEAD),
-                                                 (L.ANCHOR_HOUSES, L.GROUP_HOUSES, L.GROUP_HOUSES_LEAD))]
+    lib_html = ""
+    if True:                                         # «Бібліотека» — обома мовами з 20.12.2026
+        import seo_library
+        L = seo_library.L
+        lib = [(L.SLUG, L.GROUP_ALL, L.LEAD.split(":")[0] + ".")] + [
+            (f"{L.SLUG}/#{a}", n, b) for a, n, b in ((L.ANCHOR_SIGNS, L.GROUP_SIGNS, L.GROUP_SIGNS_LEAD),
+                                                     (L.ANCHOR_PLANETS, L.GROUP_PLANETS, L.GROUP_PLANETS_LEAD),
+                                                     (L.ANCHOR_HOUSES, L.GROUP_HOUSES, L.GROUP_HOUSES_LEAD))]
+        lib_html = f'<section><h2>{esc(L.TITLE)}</h2>{cards(lib)}</section>'
     body = (f'<p class="lead">{esc(i["lead"])}</p>{cta_html()}<section><h2>{esc(i["calcs_title"])}</h2>'
-            f'{cards(calcs)}</section><section><h2>{esc(i["cals_title"])}</h2>{cards(cals)}</section>'
-            f'<section><h2>{esc(L.TITLE)}</h2>{cards(lib)}</section>')
-    site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": T.SITE_NAME, "url": absolute(""),
-               "inLanguage": "uk", "description": i["description"]}
-    page("", i["title"], i["description"], i["h1"], body, ld=[site_ld, web_app_ld("", T.SITE_NAME, i["description"])])
+            f'{cards(calcs)}</section><section><h2>{esc(i["cals_title"])}</h2>{cards(cals)}</section>{lib_html}')
+    site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": T.SITE_NAME, "url": absolute(home()),
+               "inLanguage": getattr(T, "HTML_LANG", "uk"), "description": i["description"]}
+    page(home(), i["title"], i["description"], i["h1"], body,
+         ld=[site_ld, web_app_ld(home(), T.SITE_NAME, i["description"])],
+         og=OG_SITE if is_en() else OG_HOME, pid=("index", None))
 
 
 def legal_html(md):
@@ -921,9 +1430,10 @@ def legal_html(md):
 
 def build_legal():
     """Політика конфіденційності й умови — ті самі тексти, що в застосунку; AdSense вимагає їх на самому сайті."""
-    for slug, title, md in ((legal.PRIVACY_SLUG, legal.PRIVACY_TITLE, legal.privacy_md()),
-                            (legal.TERMS_SLUG, legal.TERMS_TITLE, legal.terms_md())):
-        page(slug, title, legal.page_description(title), title, legal_html(md))
+    lm = legal_mod()
+    for kind, slug, title, md in (("privacy", lm.PRIVACY_SLUG, lm.PRIVACY_TITLE, lm.privacy_md()),
+                                  ("terms", lm.TERMS_SLUG, lm.TERMS_TITLE, lm.terms_md())):
+        page(slug, title, lm.page_description(title), title, legal_html(md), pid=(kind, None))
 
 
 def write_ads_txt():
@@ -941,7 +1451,9 @@ def build_404():
            f'<link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION["v"]}">{HEAD_SCRIPT}'
            f'<script src="/assets/zirnyk.js?v={ASSET_VERSION["v"]}" defer></script>'
            f'</head><body>{header_html(None)}<main>'
-           f'<h1>{esc(n["title"])}</h1><p>{esc(n["text"])} <a href="/">{esc(T.CRUMB_HOME)}</a></p></main>'
+           f'<h1>{esc(n["title"])}</h1><p>{esc(n["text"])} <a href="/">{esc(T.CRUMB_HOME)}</a></p>'
+           f'<p lang="en">{esc(T_EN.NOT_FOUND["title"])}. {esc(T_EN.NOT_FOUND["text"])} '
+           f'<a href="{url(T_EN.HOME_SLUG)}">{esc(T_EN.CRUMB_HOME)}</a></p></main>'
            f'{footer_html()}</body></html>')
     (OUT / "404.html").write_text(doc, encoding="utf-8")
 
@@ -977,6 +1489,12 @@ def write_data():
     data = {"t0": ts[0], "d": ",".join(b36(b - a) for a, b in zip(ts, ts[1:])), "k": "".join(str(x[1]) for x in lun)}
     (folder / "lunations.js").write_text(
         f"window.ZD=window.ZD||{{}};ZD.Lunations={json.dumps(data, separators=(',', ':'))};\n", encoding="utf-8")
+    syz = syzygies()
+    ts = [x[0] for x in syz]
+    data = {"t0": ts[0], "d": ",".join(b36(b - a) for a, b in zip(ts, ts[1:])), "k": "".join(str(x[1]) for x in syz),
+            "l": ",".join(b36(x[2]) for x in syz), "e": "".join(str(x[3]) for x in syz)}
+    (folder / "syzygies.js").write_text(
+        f"window.ZD=window.ZD||{{}};ZD.Syzygy={json.dumps(data, separators=(',', ':'))};\n", encoding="utf-8")
     write_cities(folder)
 
 
@@ -1073,13 +1591,15 @@ def build(out=None):
     clean(OUT)
     OUT.mkdir(parents=True, exist_ok=True)
     copy_assets()
+    make_og()
     write_data()
     build_index()
-    for body in BODIES:
+    for body in T.CALCS:
         build_calc(body)
     for a in T.ANGLES:
         build_angle(a)
     build_today()
+    build_syzygy()
     import seo_library
     seo_library.build_all(sys.modules[__name__])
     for y in years():
@@ -1089,9 +1609,35 @@ def build(out=None):
         build_eclipses(y)
     build_legal()
     build_404()
+    build_english()
     write_sitemap()
     write_ads_txt()
     return OUT
+
+
+def build_english():
+    """Англійські сторінки під /en/ (19.12.2026, етап 1: головна, калькулятори, календарі, правові)."""
+    import seo_library
+    use_lang("en")
+    seo_library.use_lang("en")
+    try:
+        build_index()
+        for body in T.CALCS:
+            build_calc(body)
+        for a in T.ANGLES:
+            build_angle(a)
+        build_today()
+        build_syzygy()
+        for y in years():
+            build_moon_calendar(y)
+            build_retro(y, mercury_only=True)
+            build_retro(y, mercury_only=False)
+            build_eclipses(y)
+        seo_library.build_all(sys.modules[__name__])
+        build_legal()
+    finally:
+        use_lang("uk")
+        seo_library.use_lang("uk")
 
 
 if __name__ == "__main__":

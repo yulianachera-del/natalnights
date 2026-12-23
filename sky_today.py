@@ -198,15 +198,20 @@ def retro_calendar(day=None):
     return rows
 
 
-def your_day(natal, day=None):
+def your_day(natal, day=None, en=False):
     """Найточніший сьогодні аспект повільної планети неба (Марс…Плутон) до вашої карти — з авторським текстом
-    транзиту. Аспекти рахує бібліотека (як у кроці «Ваш рік · транзити»)."""
+    транзиту. Аспекти рахує бібліотека (як у кроці «Ваш рік · транзити»). en — англійські назва й текст
+    (en_transits, 22.12.2026), аспект той самий."""
     import transits as tr
     day = day or dt.date.today()
     found = tr.today_aspects(natal, tr.sky_on(natal, day))
     if not found:
         return None
     best = min(found, key=lambda a: abs(a.orbit))
+    if en:
+        import en_transits as et
+        return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": f"{abs(best.orbit):.1f}",
+                "text": et.transit_text(best.p1_name, best.p2_name, tr.NATURE[best.aspect])}
     return {"title": tr.title_of(best.p1_name, best.p2_name, best.aspect), "orb": tr.fmt_orb(abs(best.orbit)),
             "text": tr.transit_text(best.p1_name, best.p2_name, tr.NATURE[best.aspect])}
 
@@ -254,14 +259,22 @@ def thought_of_day(day=None):
 
 # --- оформлення для бічної панелі й зірки (markdown / HTML) ----------------------------------------------
 
-def your_day_markdown(natal, day=None):
+def your_day_markdown(natal, day=None, en=False):
     if natal is None:
-        return "Побудуйте карту — і тут з'явиться найточніший сьогодні транзит до неї."
-    found = your_day(natal, day)
+        return (YOUR_DAY_EN["none"] if en else "Побудуйте карту — і тут з'явиться найточніший сьогодні транзит до неї.")
+    found = your_day(natal, day, en)
     if found is None:
-        return ("Сьогодні повільні планети неба (Марс…Плутон) не утворюють тісних аспектів до вашої карти — "
+        return (YOUR_DAY_EN["quiet"] if en else
+                "Сьогодні повільні планети неба (Марс…Плутон) не утворюють тісних аспектів до вашої карти — "
                 "тихий день без яскравих транзитів.")
+    if en:
+        return f"**{found['title']}** (orb {found['orb']}°)\n\n{found['text']}"
     return f"**{found['title']}** (орбіс {found['orb']}°)\n\n{found['text']}"
+
+
+YOUR_DAY_EN = {"none": "Make your chart, and the closest transit of the day to it will appear here.",
+               "quiet": "Today the slow planets (Mars to Pluto) form no close aspects to your chart: a quiet day "
+                        "without vivid transits."}
 
 
 def moon_calendar_markdown(day=None, natal=None):

@@ -18,7 +18,9 @@ import os
 from pathlib import Path
 
 import brand
+import i18n
 import texts_seo as T
+import texts_seo_en as T_EN
 from site_theme import var
 
 TITLE = "Меню"
@@ -114,6 +116,7 @@ def label_html(text):
 SITE_DIR = Path(__file__).resolve().parent / "site"
 SECTION_SITE = T.MENU_TITLE
 MOON_PAGE = "misyachnyy-kalendar-{year}"
+MOON_PAGE_EN = "en/moon-calendar-{year}"
 MOON_PAGE_LABEL = "Місячний календар на {year} рік по днях"
 CALC_VIEW = "calc"
 CALC_PARAM = "p"              # сторінка калькулятора в адресі застосунку (F5)
@@ -124,11 +127,19 @@ def site_home():
     return os.environ.get("NATAL_SITE_HOME") or None
 
 
+def texts():
+    """Тексти сайту мовою застосунку (англійська — етап 3, 21.12.2026): назви, групи й сторінки списків."""
+    return T_EN if i18n.en() else T
+
+
 def site_url(slug, day=None):
-    """Адреса сторінки сайту або None, якщо сайту поруч немає чи сторінку не зібрано (рік без календаря тощо)."""
+    """Адреса сторінки сайту або None, якщо сайту поруч немає чи сторінку не зібрано (рік без календаря тощо).
+    Англійською головна сайту — /en/ (ключ сторінки той самий, HOME_SLUG)."""
     home = site_home()
     if not home:
         return None
+    if slug == HOME_SLUG and i18n.en():
+        slug = T_EN.HOME_SLUG
     slug = slug.format(year=(day or dt.date.today()).year)
     if not (SITE_DIR / slug / "index.html" if slug else SITE_DIR / "index.html").is_file():
         return None
@@ -142,20 +153,37 @@ def calc_key(slug):
 
 def calc_groups(day=None):
     """Групи списку лише з тих сторінок, що справді зібрані; порожній список — сайту поруч немає."""
-    year = T.calendar_year(day or dt.date.today())
+    t = texts()
+    year = t.calendar_year(day or dt.date.today())
     out = []
-    for title, items in T.menu_groups(year):
+    for title, items in t.menu_groups(year):
         items = [(slug, label) for slug, label in items if site_url(slug, day)]
         if items:
             out.append((title, items))
     return out
 
 
+import threading
+_LIB_LOCK = threading.Lock()     # seo_library.use_lang міняє спільні змінні модуля — по черзі
+
+
+def _library(fn):
+    """Виклик seo_library мовою застосунку: англійською — у use_lang("en"), потім назад українська."""
+    import seo_library
+    if not i18n.en():
+        return fn(seo_library)
+    with _LIB_LOCK:
+        seo_library.use_lang("en")
+        try:
+            return fn(seo_library)
+        finally:
+            seo_library.use_lang("uk")
+
+
 def lib_groups(day=None):
     """Групи списку «Бібліотека» (16.12.2026) — лише зібрані сторінки."""
-    import seo_library
     out = []
-    for title, items in seo_library.menu_groups():
+    for title, items in _library(lambda m: m.menu_groups()):
         items = [(slug, label) for slug, label in items if site_url(slug, day)]
         if items:
             out.append((title, items))
@@ -165,10 +193,10 @@ def lib_groups(day=None):
 def calc_slugs(day=None):
     """Усі сторінки, які можна відкрити в застосунку: головна сайту, пункти обох списків, головна бібліотеки й
     календар Місяця з панелі неба."""
-    import texts_library as L
     if not site_url(HOME_SLUG, day):
         return []
     slugs = [HOME_SLUG] + [slug for _, items in calc_groups(day) for slug, _ in items]
+    L = _library(lambda m: m.L)
     if site_url(L.SLUG, day):
         slugs += [L.SLUG] + [slug for _, items in lib_groups(day) for slug, _ in items]
     return list(dict.fromkeys(slugs))
@@ -185,6 +213,7 @@ CALC_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><r
 def calc_menu_html(current=None, day=None):
     """Список «Калькулятори й календарі» для шапки застосунку; порожній рядок, якщо сайту поруч немає."""
     groups = calc_groups(day)
+    t = texts()
     if not groups:
         return ""
 
@@ -192,13 +221,19 @@ def calc_menu_html(current=None, day=None):
         on = ' aria-current="page"' if slug == current else ""
         return (f'<a class="nc-calc-link" href="{html.escape(site_url(slug, day))}" data-nc-calc="{calc_key(slug)}"'
                 f'{on}>{html.escape(label)}</a>')
-    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p>' + "".join(link(s, l) for s, l in items)
-                   for title, items in groups)
-    body += link(HOME_SLUG, T.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
-    return (f'<details class="nc-calc-menu"><summary class="nc-calc-btn" title="{html.escape(T.MENU_TITLE)}">'
-            f'{CALC_ICON}<span class="nc-calc-word">{html.escape(T.MENU_TITLE)}</span>'
-            f'<span class="nc-calc-short">{html.escape(T.MENU_SHORT)}</span><span class="nc-calc-chev" aria-hidden="true">'
-            f'</span></summary><nav class="nc-calc-panel" aria-label="{html.escape(T.MENU_TITLE)}">{body}</nav></details>')
+    def tile(slug, label):     # плитки, як у «Бібліотеці» (18.12.2026, правка користувачки)
+        on = ' aria-current="page"' if slug == current else ""
+        inner, kind = t.menu_tile_html(slug, label, html.escape)
+        return (f'<a class="nc-calc-link nc-lib-tile t-{kind}" href="{html.escape(site_url(slug, day))}" '
+                f'data-nc-calc="{calc_key(slug)}"{on}>{inner}</a>')
+    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p><div class="nc-lib-grid nc-calc-grid">'
+                   + "".join(tile(s, l) for s, l in items) + "</div>" for title, items in groups)
+    body += link(HOME_SLUG, t.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
+    return (f'<details class="nc-calc-menu"><summary class="nc-calc-btn" title="{html.escape(t.MENU_TITLE)}">'
+            f'{CALC_ICON}<span class="nc-calc-word">{html.escape(t.MENU_TITLE)}</span>'
+            f'<span class="nc-calc-short">{html.escape(t.MENU_SHORT)}</span><span class="nc-calc-chev" aria-hidden="true">'
+            f'</span></summary><nav class="nc-calc-panel nc-lib-panel nc-calc-tiles" aria-label="{html.escape(t.MENU_TITLE)}">'
+            f'{body}</nav></details>')
 
 
 LIB_ICON = '<span class="nc-calc-ico nc-lib-ico" aria-hidden="true"></span>'
@@ -208,11 +243,57 @@ LIB_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><pa
                 ).replace("<", "%3C").replace(">", "%3E")
 
 
+LANGS = [("uk", "UA", "Українська"), ("en", "EN", "English")]       # як seo_site.LANGS
+LANG_TITLE = {"uk": "Мова", "en": "Language"}
+
+
+def lang_menu_html(current):
+    """Перемикач мови в шапці застосунку (23.12.2026, прохання користувачки) — такий самий, як на сайті: між темою
+    й меню, випадним списком «UA / EN». Клік (CALC_SCRIPT) перезавантажує ту саму сторінку з ?lang=…: карта, крок
+    і тема лишаються в адресі; крок, якого англійською ще немає, відкривається з першого перекладеного."""
+    title = LANG_TITLE.get(current, LANG_TITLE["uk"])
+    now = dict((c, short) for c, short, _ in LANGS)[current]
+    items = "".join(
+        f'<a class="nc-calc-link nc-lang-link" href="?lang={code}" lang="{code}" hreflang="{code}" '
+        f'data-nc-lang="{code}"{" aria-current=" + chr(34) + "true" + chr(34) if code == current else ""}>'
+        f'<b class="nc-lang-code">{short}</b> {html.escape(name)}</a>' for code, short, name in LANGS)
+    return (f'<details class="nc-calc-menu nc-lang-menu"><summary class="nc-calc-btn nc-lang-btn" '
+            f'title="{html.escape(title)}" aria-label="{html.escape(title)}: {now}">'
+            f'<span class="nc-lang-now">{now}</span><span class="nc-calc-chev" aria-hidden="true"></span></summary>'
+            f'<nav class="nc-calc-panel nc-lang-panel" aria-label="{html.escape(title)}">{items}</nav></details>')
+
+
+# окремо від CALC_SCRIPT: той підключається лише тоді, коли поруч зібрано сайт (калькулятори), а мова потрібна завжди
+LANG_SCRIPT = """<script>
+(function () {
+  if (window.__ncLang) return; window.__ncLang = true;
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var lg = t.closest('[data-nc-lang]');
+    document.querySelectorAll('details.nc-lang-menu[open]').forEach(function (d) {
+      if (lg || !d.contains(t)) d.open = false;
+    });
+    if (!lg) return;
+    // та сама сторінка з ?lang=… — карта (?c=), крок (?v=) і тема лишаються в адресі
+    e.preventDefault();
+    if (lg.hasAttribute('aria-current')) return;
+    var u = new URL(window.location.href);
+    u.searchParams.set('lang', lg.getAttribute('data-nc-lang'));
+    window.location.assign(u.toString());
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('details.nc-lang-menu[open]').forEach(function (d) { d.open = false; });
+  });
+})();
+</script>"""
+
+
 def lib_menu_html(current=None, day=None):
     """Список «Бібліотека» для шапки застосунку (16.12.2026) — той самий, що в шапці сайту; клік відкриває сторінку
     на місці кроку, як і калькулятори. Порожній рядок, якщо бібліотеки поруч немає."""
-    import texts_library as L
     groups = lib_groups(day)
+    L, P_GROUP = _library(lambda m: (m.L, m.LP.GROUP))
     if not groups or not site_url(L.SLUG, day):
         return ""
 
@@ -220,14 +301,13 @@ def lib_menu_html(current=None, day=None):
         on = ' aria-current="page"' if slug == current else ""
         return (f'<a class="nc-calc-link" href="{html.escape(site_url(slug, day))}" data-nc-calc="{calc_key(slug)}"'
                 f'{on}>{html.escape(label)}</a>')
-    import seo_library
-
     def tile(slug, label):
         on = ' aria-current="page"' if slug == current else ""
-        inner, kind = seo_library.tile_html(slug, label, html.escape)
+        inner, kind = _library(lambda m: m.tile_html(slug, label, html.escape))
         return (f'<a class="nc-calc-link nc-lib-tile t-{kind}" href="{html.escape(site_url(slug, day))}" '
                 f'data-nc-calc="{calc_key(slug)}"{on}>{inner}</a>')
-    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p><div class="nc-lib-grid">'
+    body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p>'
+                   f'<div class="nc-lib-grid{" nc-lib-grid-retro" if title == L.GROUP_RETRO else " nc-lib-grid-3" if title == P_GROUP else " nc-lib-grid-asp" if title == L.GROUP_ASPECTS else ""}">'
                    + "".join(tile(s, l) for s, l in items) + "</div>" for title, items in groups)
     body += link(L.SLUG, L.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
     return (f'<details class="nc-calc-menu nc-lib-menu"><summary class="nc-calc-btn" title="{html.escape(L.MENU_TITLE)}">'
@@ -241,7 +321,7 @@ def moon_page_html(day=None):
     """Абзац із посиланням для картки «Календар Місяця» на панелі неба або порожній рядок. Сторінка відкривається
     всередині застосунку (той самий скрипт, що й у списку)."""
     year = T.calendar_year(day or dt.date.today())
-    slug = MOON_PAGE.format(year=year)
+    slug = (MOON_PAGE_EN if i18n.en() else MOON_PAGE).format(year=year)
     url = site_url(slug, day)
     if not url:
         return ""
@@ -525,8 +605,15 @@ CSS = f"""<style>
 .nc-calc-short {{ display: none; }}
 .nc-lib-ico {{ -webkit-mask-image: url("data:image/svg+xml;utf8,{LIB_ICON_SVG}");
   mask-image: url("data:image/svg+xml;utf8,{LIB_ICON_SVG}"); }}
-.nc-calc-panel.nc-lib-panel {{ width: min(540px, 94vw); }}
+.nc-calc-panel.nc-lib-panel {{ width: min(600px, 94vw); }}
 .nc-lib-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; padding: 0 .25rem .2rem; }}
+/* «Ретроградні планети» (19.12.2026, правка користувачки): «Що таке ретроградність» — на всю ширину, планети —
+   двома рядами по чотири однакові плитки */
+.nc-lib-grid.nc-lib-grid-retro {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
+.nc-lib-grid-retro > :first-child {{ grid-column: 1 / -1; }}
+/* «Точки карти» (19.12.2026, правка користувачки): однакові плитки по 4, як у планет; довгі назви переносяться */
+.nc-lib-grid.nc-lib-grid-3 {{ grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; }}
+.nc-lib-grid.nc-lib-grid-3 .lib-name {{ white-space: normal; line-height: 1.2; }}
 /* плитки (правка користувачки 16.12.2026): свій фон кожному пункту — стихія знака, планета, дім; від кольорів теми */
 .nc-lib-tile {{ --t: {var("accent")}; display: flex !important; align-items: center; gap: .4rem;
   padding: .36rem .45rem !important; font-size: .86rem !important; border-radius: 9px !important;
@@ -542,7 +629,25 @@ CSS = f"""<style>
 .nc-lib-tile.t-fire {{ --t: #e07a4f; }} .nc-lib-tile.t-earth {{ --t: #c49a3c; }}
 .nc-lib-tile.t-air {{ --t: #9a84e0; }} .nc-lib-tile.t-water {{ --t: #3fa0cf; }}
 .nc-lib-tile.t-house {{ --t: {var("muted")}; }}
+/* аспекти й ретроградність — свої кольори, щоб не зливалися з планетами (19.12.2026, правка користувачки) */
+.nc-lib-tile.t-aspect {{ --t: #c75b8a; }} .nc-lib-tile.t-point {{ --t: #8fae4e; }} .nc-lib-tile.t-retro {{ --t: #3a9e94; }}
 .nc-lib-tile[aria-current] {{ border-color: var(--t); box-shadow: inset 3px 0 0 var(--t) !important; }}
+/* «Калькулятори й календарі» — плитки у два стовпці (18.12.2026): калькулятори — акцент, календарі — бірюза */
+.nc-calc-tiles .nc-calc-group {{ display: flex; align-items: center; gap: .5rem; }}
+.nc-calc-tiles .nc-calc-group::after {{ content: ""; flex: 1; height: 1px; background: {var("line")}; }}
+.nc-calc-grid {{ grid-template-columns: repeat(2, 1fr); }}
+.nc-calc-grid .nc-lib-tile {{ padding: .45rem .55rem !important; font-size: .9rem !important; }}
+.nc-calc-grid .lib-name {{ white-space: normal; line-height: 1.25; }}
+.nc-lib-tile.t-calc {{ --t: {var("accent")}; }} .nc-lib-tile.t-cal {{ --t: #3a9e94; }}
+.nc-lib-tile .lib-mark-text {{ font: 600 .68rem "IBM Plex Mono", ui-monospace, Consolas, monospace; }}
+/* перемикач мови (23.12.2026) — як на сайті: «UA ⌄», у списку код мови й назва */
+.nc-lang-btn {{ padding: 0 .75rem; }}
+.nc-lang-now {{ font: 600 .8rem {MONO}; letter-spacing: .06em; }}
+.nc-calc-panel.nc-lang-panel {{ width: min(220px, 92vw); }}
+.nc-lang-link {{ display: flex !important; align-items: center; gap: .6rem; }}
+.nc-lang-code {{ display: inline-block; min-width: 1.9rem; font: 600 .74rem {MONO}; letter-spacing: .06em;
+  color: {var("muted")}; }}
+.nc-lang-link[aria-current] .nc-lang-code, .nc-lang-link:hover .nc-lang-code {{ color: {var("accent")}; }}
 .nc-calc-chev {{ width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
   transform: translateY(-2px) rotate(45deg); transition: transform .2s; }}
 .nc-calc-menu[open] .nc-calc-chev {{ transform: translateY(1px) rotate(225deg); }}
@@ -564,8 +669,14 @@ CSS = f"""<style>
 @container nc-top (max-width: 600px) {{
   .nc-calc-short, .nc-calc-chev {{ display: none; }}
   .nc-calc-btn {{ width: 2.2rem; padding: 0; justify-content: center; }}
+  .nc-calc-panel.nc-lang-panel {{ position: absolute; top: calc(100% + .45rem); left: auto; right: 0; width: min(220px, 92vw); }}
   .nc-calc-panel {{ position: fixed; top: 3.4rem; right: .5rem; left: .5rem; width: auto; }}
   .nc-lib-grid {{ grid-template-columns: repeat(3, 1fr); }}
+  .nc-lib-grid.nc-lib-grid-retro {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
+  .nc-lib-grid.nc-lib-grid-3 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .nc-lib-grid.nc-lib-grid-asp {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .nc-lib-grid-retro > a.nc-lib-tile:not(:first-child) {{ flex-direction: column; gap: .15rem; padding: .35rem .2rem; font-size: .8rem; }}
+  .nc-calc-grid {{ grid-template-columns: repeat(2, 1fr); }}
   .nc-calc-panel.nc-lib-panel {{ width: auto; }}
 }}
 /* прокручена сторінка: зірка «Думка дня» в шапці — ліворуч від списку, теми й меню (--nc-slot-w ставить

@@ -22,6 +22,30 @@ HOUSE_WORD = {1: "Я", 2: "Гроші", 3: "Розмови", 4: "Дім", 5: "Р
 # межі шкали Чіро Дішеполо (як у бібліотеці); назви — сила зв'язку між картами (texts_synastry.SCORE_LEVEL)
 SCALE = [(5, "слабкий"), (10, "помірний"), (15, "помітний"), (20, "сильний"), (30, "дуже сильний")]
 SCALE_MAX = 30
+# англійські підписи (22.12.2026): view["en"] ставить en_synastry; підписи всередині картинок словник застосунку не бачить
+NATURE_NAME_EN = {"soft": "harmonious", "hard": "tense", "conj": "conjunction"}
+HOUSE_WORD_EN = {1: "Self", 2: "Money", 3: "Talk", 4: "Home", 5: "Joy", 6: "Routine", 7: "Partner", 8: "Depth",
+                 9: "Meaning", 10: "Career", 11: "Friends", 12: "Quiet"}
+SCALE_EN = [(5, "weak"), (10, "moderate"), (15, "noticeable"), (20, "strong"), (30, "very strong")]
+WORDS = {
+    False: {"of": "з {n}+", "score": "Бал {score}", "top": "винятково сильний", "none": "класичних зв'язків цієї методики немає",
+            "strength": "сила зв'язку", "you": "ви", "elements": "Стихії обох", "corner": "ви ↓<br>інша →",
+            "you_short": "ви", "orb": "орбіс", "links": "Карта зв'язків",
+            "bigger": "Більший кружечок — точніший аспект. Кожен зв'язок докладно описано нижче.",
+            "houses": "доми", "wheel": "Коло домів", "we": "Ми", "house": "{h}-й дім",
+            "middle": "Посередині між двома картами — карта вашого «ми»."},
+    True: {"of": "of {n}+", "score": "Score {score}", "top": "exceptionally strong",
+           "none": "none of this method's classic links", "strength": "strength of the link", "you": "you",
+           "elements": "Both people's elements", "corner": "you ↓<br>other →", "you_short": "you", "orb": "orb",
+           "links": "Map of links", "bigger": "A bigger circle means a more exact aspect. Each link is described below.",
+           "houses": "houses", "wheel": "Wheel of houses", "we": "Us", "house": "{nth} house",
+           "middle": "Halfway between the two charts — the chart of your “us.”"},
+}
+
+
+def _en_name(point):
+    import texts_library_en as L
+    return {"Ascendant": "Ascendant"}.get(point) or L.PLANET_NAME.get(point, point)
 SYMBOL_FONT = "'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',sans-serif"
 
 
@@ -40,7 +64,7 @@ def glyph(point):
 
 # --- шкала балу ----------------------------------------------------------------------------------------
 
-def gauge(score, animated=True):
+def gauge(score, animated=True, en=False):
     """Півколо-шкала від 0 до 30: заповнена дуга — бал, поділки — межі рівнів."""
     r, cx, cy = 80, 100, 100
     length = math.pi * r
@@ -60,39 +84,43 @@ def gauge(score, animated=True):
             f'<text x="{cx}" y="{cy - 14}" text-anchor="middle" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-size="40" '
             f'font-weight="600" fill="#2b2f3a">{score}</text>'
             f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-size="11" '
-            f'fill="#7a8192">з {SCALE_MAX}+</text>')
+            f'fill="#7a8192">{WORDS[en]["of"].format(n=SCALE_MAX)}</text>')
     style = (f".a{{animation:s 1.4s cubic-bezier(.2,.7,.2,1) both}}"
              f"@keyframes s{{from{{stroke-dasharray:0 {length:.1f}}}}}")
-    return _img(body, "0 0 200 112", style, animated, f"Бал {score}", "nc-sy-gauge")
+    return _img(body, "0 0 200 112", style, animated, WORDS[en]["score"].format(score=score), "nc-sy-gauge")
 
 
-def level_name(score):
-    return next((name for limit, name in SCALE if score < limit), "винятково сильний")
+def level_name(score, en=False):
+    return next((name for limit, name in (SCALE_EN if en else SCALE) if score < limit), WORDS[en]["top"])
 
 
 def overview_html(view, animated=True):
-    score = view["score"]
-    levels = "".join(f'<span class="{"nc-sy-on" if level_name(score) == name else ""}">{name}</span>'
-                     for _, name in SCALE)
+    score, en = view["score"], view.get("en", False)
+    w = WORDS[en]
+    levels = "".join(f'<span class="{"nc-sy-on" if level_name(score, en) == name else ""}">{name}</span>'
+                     for _, name in (SCALE_EN if en else SCALE))
     rules = "".join(f'<li><b>+{p}</b> {html.escape(t)}</li>' for t, p in view["rules"]) or \
-        '<li class="nc-sy-muted">класичних зв\'язків цієї методики немає</li>'
-    gauge_block = (f'<div class="nc-sy-score">{gauge(score, animated)}<div class="nc-sy-level">сила зв\'язку: '
-                   f'<b>{level_name(score)}</b></div><div class="nc-sy-levels">{levels}</div></div>'
+        f'<li class="nc-sy-muted">{html.escape(w["none"])}</li>'
+    gauge_block = (f'<div class="nc-sy-score">{gauge(score, animated, en)}<div class="nc-sy-level">{w["strength"]}: '
+                   f'<b>{level_name(score, en)}</b></div><div class="nc-sy-levels">{levels}</div></div>'
                    f'<ul class="nc-sy-rules">{rules}</ul>')
     rows = []
+    def icon(el):           # англійською підпис стихії стоїть поруч — український alt не потрібен
+        out = EV.element_icon(el, animated).replace("nc-el-icon", "nc-sy-el-icon")
+        return out.replace(f'alt="{html.escape(el)}"', 'alt=""') if en else out
     for i, (el, mine) in enumerate(view["mine"].items()):
         theirs = view["theirs"][el]
         light, dark = EV.COLORS[el]
         rows.append(f'<div class="nc-sy-el" style="--light:{light};--dark:{dark};--i:{i}">'
-                    f'{EV.element_icon(el, animated).replace("nc-el-icon", "nc-sy-el-icon")}'
-                    f'<div class="nc-sy-el-name">{el.capitalize()}</div>'
+                    f'{icon(el)}'
+                    f'<div class="nc-sy-el-name">{(EL_EN[el] if en else el).capitalize()}</div>'
                     f'<div class="nc-sy-el-bars"><div class="nc-sy-bar nc-sy-you"><span style="--w:{mine * 10}%">'
                     f'</span><b>{mine}</b></div><div class="nc-sy-bar nc-sy-they"><span style="--w:{theirs * 10}%">'
                     f'</span><b>{theirs}</b></div></div></div>')
-    legend = (f'<div class="nc-sy-legend"><span class="nc-sy-key nc-sy-you"></span>ви '
+    legend = (f'<div class="nc-sy-legend"><span class="nc-sy-key nc-sy-you"></span>{w["you"]} '
               f'<span class="nc-sy-key nc-sy-they"></span>{html.escape(view["name"])}</div>')
     return (f'<div class="nc-sy nc-sy-overview"><div class="nc-sy-card">{gauge_block}</div>'
-            f'<div class="nc-sy-card"><div class="nc-sy-head">Стихії обох</div>{legend}{"".join(rows)}</div></div>')
+            f'<div class="nc-sy-card"><div class="nc-sy-head">{w["elements"]}</div>{legend}{"".join(rows)}</div></div>')
 
 
 # --- сітка зв'язків ------------------------------------------------------------------------------------
@@ -100,24 +128,29 @@ def overview_html(view, animated=True):
 def aspects_html(view, animated=True):
     """Сітка: рядки — ваші точки, стовпці — точки іншої людини; кружечок — аспект (колір — характер,
     розмір — точність). Лише точки, що мають хоч один аспект."""
-    found = view["aspects"]
+    found, en = view["aspects"], view.get("en", False)
+    w = WORDS[en]
+    name = _en_name if en else nc.PLANET_UK.__getitem__
+    aspect_name = (lambda a: a) if en else nc.ASPECTS_UK.__getitem__
+    natures = NATURE_NAME_EN if en else NATURE_NAME
     if not found:
         return ""
     order = view["points"]
     rows = [p for p in order if any(a["mine"] == p for a in found)]
     cols = [p for p in order if any(a["theirs"] == p for a in found)]
     cells = {(a["mine"], a["theirs"]): a for a in found}
-    head = '<div class="nc-sy-cell nc-sy-corner">ви ↓<br>інша →</div>' + "".join(
-        f'<div class="nc-sy-cell nc-sy-colhead" title="{html.escape(nc.PLANET_UK[p])}">{glyph(p)}</div>' for p in cols)
+    head = f'<div class="nc-sy-cell nc-sy-corner">{w["corner"]}</div>' + "".join(
+        f'<div class="nc-sy-cell nc-sy-colhead" title="{html.escape(name(p))}">{glyph(p)}</div>' for p in cols)
     body, n = [], 0
     for r in rows:
-        line = f'<div class="nc-sy-cell nc-sy-rowhead" title="{html.escape(nc.PLANET_UK[r])}">{glyph(r)}</div>'
+        line = f'<div class="nc-sy-cell nc-sy-rowhead" title="{html.escape(name(r))}">{glyph(r)}</div>'
         for c in cols:
             a = cells.get((r, c))
             if a:
                 size = 16 + (6 - min(a["orb"], 6)) * 2.6    # точніший аспект — більший кружечок
-                tip = (f'{nc.PLANET_UK[r]} (ви) — {nc.PLANET_UK[c]}: {nc.ASPECTS_UK[a["aspect"]]}, '
-                       f'орбіс {a["orb"]:.1f}°').replace(".", ",")
+                tip = (f'{name(r)} ({w["you_short"]}) — {name(c)}: {aspect_name(a["aspect"])}, '
+                       f'{w["orb"]} {a["orb"]:.1f}°')
+                tip = tip if en else tip.replace(".", ",")
                 line += (f'<div class="nc-sy-cell" title="{html.escape(tip)}"><span class="nc-sy-dot" '
                          f'style="--c:{NATURE_COLOR[a["nature"]]};--s:{size:.0f}px;--i:{n}">'
                          f'{glyphs.g(glyphs.ASPECT[a["aspect"]])}</span></div>')
@@ -128,20 +161,19 @@ def aspects_html(view, animated=True):
     counts = {k: sum(a["nature"] == k for a in found) for k in ("soft", "conj", "hard")}
     total = max(1, len(found))
     split = "".join(f'<span style="--w:{counts[k] * 100 / total:.1f}%;--c:{NATURE_COLOR[k]}" '
-                    f'title="{NATURE_NAME[k]}: {counts[k]}"></span>' for k in counts if counts[k])
-    legend = "".join(f'<span><i style="background:{NATURE_COLOR[k]}"></i>{NATURE_NAME[k]} — {counts[k]}</span>'
+                    f'title="{natures[k]}: {counts[k]}"></span>' for k in counts if counts[k])
+    legend = "".join(f'<span><i style="background:{NATURE_COLOR[k]}"></i>{natures[k]} — {counts[k]}</span>'
                      for k in counts)
     grid = (f'<div class="nc-sy-grid" style="--cols:{len(cols)}">'
             f'{head}{"".join(body)}</div>')
-    return (f'<div class="nc-sy"><div class="nc-sy-card nc-sy-wide"><div class="nc-sy-head">Карта зв\'язків</div>'
+    return (f'<div class="nc-sy"><div class="nc-sy-card nc-sy-wide"><div class="nc-sy-head">{w["links"]}</div>'
             f'<div class="nc-sy-split">{split}</div><div class="nc-sy-nlegend">{legend}</div>{grid}'
-            f'<div class="nc-sy-note">Більший кружечок — точніший аспект. Кожен зв\'язок '
-            f'докладно описано нижче.</div></div></div>')
+            f'<div class="nc-sy-note">{w["bigger"]}</div></div></div>')
 
 
 # --- коло домів ----------------------------------------------------------------------------------------
 
-def houses_wheel(placements, animated=True):
+def houses_wheel(placements, animated=True, en=False):
     """Спрощене коло з 12 рівних домів (1-й — ліворуч, далі проти годинникової стрілки, як у карті);
     у домах — значки планет іншої людини."""
     cx = cy = 130
@@ -174,31 +206,33 @@ def houses_wheel(placements, animated=True):
             n += 1
     body.append(f'<circle cx="{cx}" cy="{cy}" r="{r_in}" fill="#fff" stroke="#e3d9f2"/>')
     body.append(f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-size="14" '
-                f'fill="#8a3f16">доми</text>')
+                f'fill="#8a3f16">{WORDS[en]["houses"]}</text>')
     style = (".h{animation:f .6s ease-out both}.p{animation:p .5s cubic-bezier(.3,1.6,.5,1) both;"
              "transform-box:fill-box;transform-origin:center}"
              "@keyframes f{from{opacity:0}}@keyframes p{from{opacity:0;transform:scale(.2)}}")
-    return _img("".join(body), "0 0 260 260", style, animated, "Коло домів", "nc-sy-wheel")
+    return _img("".join(body), "0 0 260 260", style, animated, WORDS[en]["wheel"], "nc-sy-wheel")
 
 
 def houses_html(view, animated=True):
-    placements = view["placements"]
+    placements, en = view["placements"], view.get("en", False)
+    name = _en_name if en else nc.PLANET_UK.__getitem__
+    words = HOUSE_WORD_EN if en else HOUSE_WORD
     if not placements:
         return ""
     tiles = []
     for i, h in enumerate(range(1, 13)):
         planets = placements.get(h, [])
-        chips = "".join(f'<span title="{html.escape(nc.PLANET_UK[p])}">{glyphs.planet(p)}</span>' for p in planets)
+        chips = "".join(f'<span title="{html.escape(name(p))}">{glyphs.planet(p)}</span>' for p in planets)
         tiles.append(f'<div class="nc-sy-house{" nc-sy-busy" if planets else ""}" style="--i:{i}">'
-                     f'<b>{h}</b> {HOUSE_WORD[h]}<div class="nc-sy-chips">{chips}</div></div>')
+                     f'<b>{h}</b> {words[h]}<div class="nc-sy-chips">{chips}</div></div>')
     return (f'<div class="nc-sy nc-sy-houses"><div class="nc-sy-card nc-sy-center">'
-            f'{houses_wheel(placements, animated)}</div><div class="nc-sy-card"><div class="nc-sy-head">'
+            f'{houses_wheel(placements, animated, en)}</div><div class="nc-sy-card"><div class="nc-sy-head">'
             f'{html.escape(view["head"])}</div><div class="nc-sy-housegrid">{"".join(tiles)}</div></div></div>')
 
 
 # --- композит ------------------------------------------------------------------------------------------
 
-def merge_icon(animated=True):
+def merge_icon(animated=True, en=False):
     """Два кола, що сходяться, і точка посередині — образ «ми»."""
     body = ('<circle class="l" cx="46" cy="40" r="26" fill="#e3c6a2" fill-opacity=".55" stroke="#8a3f16" '
             'stroke-width="2"/><circle class="r" cx="74" cy="40" r="26" fill="#bfdad4" fill-opacity=".55" '
@@ -207,20 +241,35 @@ def merge_icon(animated=True):
              ".m{transform-box:fill-box;transform-origin:center;animation:m 2.6s ease-in-out infinite alternate}"
              "@keyframes l{from{transform:translateX(-8px)}}@keyframes r{from{transform:translateX(8px)}}"
              "@keyframes m{from{transform:scale(.4);opacity:.4}}")
-    return _img(body, "0 0 120 80", style, animated, "Ми", "nc-sy-merge")
+    return _img(body, "0 0 120 80", style, animated, WORDS[en]["we"], "nc-sy-merge")
 
 
 def composite_html(view, animated=True):
-    cards = []
+    cards, en = [], view.get("en", False)
+    w = WORDS[en]
     for i, (label, point, sign, house) in enumerate(view["cards"]):
         light, dark = EV.COLORS[it.ELEMENT[sign]]
-        where = f" · {house}-й дім" if house else ""
+        where = " · " + w["house"].format(h=house, nth=_nth(house)) if house else ""
+        sign_name = _sign_en(sign) if en else nc.SIGNS_UK[sign]
         cards.append(f'<div class="nc-sy-big" style="--light:{light};--dark:{dark};--i:{i}">'
                      f'<div class="nc-sy-big-glyph">{glyph(point)}</div><div class="nc-sy-big-label">{label}</div>'
-                     f'<div class="nc-sy-big-sign">{glyphs.g(glyphs.SIGN[sign])} {nc.SIGNS_UK[sign]}{where}</div></div>')
-    return (f'<div class="nc-sy nc-sy-comp"><div class="nc-sy-card nc-sy-center">{merge_icon(animated)}'
-            f'<div class="nc-sy-note">Посередині між двома картами — карта вашого «ми».</div></div>'
+                     f'<div class="nc-sy-big-sign">{glyphs.g(glyphs.SIGN[sign])} {sign_name}{where}</div></div>')
+    return (f'<div class="nc-sy nc-sy-comp"><div class="nc-sy-card nc-sy-center">{merge_icon(animated, en)}'
+            f'<div class="nc-sy-note">{html.escape(w["middle"])}</div></div>'
             f'<div class="nc-sy-bigrow">{"".join(cards)}</div></div>')
+
+
+EL_EN = {"вогонь": "fire", "земля": "earth", "повітря": "air", "вода": "water"}
+
+
+def _nth(n):
+    import en_reading
+    return en_reading.nth(n)
+
+
+def _sign_en(sign):
+    import texts_library_en as L
+    return L.SIGN_NAME[sign]
 
 
 RENDER = {"overview": overview_html, "aspects": aspects_html, "houses": houses_html, "composite": composite_html}

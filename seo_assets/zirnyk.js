@@ -75,12 +75,18 @@
     if (off2 !== off) t = guess - off2 * 60000;
     return Math.round(t / 60000);
   }
+  // Мова сторінки (19.12.2026): англійська — «3:05 PM», «March 5»; українська — «15:05», «5 березня»
+  var EN = (document.documentElement.lang || "").slice(0, 2) === "en", LOC = EN ? "en-US" : "uk-UA";
   function timeIn(min, tz) {
-    return new Intl.DateTimeFormat("uk-UA", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    return new Intl.DateTimeFormat(LOC, EN ? { timeZone: tz, hour: "numeric", minute: "2-digit" }
+                                           : { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
       .format(new Date(min * 60000));
   }
   function dateIn(min, tz) {
-    return new Intl.DateTimeFormat("uk-UA", { timeZone: tz, day: "numeric", month: "long" }).format(new Date(min * 60000));
+    return new Intl.DateTimeFormat(LOC, { timeZone: tz, day: "numeric", month: "long" }).format(new Date(min * 60000));
+  }
+  function localZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; }
   }
 
   // ---- калькулятор знака ----
@@ -91,14 +97,31 @@
     if (!data) return;
     var times = decode(data), signs = data.s.split("").map(function (c) { return parseInt(c, 16); });
     var out = document.querySelector("[data-result]"), m = cfg.msg;
+    // англійська сторінка: одразу обрано часовий пояс пристрою; немає в списку — додаємо першим рядком
+    if (form.hasAttribute("data-local-zone")) {
+      var here = localZone(), sel = form.zone;
+      if (here) {
+        var has = Array.prototype.some.call(sel.options, function (o) { return o.value === here; });
+        if (!has && m.your_zone) {
+          var opt = document.createElement("option");
+          opt.value = here; opt.textContent = fill(m.your_zone, { zone: here.replace(/_/g, " ") });
+          sel.insertBefore(opt, sel.firstChild);
+        }
+        if (has || m.your_zone) sel.value = here;
+      }
+    }
 
     function signAt(min) { var i = lastAtOrBefore(times, min); return cfg.signs[i < 0 ? data.s0 : signs[i]]; }
     function card(key, label) {
       var src = document.querySelector("#sign-" + key + " .sign-text");
       return '<div class="res-card">' + (label ? '<div class="label">' + esc(label) + "</div>" : "") +
         '<h3><span class="glyph">' + cfg.glyph[key] + "</span> " + esc(fill(m.result, { planet: cfg.planet, loc: cfg.loc[key] })) +
-        "</h3>" + (src ? "<p>" + src.innerHTML + "</p>" : "") +
-        '<a href="#sign-' + key + '">' + esc(m.more) + "</a></div>";
+        "</h3>" + (cfg.south ? '<p class="small">' + esc(fill(cfg.south, {      // місячні вузли: Південний — навпроти
+          loc: cfg.loc[cfg.signs[(cfg.signs.indexOf(key) + 6) % 12]] })) + "</p>" : "") +
+        (src ? "<p>" + src.innerHTML + "</p>" : "") +
+        (cfg.more_sign && cfg.more_sign[key] ? '<a href="' + esc(cfg.more_sign[key]) + '">' + esc(m.more_planet) + "</a></div>"
+         : cfg.more_url ? '<a href="' + esc(cfg.more_url) + '">' + esc(m.more_planet) + "</a></div>"   // стаття про планету
+                      : '<a href="#sign-' + key + '">' + esc(m.more) + "</a></div>");
     }
 
     form.addEventListener("submit", function (ev) {
@@ -124,7 +147,7 @@
         html = '<p class="note-box">' + esc(fill(cfg.change, { time: hm, from_loc: cfg.loc[before], to_loc: cfg.loc[after] })) + " ";
         if (birth !== null) {
           var own = signAt(birth);
-          html += esc(fill(m.your_time, { birth: time, nom: cfg.nom[own] }));
+          html += esc(fill(m.your_time, { birth: timeIn(birth, tz), nom: cfg.nom[own] }));
           var gap = Math.min.apply(null, changes.map(function (c) { return Math.abs(c - birth); }));
           if (gap <= 15) html += " " + esc(fill(m.close, { minutes: gap }));
           html += "</p>" + card(own);
@@ -204,7 +227,7 @@
       var inSign = lon % 30, d = Math.floor(inSign), mi = Math.floor((inSign - d) * 60);
       return d + "°" + (mi < 10 ? "0" : "") + mi + "′ " + cfg.nom[signOf(lon)];
     }
-    function coord(v, names) { return Math.abs(v).toFixed(2).replace(".", ",") + "° " + names[v >= 0 ? 0 : 1]; }
+    function coord(v, names) { return (EN ? Math.abs(v).toFixed(2) : Math.abs(v).toFixed(2).replace(".", ",")) + "° " + names[v >= 0 ? 0 : 1]; }
     function utcText(off) {
       var sign = off < 0 ? "−" : "+", a = Math.abs(off), h = Math.floor(a / 60), mi = a % 60;
       return "UTC" + sign + h + (mi ? ":" + (mi < 10 ? "0" : "") + mi : "");
@@ -214,7 +237,17 @@
       return '<div class="res-card"><h3><span class="glyph">' + cfg.glyph[key] + "</span> " +
         esc(fill(m.result, { point: cfg.point, loc: cfg.loc[key] })) + "</h3>" +
         '<p class="small">' + esc(where) + "</p>" + (src ? "<p>" + src.innerHTML + "</p>" : "") +
-        '<a href="#sign-' + key + '">' + esc(m.more) + "</a></div>";
+        (cfg.more_url ? '<a href="' + esc(cfg.more_url) + '">' + esc(cfg.more_text || m.more_point) + "</a></div>"   // стаття про кут
+                      : '<a href="#sign-' + key + '">' + esc(m.more) + "</a></div>");
+    }
+    // IC (19.12.2026): точка навпроти MC — та сама довгота + 180°, текст із розділу сторінки (#ic-<знак>)
+    function icCard(mcLon) {
+      if (!cfg.ic) return "";
+      var lon = (mcLon + 180) % 360, key = signOf(lon), src = document.querySelector("#ic-" + key + " .sign-text");
+      return '<div class="res-card"><h3><span class="glyph">' + cfg.glyph[key] + "</span> " +
+        esc(fill(cfg.ic.result, { loc: cfg.loc[key] })) + "</h3>" + '<p class="small">' + esc(degText(lon)) + "</p>" +
+        "<p>" + esc(cfg.ic.lead) + "</p>" + (src ? "<p>" + src.innerHTML + "</p>" : "") +
+        '<a href="' + esc(cfg.ic.url) + '">' + esc(cfg.ic.more) + "</a></div>";
     }
     function err(text, field) { fieldError(out, field, text); if (!field) out.scrollIntoView({ block: "nearest" }); }
 
@@ -237,7 +270,7 @@
       var at = function (t) { return angles(t, c.lat, c.lng); };
       var now = at(birth), lon = now[cfg.key], key = signOf(lon);
       var place = label(chosen) + " (" + coord(c.lat, m.lat) + ", " + coord(c.lng, m.lng) + ")";
-      var where = fill(m.where, { deg: degText(lon), place: place, time: time, utc: utcText(offsetMin(birth * 60000, c.tz)) });
+      var where = fill(m.where, { deg: degText(lon), place: place, time: timeIn(birth, c.tz), utc: utcText(offsetMin(birth * 60000, c.tz)) });
       // межа знака поруч: шукаємо хвилину переходу в ±15 хв
       var note = "", cross = null, other = null;
       for (var k = 1; k <= 15 && cross === null; k++) {
@@ -254,7 +287,7 @@
         var ok = signOf(now[o.key]);
         return '<a href="' + o.url + '">' + esc(fill(m.result, { point: o.point, loc: cfg.loc[ok] })) + "</a>";
       }).join(" · ");
-      out.innerHTML = note + card(key, lon, where) + '<p class="small">' + esc(m.others) + " " + others + "</p>";
+      out.innerHTML = note + card(key, lon, where) + icCard(lon) + '<p class="small">' + esc(m.others) + " " + others + "</p>";
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   }
@@ -263,7 +296,7 @@
   function initToday() {
     var el = document.getElementById("zt-config"), box = document.querySelector("[data-today]");
     if (!el || !box || !window.ZD || !ZD.Moon || !ZD.Lunations) return;
-    var cfg = JSON.parse(el.textContent), tz = "Europe/Kiev", L = cfg.labels;
+    var cfg = JSON.parse(el.textContent), tz = cfg.tz || undefined, L = cfg.labels;
     var mt = decode(ZD.Moon), ms = ZD.Moon.s.split("").map(function (c) { return parseInt(c, 16); });
     var lt = decode(ZD.Lunations), lk = ZD.Lunations.k.split("").map(Number);
 
@@ -437,6 +470,111 @@
     }
   }
 
-  function start() { initChrome(); initCalc(); initAngle(); initToday(); }
+  // ---- бібліотека: положення одне за раз (18.12.2026) ----
+  // Без скрипту видно всі положення (і посилання #sign-Ari ведуть до них). Скрипт лишає видимим одне; кнопки-«чипи»
+  // перемикають його без прокрутки, а посилання з #якорем (з інших сторінок, «Гідності» тощо) відкривають своє.
+  function initLibTabs() {
+    var groups = [].slice.call(document.querySelectorAll("[data-lib-tabs]"));
+    if (!groups.length) return;
+    function show(group, id) {
+      var entries = group.querySelectorAll(".lib-entry"), found = false;
+      [].forEach.call(entries, function (e) { if (e.id === id) found = true; });
+      if (!found) id = entries.length ? entries[0].id : "";
+      [].forEach.call(entries, function (e) { e.hidden = e.id !== id; });
+      [].forEach.call(group.querySelectorAll(".lib-chips a"), function (a) {
+        var on = a.getAttribute("href") === "#" + id;
+        a.classList.toggle("on", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+    function owner(id) {
+      var el = id && document.getElementById(id);
+      return el && el.classList.contains("lib-entry") ? el.closest("[data-lib-tabs]") : null;
+    }
+    function fromHash(scroll) {
+      var id = decodeURIComponent(location.hash.slice(1)), g = owner(id);
+      if (!g) return;
+      show(g, id);
+      if (scroll) g.scrollIntoView();
+    }
+    groups.forEach(function (g) { g.classList.add("tabs-on"); show(g, ""); });
+    fromHash(true);
+    // браузер сам гортає до пункту вже після цього (і після завантаження) — тоді ще раз до блоку, щоб кнопки було видно
+    window.addEventListener("load", function () { setTimeout(function () { fromHash(true); }, 0); });
+    window.addEventListener("hashchange", function () { fromHash(true); });
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = decodeURIComponent(a.getAttribute("href").slice(1)), g = owner(id);
+      if (!g) return;
+      if (a.closest(".lib-chips") && g.contains(a)) {        // кнопка над текстами: лише перемкнути, без прокрутки
+        e.preventDefault();
+        show(g, id);
+        try { history.replaceState(null, "", "#" + id); } catch (err) {}
+      } else {
+        show(g, id);                                         // далі браузер сам перейде до вже видимого пункту
+      }
+    });
+  }
+
+  // ---- «Повня й молодик сьогодні» (19.12.2026): найближчі події з ZD.Syzygy (моменти, градус і затемнення
+  // пораховано бібліотекою наперед); тексти беремо з розділів сторінки (#new-Ari, #full-Cap…) ----
+  function initSyzygy() {
+    var el = document.getElementById("zs-config"), box = document.querySelector("[data-syz]");
+    if (!el || !box || !window.ZD || !ZD.Syzygy) return;
+    var cfg = JSON.parse(el.textContent), L = cfg.labels, tz = cfg.tz || undefined, Z = ZD.Syzygy;
+    var t = decode(Z), k = Z.k.split("").map(Number), e = Z.e.split("").map(Number);
+    var lon = Z.l.split(",").map(function (x) { return parseInt(x, 36) / 100; });
+    function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+    function info(i) {
+      var key = cfg.signs[Math.floor(lon[i] / 30) % 12];
+      return { key: key, deg: Math.floor(lon[i] % 30), kind: k[i] ? "full" : "new" };
+    }
+    function line(i, x) {
+      return fill(L.line, { date: dateIn(t[i], tz) + (EN ? ", " : " ") + yearIn(t[i]), time: timeIn(t[i], tz), deg: x.deg,
+                            gen: cfg.gen[x.key] });
+    }
+    function yearIn(min) { return new Intl.DateTimeFormat(LOC, { timeZone: tz, year: "numeric" }).format(new Date(min * 60000)).replace(/\D/g, ""); }
+    function dayKey(min) { return new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(min * 60000)); }
+    function card(i, label) {
+      var x = info(i), sec = document.getElementById(x.kind + "-" + x.key);
+      var text = sec ? sec.querySelector(".sign-text") : null, step = sec ? sec.querySelector(".sign-step") : null;
+      var ecl = "";
+      if (e[i]) {
+        var href = cfg.ecl_urls[yearIn(t[i])];
+        ecl = '<p class="note-box">' + esc(fill(L.eclipse, { name: lower(cfg.eclipses[e[i]]) })) +
+          (href ? ' <a href="' + href + '">' + esc(L.eclipse_link) + "</a>" : "") + "</p>";
+      }
+      return '<div class="res-card"><div class="label">' + esc(label) + '</div><h3>' + (x.kind === "new" ? "🌑" : "🌕") +
+        " " + esc(cfg.names[x.kind][x.key]) + "</h3>" +
+        '<p class="small">' + esc(line(i, x)) + "</p>" + ecl + (text ? "<p>" + text.innerHTML + "</p>" : "") +
+        (step ? "<p>" + step.innerHTML + "</p>" : "") + "</div>";
+    }
+    function render() {
+      var now = Math.floor(Date.now() / 60000), j = lastAtOrBefore(t, now), today = dayKey(now), shown = [];
+      if (j >= 0 && dayKey(t[j]) === today) shown.push([j, k[j] ? L.today_full : L.today_new]);
+      [0, 1].forEach(function (kind) {
+        if (shown.length && k[shown[0][0]] === kind) return;
+        for (var n = j + 1; n < t.length; n++) if (k[n] === kind) {
+          shown.push([n, dayKey(t[n]) === today ? (kind ? L.today_full : L.today_new) : (kind ? L.next_full : L.next_new)]);
+          break;
+        }
+      });
+      shown.sort(function (a, b) { return t[a[0]] - t[b[0]]; });
+      box.innerHTML = shown.map(function (s) { return card(s[0], s[1]); }).join("");
+      var list = document.querySelector("[data-syz-list]"), items = [];
+      for (var n = j + 1; n < t.length && items.length < 8; n++) {
+        var x = info(n);
+        items.push("<li>" + (x.kind === "new" ? "🌑" : "🌕") + ' <a href="#' + x.kind + "-" + x.key + '"><b>' +
+          esc(cfg.names[x.kind][x.key]) + "</b></a> — " +
+          esc(line(n, x)) + (e[n] ? " · " + esc(cfg.eclipses[e[n]]) : "") + "</li>");
+      }
+      if (list) list.innerHTML = items.join("");
+    }
+    render();
+    setInterval(render, 60000);
+  }
+
+  function start() { initChrome(); initCalc(); initAngle(); initToday(); initSyzygy(); initLibTabs(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

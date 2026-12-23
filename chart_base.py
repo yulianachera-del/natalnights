@@ -656,7 +656,7 @@ def patterns(s, aspects):
             signs = [point_sign(s, x) for x in (a, b, c)]
             elements = {it.ELEMENT[x] for x in signs if x}
             element = elements.pop() if len(elements) == 1 and None not in signs else None
-            theme = ELEMENT_TRINE[element] if element else "кількох сферах одразу"
+            theme = ELEMENT_TRINE[element] if element else "уміння поєднувати різні сфери життя"
             names = ", ".join(point_name(x) for x in (a, b, c))
             kites = [d for d in points if d not in (a, b, c) and any(
                 is_(d, v_, "opposition") and all(is_(d, w, "sextile") for w in (a, b, c) if w != v_)
@@ -1007,6 +1007,49 @@ def join_pillars(first, second):
     return first + joint + " ".join(b[k:])
 
 
+COUNT_PLURAL = {2: "два", 3: "три", 4: "чотири"}
+
+
+def joined_pillar(group):
+    """Той самий образ кілька разів — один рядок із фактів кожного висновку (21.12.2026, правка користувачки):
+    раніше спільний початок обрізався механічно, і виходило «великий тригон (почуття…) і співчуття)» чи
+    «повітряний змій із точкою Уран і Уран». Скупчення й решта — як і раніше, через join_pillars."""
+    lines = [f["pillar"] for f in group]
+    if len(lines) == 1:
+        return lines[0]
+    kind, n = group[0]["kind"], COUNT_PLURAL.get(len(lines), str(len(lines)))
+
+    def unique(items):
+        out = []
+        for x in items:
+            if x not in out:
+                out.append(x)
+        return out
+
+    def listed(items):
+        return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " і " + items[-1]
+    if kind == "tsquare":
+        apex = unique(x.split("— ")[-1] for x in lines)
+        return (f"тау-квадрати, вершини яких — {listed(apex)}" if len(apex) > 1
+                else f"{n} тау-квадрати, вершина яких — {apex[0]}")
+    if kind == "yod":
+        apex = unique(x.split("вершиною ")[-1] for x in lines)
+        return f"йоди з вершинами {listed(apex)}" if len(apex) > 1 else f"{n} йоди з вершиною {apex[0]}"
+    if kind == "gtrine":
+        themes = unique(x[x.index("(") + 1:-1] for x in lines)
+        return f"{n} великі тригони ({'; '.join(themes)})"
+    if kind == "kite":
+        tails = unique(d for x in lines for d in x.split("із точкою ")[-1].split(" і "))
+        return f"{n} повітряні змії з {'точками' if len(tails) > 1 else 'точкою'} {listed(tails)}"
+    if kind == "stellium_house":
+        houses = sorted(int(re.search(r"у (\d+)-му домі", x).group(1)) for x in lines)
+        return f"скупчення планет у {listed([f'{h}-му' for h in houses])} домах"
+    text = lines[0]
+    for line in lines[1:]:
+        text = join_pillars(text, line)
+    return text
+
+
 def pillars(findings, count=3):
     """Три опори: найвагоміші акценти, не повторюючи ті самі планети. Кожна — з образом-символом.
     Той самий образ двічі (два скупчення, два тау-квадрати) — одна підсилена опора: "count" і спільний текст
@@ -1017,15 +1060,15 @@ def pillars(findings, count=3):
             continue
         same = next((c for c in chosen if f.get("symbol") and c["symbol"] == f["symbol"]), None)
         if same:
-            same["text"] = join_pillars(same["text"], f["pillar"])
+            same["group"].append(f)
             same["count"] += 1
             used |= f["planets"]
             continue
-        chosen.append({"symbol": f.get("symbol"), "text": f["pillar"], "count": 1})
+        chosen.append({"symbol": f.get("symbol"), "group": [f], "count": 1})
         used |= f["planets"]
         if len(chosen) == count:
             break
-    return chosen
+    return [{"symbol": c["symbol"], "text": joined_pillar(c["group"]), "count": c["count"]} for c in chosen]
 
 
 def pillar_line(p):

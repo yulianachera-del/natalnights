@@ -319,7 +319,9 @@ def solar_sentences(data, subject, events, nature, mem):
                 text += " " + end[0]
             out.append(text)
         elif nature == "hard" and sp_nature != "hard":
-            out.append(TY.LINK_SUPPORT.format(SP=sp_name, inst=inst))
+            # друга опора в тому самому абзаці — інакше, ніж перша (23.12.2026: «Опора теж є: … Опора теж є: …»)
+            again = any(x.startswith(TY.LINK_SUPPORT.split("{")[0]) for x in out)
+            out.append((TY.LINK_SUPPORT_MORE if again else TY.LINK_SUPPORT).format(SP=sp_name, inst=inst))
         elif nature != "hard" and sp_nature == "hard":
             out.append(TY.LINK_EASE.format(SP=sp_name, inst=inst))
         elif nature == "hard":

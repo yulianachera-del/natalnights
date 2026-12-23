@@ -12,6 +12,7 @@ import interpret as it
 import minor_reading
 import notime
 import texts_big3 as B3
+import texts_core as TC
 import texts_notime as TN
 import why as W
 
@@ -111,9 +112,18 @@ def _big_three(info, views, aspects):
     return out + [asc_item()]
 
 
+def _no_house(text):
+    return text.replace(it.euphony(TC.GENERATIONAL_NOTE), TN.GENERATIONAL_NOTE).replace(TC.GENERATIONAL_NOTE,
+                                                                                        TN.GENERATIONAL_NOTE)
+
+
+def _planet_items(view, aspects):
+    return [dict(i, text=_no_house(i["text"])) for i in it.planets_reading(view, aspects)]
+
+
 def _planets(info, views, aspects):
-    items = it.planets_reading(views[1], aspects[1])
-    edge = [{i.get("key"): i for i in it.planets_reading(views[k], aspects[k])} for k in (0, 2)]
+    items = _planet_items(views[1], aspects[1])
+    edge = [{i.get("key"): i for i in _planet_items(views[k], aspects[k])} for k in (0, 2)]
     out = []
     for item in items:
         attr = (item.get("key") or "").split("-", 1)[-1]

@@ -51,6 +51,86 @@ def site_files():
     return SiteFiles(directory=SITE_DIR, html=True)
 
 
+APP_META_MARK = "<!-- natalnights:meta -->"
+
+
+APP_DESC_EN = ("A free birth chart with a careful, gentle reading: your Sun, Moon and Ascendant, the planets in "
+               "signs and houses, and the houses of your chart. No sign-up.")
+
+
+def app_meta(lang="uk"):
+    """Заголовок, опис і картинка прев'ю для сторінки застосунку — ті самі, що в головної сторінки сайту
+    (site/index.html, збирає seo_site.py). У Streamlit в <head> лише «Streamlit», без опису й картинки, тож
+    посилання на /karta/ у Telegram чи Facebook виглядало як «Streamlit». Немає сторінок — нічого не додаємо.
+    Англійською (/karta/?lang=en, 21.12.2026) — з англійської головної site/en/index.html: інакше вкладка й прев'ю
+    англомовного відвідувача були українськими."""
+    import re
+    tail = APP_PATH + "/" + ("?lang=en" if lang == "en" else "")
+    try:
+        doc = (SITE_DIR / ("en/index.html" if lang == "en" else "index.html")).read_text(encoding="utf-8")
+    except OSError:
+        return "", ""
+    head = doc.split("</head>", 1)[0]
+    title = re.search(r"<title>(.*?)</title>", head, re.S)
+    tags = re.findall(r'<meta (?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>', head)
+    # адреса сторінки — адреса головної з розділом застосунку в кінці (…/karta/)
+    tags = [re.sub(r'(property="og:url" content="[^"]*?)(?:/en)?/?"', r"\1" + tail + "\"", t, count=1)
+            if 'og:url' in t else t for t in tags]
+    title = title.group(1) if title else ""
+    if lang == "en":           # англійська головна — сторінка калькуляторів; для застосунку — свої назва й опис
+        import brand
+        title = f"{brand.BRAND_NAME} — your birth chart, explained"
+        texts = {'name="description"': APP_DESC_EN, 'property="og:description"': APP_DESC_EN,
+                 'property="og:title"': title, 'property="og:image:alt"': title}
+        tags = [next((re.sub(r'content="[^"]*"', lambda _m, v=v: f'content="{v}"', t, count=1)
+                      for k, v in texts.items() if k in t), t) for t in tags]
+    return title, APP_META_MARK + "".join(tags)
+
+
+class AppMeta:
+    """ASGI-обгортка застосунку: у відповідь на саму сторінку /karta/ (HTML) підставляє назву сайту замість
+    «Streamlit» і розмітку прев'ю. Решту запитів (скрипти, з'єднання застосунку) пропускає як є."""
+
+    def __init__(self, app):
+        self.app = app
+        self.meta = {"uk": app_meta(), "en": app_meta("en")}
+
+    async def __call__(self, scope, receive, send):
+        page_paths = ("/", "/index.html", APP_PATH + "/", APP_PATH + "/index.html")
+        query = scope.get("query_string") or b""
+        title, tags = self.meta["en" if b"lang=en" in query.split(b"&") else "uk"]
+        if scope["type"] != "http" or scope.get("method") != "GET" or scope.get("path") not in page_paths \
+                or not tags:
+            await self.app(scope, receive, send)
+            return
+        # без стиснення: вставляти в стиснену відповідь не можна
+        scope = dict(scope, headers=[(k, v) for k, v in scope["headers"] if k.lower() != b"accept-encoding"])
+        start, chunks = {}, []
+
+        async def wrapped(message):
+            if message["type"] == "http.response.start":
+                start.update(message)
+                return
+            chunks.append(message.get("body", b""))
+            if message.get("more_body"):
+                return
+            body = b"".join(chunks)
+            headers = [(k, v) for k, v in start.get("headers", []) if k.lower() != b"content-length"]
+            html_type = any(k.lower() == b"content-type" and b"text/html" in v.lower() for k, v in headers)
+            if html_type and start.get("status") == 200:
+                text = body.decode("utf-8")
+                if APP_META_MARK not in text:
+                    if title:
+                        text = text.replace("<title>Streamlit</title>", f"<title>{title}</title>", 1)
+                    text = text.replace("</head>", tags + "</head>", 1)
+                body = text.encode("utf-8")
+            headers.append((b"content-length", str(len(body)).encode()))
+            await send(dict(start, headers=headers))
+            await send({"type": "http.response.body", "body": body})
+
+        await self.app(scope, receive, wrapped)
+
+
 def create():
     """Starlette: /karta → /karta/, /karta/… — застосунок, решта — сторінки сайту.
     Невідома адреса — site/404.html з кодом 404: так StaticFiles(html=True) робить сам."""
@@ -70,7 +150,7 @@ def create():
     bootstrap.load_config_options(STREAMLIT_OPTIONS)
     karta = st.App(str(ROOT / "app.py"))
     return Starlette(
-        routes=[Route(APP_PATH, to_app), Mount(APP_PATH, app=karta), Mount("/", app=site_files())],
+        routes=[Route(APP_PATH, to_app), Mount(APP_PATH, app=AppMeta(karta)), Mount("/", app=site_files())],
         lifespan=karta.lifespan(),
     )
 

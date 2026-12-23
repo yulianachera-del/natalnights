@@ -10,3 +10,4 @@ CLAUDE.md
 *.pdf
 .streamlit/secrets.toml
 site
+.og_cache

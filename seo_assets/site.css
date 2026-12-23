@@ -81,8 +81,16 @@ body::after { background: var(--stars-img) 0 0 / 1200px 1200px repeat; opacity: 
 .calc-panel a.all::after { content: " →"; color: var(--accent); }
 
 /* ---- «Бібліотека»: список у шапці й сторінки (seo_library.py) ---- */
-.lib-panel { width: min(540px, 94vw); }
+.lib-panel { width: min(600px, 94vw); }   /* 600: «Десцендент», «Місячні вузли» у плитці по 4 в ряд (19.12.2026) */
 .lib-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; padding: 0 .25rem .2rem; }
+/* «Ретроградні планети» (19.12.2026, правка користувачки): «Що таке ретроградність» — на всю ширину, планети —
+   двома рядами по чотири однакові плитки */
+.lib-grid.lib-grid-retro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lib-grid-retro > :first-child { grid-column: 1 / -1; }
+/* «Точки карти» (19.12.2026, правка користувачки): плитки однакові, як у планет — по 4 в ряд, неповний останній ряд
+   лишається порожнім до кінця; довгі назви переносяться */
+.lib-grid.lib-grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.lib-grid.lib-grid-3 .lib-name { white-space: normal; line-height: 1.2; }
 /* плитки (правка користувачки 16.12.2026): свій фон кожному пункту — стихія знака, планета, дім; від кольорів теми */
 .lib-panel a.lib-tile { --t: var(--accent); display: flex; align-items: center; gap: .4rem; padding: .36rem .45rem;
   font-size: .86rem; border-radius: 9px; background: color-mix(in srgb, var(--t) 16%, var(--drop));
@@ -97,6 +105,16 @@ body::after { background: var(--stars-img) 0 0 / 1200px 1200px repeat; opacity: 
 .lib-panel a.lib-tile.t-fire { --t: #e07a4f; } .lib-panel a.lib-tile.t-earth { --t: #c49a3c; }
 .lib-panel a.lib-tile.t-air { --t: #9a84e0; } .lib-panel a.lib-tile.t-water { --t: #3fa0cf; }
 .lib-panel a.lib-tile.t-house { --t: var(--muted); }
+/* аспекти й ретроградність — свої кольори, щоб не зливалися з планетами (19.12.2026, правка користувачки) */
+.lib-panel a.lib-tile.t-aspect { --t: #c75b8a; } .lib-panel a.lib-tile.t-point { --t: #8fae4e; } .lib-panel a.lib-tile.t-retro { --t: #3a9e94; }
+/* «Калькулятори й календарі» — плитки у два стовпці (18.12.2026): калькулятори — акцент, календарі — бірюза */
+.calc-tiles .group { display: flex; align-items: center; gap: .5rem; }
+.calc-tiles .group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.calc-grid { grid-template-columns: repeat(2, 1fr); }
+.calc-grid a.lib-tile { padding: .45rem .55rem; font-size: .9rem; }
+.calc-grid .lib-name { white-space: normal; line-height: 1.25; }
+.lib-panel a.lib-tile.t-calc { --t: var(--accent); } .lib-panel a.lib-tile.t-cal { --t: #3a9e94; }
+.lib-tile .lib-mark-text { font: 600 .68rem "IBM Plex Mono", ui-monospace, Consolas, monospace; }
 .lib-panel a.lib-tile[aria-current] { border-color: var(--t); box-shadow: inset 3px 0 0 var(--t); background:
   color-mix(in srgb, var(--t) 24%, var(--drop)); }
 .lib-back { display: none; margin: 0 0 .4rem; font-size: .9rem; }
@@ -106,6 +124,7 @@ html.nc-embed .lib-back { display: block; }
 .lib-hero .glyph.num { font: 600 2.2rem "IBM Plex Mono", ui-monospace, Consolas, monospace; min-width: 2.6rem; text-align: center; }
 .lib-facts { display: grid; grid-template-columns: 1.45fr .8fr 1.35fr .9fr 1.1fr; gap: .5rem; margin: 0; }
 .lib-facts-note { margin: .45rem 0 0; }
+.lib-facts.asp { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)) !important; }
 .lib-facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .65rem; min-width: 0; }
 .lib-facts dt { font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .lib-facts dd { margin: .15rem 0 0; }
@@ -115,6 +134,20 @@ html.nc-embed .lib-back { display: block; }
 .lib-entry { border-top: 1px solid var(--line); padding: .2rem 0 .4rem; scroll-margin-top: 4.5rem; }
 .lib-entry:target { background: var(--panel); border-radius: 10px; padding: .2rem .8rem .5rem; }
 .lib-entry h3 a { color: inherit; }
+/* положення одне за раз (18.12.2026): клас tabs-on ставить zirnyk.js, без скрипту — усі положення списком */
+.lib-tabs { scroll-margin-top: 4.5rem; }
+.lib-tabs.tabs-on .lib-chips a.on { background: color-mix(in srgb, var(--accent) 22%, var(--drop)); border-color: var(--accent);
+  color: var(--ink); font-weight: 600; }
+.lib-tabs.tabs-on .lib-entry { border: 1px solid var(--line); border-radius: 14px; padding: .3rem 1rem .7rem;
+  background: var(--panel); min-height: 11rem; }
+.lib-tabs.tabs-on .lib-entry:target { padding: .3rem 1rem .7rem; }
+.lib-tabs .lib-entry[hidden] { display: none; }
+/* телефон: кнопки-перемикачі під палець — 44 px (18.12.2026, прохання користувачки) */
+@media (max-width: 640px) {
+  .lib-tabs .lib-chips { gap: .45rem; }
+  .lib-tabs .lib-chips a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center;
+    justify-content: center; gap: .35rem; padding: .2rem .85rem; font-size: .95rem; }   /* gap: у flex пробіл між значком і назвою зникає */
+}
 .glyph { font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", sans-serif; }
 .lib-card b { display: flex; align-items: center; gap: .4rem; }
 .lib-card .glyph { color: var(--accent); }
@@ -136,6 +169,11 @@ html.nc-embed .lib-back { display: block; }
 .lib-pager .up { align-items: center; font-size: .95rem; }
 @media (max-width: 640px) {
   .lib-grid { grid-template-columns: repeat(3, 1fr); }
+  .lib-grid.lib-grid-retro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lib-grid.lib-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-grid.lib-grid-asp { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* «Напівсекстиль» не вміщався в 3 колонки (19.12.2026) */
+  .lib-grid-retro > a.lib-tile:not(:first-child) { flex-direction: column; gap: .15rem; padding: .35rem .2rem; font-size: .8rem; }
+  .calc-grid { grid-template-columns: repeat(2, 1fr); }
   .lib-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lib-pager { grid-template-columns: 1fr 1fr; }
   .lib-pager .up { grid-column: 1 / -1; grid-row: 2; }
@@ -454,3 +492,44 @@ html.nc-embed .ad-slot { display: none; }
 .legal h2 { font-size: 1.15rem; margin: 1.4rem 0 .4rem; }
 .legal ul { padding-left: 1.2rem; }
 .legal li { margin: .3rem 0; }
+/* Бібліотека: таблиця ретроградних планет (18.12.2026) */
+.lib-table-wrap, .table-wrap { overflow-x: auto; margin: .4rem 0 0; }
+.lib-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.lib-table th, .lib-table td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.lib-table thead th { font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lib-table tbody th { font-weight: 600; white-space: nowrap; }
+.lib-table tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel) 60%, transparent); }
+@media (max-width: 640px) {      /* на телефоні рядок таблиці — картка: підпис колонки перед значенням */
+  .lib-table thead { display: none; }
+  .lib-table, .lib-table tbody, .lib-table tr, .lib-table th, .lib-table td { display: block; }
+  .lib-table tr { padding: .45rem .2rem; border-bottom: 1px solid var(--line); }
+  .lib-table th, .lib-table td { border: 0; padding: .12rem .45rem; }
+  .lib-table td::before { content: attr(data-label) ": "; color: var(--muted); font-size: .82rem; }
+}
+.lib-more { margin: .3rem 0 .2rem; font-weight: 600; }     /* «Докладніше: Венера в 7-му домі →» */
+.lib-hero .glyph.num + span { margin-left: .1rem; }
+
+/* «Ретроградні планети {рік}»: список планет угорі веде до графіка (19.12.2026) */
+.rt-sec { scroll-margin-top: 4.5rem; }
+.rt-jump { margin: .2rem 0 .9rem; }
+.rt-jump .glyph { color: var(--accent); }
+
+/* ---- перемикач мов (19.12.2026, прохання користувачки): угорі праворуч, між меню й темою, завжди видно;
+   мови — випадаючим списком. Англійською — лише сторінки, що вже перекладено ---- */
+.lang-menu > summary { padding: 0 .75rem; }
+.lang-menu .lang-now { font: 600 .8rem "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .06em; }
+.lang-panel { width: min(220px, 92vw); }
+.lang-panel a { display: flex; align-items: center; gap: .6rem; }
+.lang-code { display: inline-block; min-width: 1.9rem; font: 600 .74rem "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  letter-spacing: .06em; color: var(--muted); }
+.lang-panel a[aria-current] .lang-code, .lang-panel a:hover .lang-code { color: var(--accent); }
+@media (max-width: 640px) {
+  .lang-menu > summary { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .lang-menu .lang-now { display: inline !important; }
+  .lang-panel { position: absolute; top: calc(100% + .45rem); left: auto; right: 0; width: min(220px, 92vw); }
+}
+/* телефон: з кнопкою мови в шапці п'ять кнопок не вміщалися поруч із назвою — з двох кнопок теми видно одну,
+   ту, на яку можна перемкнутися (як у застосунку, 18.12.2026) */
+@media (max-width: 640px) {
+  .theme button[aria-pressed="true"] { display: none; }
+}

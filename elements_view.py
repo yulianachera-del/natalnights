@@ -75,29 +75,33 @@ def _img(body, style, animated, label, cls):
     return f'<img class="{cls}" alt="{html.escape(label)}" src="data:image/svg+xml;base64,{data}">'
 
 
-def element_icon(element, animated=True):
+def element_icon(element, animated=True, alt=None):
     body, style = _ICON[element]
     light, dark = COLORS[element]
-    return _img(body.format(light=light, dark=dark), style, animated, element, "nc-el-icon")
+    return _img(body.format(light=light, dark=dark), style, animated, alt or element, "nc-el-icon")
 
 
-def modality_icon(modality, animated=True):
+def modality_icon(modality, animated=True, alt=None):
     body, style = _MOD_ICON[modality]
-    return _img(body.format(c=MOD_COLORS[modality]), style, animated, modality, "nc-mod-icon")
+    return _img(body.format(c=MOD_COLORS[modality]), style, animated, alt or modality, "nc-mod-icon")
 
 
-def _planet_chips(attrs):
+def _planet_chips(attrs, lab=None):
     chips = []
     for a in attrs:
         key = "_".join(w.capitalize() for w in a.split("_"))
-        name = nc.PLANET_UK[key]
+        name = lab["planet"][key] if lab else nc.PLANET_UK[key]
         chips.append(f'<span class="nc-el-chip" title="{html.escape(name)}">{glyphs.planet(key)}'
                      f'<small>{html.escape(name)}</small></span>')
-    return "".join(chips) or '<span class="nc-el-none">немає планет</span>'
+    return "".join(chips) or f'<span class="nc-el-none">{lab["none"] if lab else "немає планет"}</span>'
 
 
 def elements_html(bal, animated=True):
-    """Картки стихій + смужка активні/сприйнятливі + хрести. bal — результат interpret.balance."""
+    """Картки стихій + смужка активні/сприйнятливі + хрести. bal — результат interpret.balance.
+
+    bal["labels"] (англійська версія, texts_balance_en.CARDS) — підписи іншою мовою; без нього — українські."""
+    lab = bal.get("labels")
+    word = (lambda k, uk: lab[k]) if lab else (lambda k, uk: uk)
     counts = bal["elements"]
     top, low = max(counts.values()), min(counts.values())
     cards = []
@@ -105,29 +109,29 @@ def elements_html(bal, animated=True):
         light, dark = COLORS[element]
         badge = ""
         if n == top and top - low >= 2:
-            badge = '<span class="nc-el-badge">провідна</span>'
+            badge = f'<span class="nc-el-badge">{word("leading", "провідна")}</span>'
         elif n == low and top - low >= 2:
-            badge = '<span class="nc-el-badge nc-el-badge-quiet">найтихіша</span>'
+            badge = f'<span class="nc-el-badge nc-el-badge-quiet">{word("quietest", "найтихіша")}</span>'
         cards.append(
             f'<div class="nc-el nc-el-{CLASS[element]}" style="--light:{light};--dark:{dark};--w:{n * 10}%;'
-            f'--i:{i}">{badge}{element_icon(element, animated)}'
-            f'<div class="nc-el-name">{element.capitalize()}</div>'
-            f'<div class="nc-el-count"><b>{n}</b> з 10</div>'
+            f'--i:{i}">{badge}{element_icon(element, animated, lab["name"][element] if lab else None)}'
+            f'<div class="nc-el-name">{lab["name"][element] if lab else element.capitalize()}</div>'
+            f'<div class="nc-el-count"><b>{n}</b> {word("of", "з 10")}</div>'
             f'<div class="nc-el-bar"><span></span></div>'
-            f'<div class="nc-el-planets">{_planet_chips(bal["planets"][element])}</div>'
-            f'<div class="nc-el-key">{html.escape(C.ELEMENT_KEYS[element])}</div></div>')
+            f'<div class="nc-el-planets">{_planet_chips(bal["planets"][element], lab)}</div>'
+            f'<div class="nc-el-key">{html.escape((lab["keys"] if lab else C.ELEMENT_KEYS)[element])}</div></div>')
     active = counts["вогонь"] + counts["повітря"]
-    polarity = (f'<div class="nc-pol"><div class="nc-pol-label">Активні стихії <b>{active}</b></div>'
+    polarity = (f'<div class="nc-pol"><div class="nc-pol-label">{word("active", "Активні стихії")} <b>{active}</b></div>'
                 f'<div class="nc-pol-bar"><span class="nc-pol-a" style="--w:{active * 10}%"></span>'
                 f'<span class="nc-pol-r" style="--w:{100 - active * 10}%"></span></div>'
-                f'<div class="nc-pol-label">Сприйнятливі <b>{10 - active}</b></div></div>'
-                f'<div class="nc-pol-note">вогонь і повітря — дія й рух назовні; земля й вода — '
-                f'відчуття й накопичення</div>')
+                f'<div class="nc-pol-label">{word("receptive", "Сприйнятливі")} <b>{10 - active}</b></div></div>'
+                f'<div class="nc-pol-note">{word("polarity_note", "вогонь і повітря — дія й рух назовні; земля й вода — відчуття й накопичення")}</div>')
     mods = []
     for i, (m, n) in enumerate(bal["modalities"].items()):
         mods.append(f'<div class="nc-mod" style="--c:{MOD_COLORS[m]};--w:{n * 10}%;--i:{i}">'
-                    f'{modality_icon(m, animated)}<div class="nc-mod-text"><div><b>{m.capitalize()}</b> · '
-                    f'{MOD_SHORT[m]} <span class="nc-mod-n">{n}</span></div>'
+                    f'{modality_icon(m, animated, lab["modality"][m] if lab else None)}<div class="nc-mod-text"><div>'
+                    f'<b>{lab["modality"][m] if lab else m.capitalize()}</b> · '
+                    f'{(lab["modality_short"] if lab else MOD_SHORT)[m]} <span class="nc-mod-n">{n}</span></div>'
                     f'<div class="nc-el-bar"><span></span></div></div></div>')
     return (f'<div class="nc-balance"><div class="nc-el-grid">{"".join(cards)}</div>{polarity}'
             f'<div class="nc-mod-grid">{"".join(mods)}</div></div>')

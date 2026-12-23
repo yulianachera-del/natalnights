@@ -13,6 +13,9 @@ import transits as tr
 
 COLORS = {"conj": "#7b5ea7", "soft": "#2a9d8f", "hard": "#d1495b"}
 LEGEND = [("conj", "з'єднання"), ("soft", "гармонійний (тригон, секстиль)"), ("hard", "напружений (квадрат, опозиція)")]
+EN_LEGEND = [("conj", "conjunction"), ("soft", "harmonious (trine, sextile)"), ("hard", "tense (square, opposition)")]
+EN_EXACT = "exact aspect"
+EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_SHORT = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"]
 INK, MUTED, GRID, ZEBRA = "#2b2f3a", "#6b7080", "#e4e1ea", "#f7f5fa"
 FONT = "'Segoe UI', 'Segoe UI Symbol', 'Noto Sans Symbols 2', Arial, sans-serif"
@@ -44,11 +47,20 @@ def bar_span(period, day):
     return max(start, day), min(end, last)
 
 
-def timeline_svg(periods, day, mars=False, today_pairs=()):
+def timeline_svg(periods, day, mars=False, today_pairs=(), en=False):
+    """en — English labels (22.12.2026, en_transits): legend, months, names, tooltips and the step a bar opens."""
     rows = rows_for(periods, day, mars)
     if not rows:
         return ""
     e = html.escape
+    if en:
+        import en_transits as ET
+        import texts_transits_en as TE
+        legend, exact_word, months = EN_LEGEND, EN_EXACT, EN_MONTHS
+        name, title, line, titles = ET.NAME.get, ET.title_of, ET.period_line, TE
+    else:
+        legend, exact_word, months = LEGEND, "точний аспект", MONTHS_SHORT
+        name, title, line, titles = nc.PLANET_UK.get, tr.title_of, tr.period_line, tr.T
     span = WIDTH - LABEL_W - RIGHT_PAD
 
     def x(d):
@@ -60,12 +72,12 @@ def timeline_svg(periods, day, mars=False, today_pairs=()):
 
     # легенда
     lx = 4
-    for nature, label in LEGEND:
+    for nature, label in legend:
         out.append(f'<rect x="{lx}" y="6" width="22" height="10" rx="5" fill="{COLORS[nature]}"/>'
                    f'<text x="{lx + 28}" y="15" font-size="12" fill="{MUTED}">{e(label)}</text>')
         lx += 36 + 6.6 * len(label)
     out.append(f'<circle cx="{lx + 6}" cy="11" r="4.5" fill="#fff" stroke="{INK}" stroke-width="1.6"/>'
-               f'<text x="{lx + 16}" y="15" font-size="12" fill="{MUTED}">точний аспект</text>')
+               f'<text x="{lx + 16}" y="15" font-size="12" fill="{MUTED}">{exact_word}</text>')
 
     # смугасті рядки
     for n in range(len(rows)):
@@ -78,7 +90,7 @@ def timeline_svg(periods, day, mars=False, today_pairs=()):
     last = day + timedelta(days=tr.AHEAD_DAYS)
     while month <= last:
         mx = x(month)
-        label = MONTHS_SHORT[month.month - 1] + (f" {month.year}" if month.month == 1 else "")
+        label = months[month.month - 1] + (f" {month.year}" if month.month == 1 else "")
         out.append(f'<line x1="{mx:.1f}" y1="{TOP - 6}" x2="{mx:.1f}" y2="{height - 8}" stroke="{GRID}"/>'
                    f'<text x="{mx + 3:.1f}" y="{TOP - 10}" font-size="11" fill="{MUTED}">{label}</text>')
         month = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
@@ -87,22 +99,22 @@ def timeline_svg(periods, day, mars=False, today_pairs=()):
     for n, ((planet, point), plist) in enumerate(rows.items()):
         y = TOP + n * ROW_H
         mid = y + ROW_H / 2
-        label = f"{nc.PLANET_UK[planet]} → {nc.PLANET_UK[point]}"
+        label = f"{name(planet)} → {name(point)}"
         icon = f"{glyphs.planet(planet)} " if glyphs.planet(planet) else ""
         icon2 = f"{glyphs.planet(point)} " if glyphs.planet(point) else ""
         out.append(f'<text x="6" y="{mid + 4.5}" font-size="13" fill="{INK}">'
-                   f'{e(icon)}{e(nc.PLANET_UK[planet])} → {e(icon2)}{e(nc.PLANET_UK[point])}'
+                   f'{e(icon)}{e(name(planet))} → {e(icon2)}{e(name(point))}'
                    f'<title>{e(label)}</title></text>')
         for p in plist:
             start, end = bar_span(p, day)
             x1, x2 = x(start), max(x(end), x(start) + 4)
             color = COLORS[p["nature"]]
-            tip = f"{tr.title_of(p['planet'], p['point'], p['aspect'])}. {tr.period_line(p)}"
-            tab = tr.T.MARS_TITLE if mars else tr.T.YEAR_TITLE      # вкладка зі списком, де є текст цього транзиту
+            tip = f"{title(p['planet'], p['point'], p['aspect'])}. {line(p)}"
+            tab = titles.MARS_TITLE if mars else titles.YEAR_TITLE      # вкладка зі списком, де є текст цього транзиту
             key = tr.period_key(p)
             pair = (p["planet"], p["point"], p["aspect"])
             if pair in today_pairs and tr.is_active(p, day):   # у списку тут лише дати — текст у «Небі на обрану дату»
-                tab, key = tr.T.TODAY_TITLE, tr.today_key(*pair)     # (15.12.2026, прохання користувачки)
+                tab, key = titles.TODAY_TITLE, tr.today_key(*pair)     # (15.12.2026, прохання користувачки)
             out.append(f'<g class="bar" data-aspect="{p["aspect"]}" data-key="{e(key)}" '
                        f'data-tab="{e(tab)}" style="--row:{n}"><title>{e(tip)}</title>'
                        f'<rect x="{x1:.1f}" y="{mid - BAR_H / 2}" width="{x2 - x1:.1f}" height="{BAR_H}" '
@@ -121,6 +133,6 @@ def timeline_svg(periods, day, mars=False, today_pairs=()):
     out.append(f'<line x1="{LABEL_W}" y1="{TOP - 6}" x2="{LABEL_W}" y2="{height - 8}" stroke="{INK}" '
                f'stroke-width="1.5" stroke-dasharray="3 3"/>'
                f'<text x="{LABEL_W - 4}" y="{TOP - 10}" font-size="11" fill="{INK}" text-anchor="end">'
-               f'{day.day} {MONTHS_SHORT[day.month - 1]}</text>')
+               f'{(months[day.month - 1] + " " + str(day.day)) if en else f"{day.day} {months[day.month - 1]}"}</text>')
     out.append("</svg>")
     return "".join(out)

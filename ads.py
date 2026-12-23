@@ -56,12 +56,13 @@ def head_html():
             f"s.src='{src}';document.head.appendChild(s);}})();</script>")
 
 
-def slot_html():
+def slot_html(label=None):
     """Рекламний блок унизу сторінки (якщо задано номер блоку). У вікні застосунку прихований стилями й не запитується."""
     s = slot()
     if not s:
         return ""
-    return (f'<aside class="ad-slot" aria-label="{LABEL}"><p class="ad-label">{LABEL}</p>'
+    label = html.escape(label or LABEL)
+    return (f'<aside class="ad-slot" aria-label="{label}"><p class="ad-label">{label}</p>'
             f'<ins class="adsbygoogle" style="display:block" data-ad-client="{html.escape(client())}" '
             f'data-ad-slot="{s}" data-ad-format="auto" data-full-width-responsive="true"></ins>'
             "<script>if(!document.documentElement.classList.contains('nc-embed'))"

@@ -29,13 +29,19 @@ def _is_cyrillic(text):
 
 def city_name(city, query=""):
     """Назва міста для показу: як її ввели кирилицею, якщо вона точно є серед назв цього міста."""
+    import i18n
     q = (query or "").strip()
+    if i18n.en():                       # англійська версія (21.12.2026): назва з бази, латиницею
+        return city["name"]
     if q and _is_cyrillic(q) and q.lower() in (a.lower() for a in city.get("alt", [])):
         return q[0].upper() + q[1:]
     return city["name"]
 
 
 def country_name(city):
+    import i18n
+    if i18n.en():                       # англійською — назва країни з бази (вона англійська)
+        return city.get("country", "") or city.get("cc", "")
     return COUNTRY_UK.get(city.get("cc"), city.get("country", ""))
 
 

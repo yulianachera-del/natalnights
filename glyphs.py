@@ -33,6 +33,30 @@ _PATTERN = re.compile(rf"(?<![{_LETTER}])(" + "|".join(sorted(map(re.escape, _WO
                       + rf")(?![{_LETTER}])")
 _GLYPHS = set(PLANET.values()) | set(SIGN.values())
 
+# Англійською (22.12.2026, звірка PDF і застосунку обома мовами): заголовки en_* уже англійські — ті самі значки
+# біля англійських назв. «Full Moon», «balsamic Moon», «Moon phase» — фаза, не планета (українською «Повня» значка теж не має).
+EN_PLANET = {"Sun": "Sun", "Moon": "Moon", "Mercury": "Mercury", "Venus": "Venus", "Mars": "Mars",
+             "Jupiter": "Jupiter", "Saturn": "Saturn", "Uranus": "Uranus", "Neptune": "Neptune", "Pluto": "Pluto",
+             "Mean_North_Lunar_Node": "North Node", "Chiron": "Chiron", "Mean_Lilith": "Lilith"}
+EN_SIGN = {"Ari": "Aries", "Tau": "Taurus", "Gem": "Gemini", "Can": "Cancer", "Leo": "Leo", "Vir": "Virgo",
+           "Lib": "Libra", "Sco": "Scorpio", "Sag": "Sagittarius", "Cap": "Capricorn", "Aqu": "Aquarius",
+           "Pis": "Pisces"}
+_WORDS_EN = dict(_WORDS)
+_WORDS_EN.update({name: PLANET[p] for p, name in EN_PLANET.items()})
+_WORDS_EN.update({name: SIGN[s] for s, name in EN_SIGN.items()})
+_PHASE = "".join(f"(?<!{w} )" for w in ("Full", "full", "New", "new", "balsamic", "crescent", "gibbous", "quarter"))
+_PATTERN_EN = re.compile(rf"(?<![{_LETTER}]){_PHASE}("
+                         + "|".join(sorted(map(re.escape, _WORDS_EN), key=len, reverse=True))
+                         + rf")(?![{_LETTER}])(?! phase)")       # «Moon phase» — фаза, як «Місячна фаза»
+
+
+def _rules(en=None):
+    """Українські назви завжди; англійські — коли відкрито англійську версію (en=None — за мовою сторінки)."""
+    if en is None:
+        import i18n
+        en = i18n.en()
+    return (_PATTERN_EN, _WORDS_EN) if en else (_PATTERN, _WORDS)
+
 
 def g(symbol):
     return symbol + TEXT
@@ -43,15 +67,17 @@ def planet(key):
     return g(PLANET[key]) if key in PLANET else ""
 
 
-def decorate(title):
+def decorate(title, en=None):
     """«Сонце у Близнюках, 8-й дім» → «☉︎ Сонце у ♊︎ Близнюках, 8-й дім»."""
-    return _PATTERN.sub(lambda m: f"{g(_WORDS[m.group(1)])} {m.group(1)}", title)
+    pattern, words = _rules(en)
+    return pattern.sub(lambda m: f"{g(words[m.group(1)])} {m.group(1)}", title)
 
 
-def decorate_html(title):
+def decorate_html(title, en=None):
     """Те саме для HTML: значок у власному <span>, щоб узяти для нього символьний шрифт."""
-    return _PATTERN.sub(lambda m: f'<span class="glyph">{g(_WORDS[m.group(1)])}</span> {m.group(1)}',
-                        html.escape(title))
+    pattern, words = _rules(en)
+    return pattern.sub(lambda m: f'<span class="glyph">{g(words[m.group(1)])}</span> {m.group(1)}',
+                       html.escape(title))
 
 
 def plain(text):

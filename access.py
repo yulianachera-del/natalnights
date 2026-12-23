@@ -82,7 +82,11 @@ def free_year(yr):
     if yr is None:
         return None
     import texts_year as TY
+    if yr.get("en"):                                  # англійською (22.12.2026) — англійські тексти замка
+        import texts_year_en as TY
     out = {k: v for k, v in yr.items() if k in YEAR_KEYS}
+    if yr.get("en"):
+        out["en"] = True              # позначка мови лише в англійського огляду
     out.update({"free": True, "intro": TY.INTRO, "lock": TY.LOCK, "sample": yr["sample"],
                 "months": [{k: v for k, v in m.items() if k in YEAR_MONTH_KEYS} for m in yr["months"]]})
     return out

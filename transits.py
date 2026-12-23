@@ -381,6 +381,24 @@ def step_sentence(planet, nature, used):
     return options[0][1] + "."      # усі кроки вже були: краще повтор, ніж нічого
 
 
+def main_step(planet, nature, used, mem, spare=True):
+    """Головна порада пункту (правка користувачки 22.12.2026: у списку Марса одна порада стояла до 20 разів).
+    Поки є нова для цієї планети й характеру — вона. Коли всі вже були: якщо в пункті є порада до найближчої дати
+    (spare=False), головної немає — конкретна порада вже є; інакше — найрідше вжита, а не щоразу перша."""
+    options = [(planet, step) for step in T.TRANSIT_STEP[planet][nature]]
+    options += [("spare", step) for step in T.TRANSIT_STEP_SPARE[nature]]
+    for who, step in options:
+        if (who, nature, step) not in used:
+            used.add((who, nature, step))
+            mem["main step", step] += 1
+            return step + "."
+    if not spare:
+        return None
+    step = min((s for _, s in options), key=lambda s: mem["main step", s])
+    mem["main step", step] += 1
+    return step + "."
+
+
 def near_step(subject, point, nature, period, day, mem, used):
     """Порада до найближчої точної дати (від обраної дати й далі): конкретна дія для цієї точки в її домі —
     уперше в розділі (used) своя, далі чергуються поради того самого дому."""
@@ -402,10 +420,9 @@ def near_step(subject, point, nature, period, day, mem, used):
 def concrete(subject, planet, point, nature, used, memory, period=None, **extra):
     """Тлумачення й поради пункту: (абзаци, режими, поради); поради — головна й біля найближчої точної дати."""
     parts, modes = story(subject, planet, point, nature, memory, period=period, **extra)
-    steps = [(TA.STEP_MAIN, step_sentence(planet, nature, used))]
     near = near_step(subject, point, nature, period, extra.get("day"), memory.mem, used)
-    if near:
-        steps.append(near)
+    main = main_step(planet, nature, used, memory.mem, spare=near is None)
+    steps = ([(TA.STEP_MAIN, main)] if main else []) + ([near] if near else [])
     return parts, modes, [(k, it.euphony(v)) for k, v in steps]
 
 

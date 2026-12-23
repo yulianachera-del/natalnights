@@ -29,6 +29,7 @@ import brand
 import emblems
 import glyphs
 import natal_core as nc
+import notime
 from interpret import ELEMENT
 
 FORMATS = {"post": (1080, 1350), "story": (1080, 1920)}        # допис 4:5 і сторіз 9:16
@@ -60,6 +61,7 @@ ELEMENT_WORD = {"вогонь": "вогню", "земля": "землі", "по�
 TITLE = "Портрет карти"
 LEAD = "Переважає стихія {element}"
 LEAD_EVEN = "Стихії розподілені рівно"
+LEAD_NO_TIME = "Час народження невідомий"
 SUPPORTS_TITLE = "Три опори"
 CALL = "Побудуйте свою карту"
 
@@ -243,11 +245,12 @@ def constellation_svg(sign, theme, color, size=150):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">{"".join(out)}</svg>'
 
 
-def wheel_svg(subject, theme, color, element=None, bright=()):
+def wheel_svg(subject, theme, color, element=None, bright=(), houses=True, aspects=None):
     """Колесо: Асцендент ліворуч, знаки, куспіди, 10 планет і основні аспекти між ними.
-    bright — знаки Сонця, Місяця й асцендента: біля їхніх значків сяють «іскри»."""
+    bright — знаки Сонця, Місяця й асцендента: біля їхніх значків сяють «іскри».
+    houses=False — без куспідів, ASC і MC (0° Овна ліворуч); aspects — готовий список замість усіх аспектів карти."""
     p = PALETTE[theme]
-    asc = subject.ascendant.abs_pos
+    asc = subject.ascendant.abs_pos if houses else 0.0
 
     def ang(lon):                     # екранний кут: Асцендент — ліворуч (180°), зодіак — проти годинникової
         return 180 + (lon - asc)
@@ -276,19 +279,19 @@ def wheel_svg(subject, theme, color, element=None, bright=()):
         if sign in bright:                    # знак світила чи асцендента — «іскра» поруч зі значком
             sx, sy = _point(ang(start + 25), 466)
             out.append(_sparkle(sx, sy, 13, p["ink"] if theme == "dark" else color))
-    for n, attr in enumerate(nc.HOUSE_ATTRS, start=1):       # куспіди домів (від бібліотеки)
+    for n, attr in enumerate(nc.HOUSE_ATTRS if houses else [], start=1):       # куспіди домів (від бібліотеки)
         lon = getattr(subject, f"{attr}_house").abs_pos
         bold = n in (1, 4, 7, 10)
         x1, y1 = _point(ang(lon), 300 if not bold else 150)
         x2, y2 = _point(ang(lon), 404)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
                    f'stroke="{p["brand"] if bold else p["line"]}" stroke-width="{3 if bold else 1.4}"/>')
-    for label, lon in (("ASC", asc), ("MC", subject.medium_coeli.abs_pos)):
+    for label, lon in ((("ASC", asc), ("MC", subject.medium_coeli.abs_pos)) if houses else ()):
         x, y = _point(ang(lon), 514)
         out.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="{p["brand"]}" font-size="26" font-weight="600" '
                    f'text-anchor="middle" dominant-baseline="central" class="m">{label}</text>')
     lons = {a: getattr(subject, a.lower()).abs_pos for a in TEN}
-    for a in nc.wheel_chart_data(subject).aspects:            # аспекти — ті самі, що на колі застосунку
+    for a in (nc.wheel_chart_data(subject).aspects if aspects is None else aspects):            # аспекти — ті самі, що на колі застосунку
         if a.p1_name in lons and a.p2_name in lons and a.aspect in HARD | SOFT:     # з'єднання видно й так
             x1, y1 = _point(ang(lons[a.p1_name]), 292)
             x2, y2 = _point(ang(lons[a.p2_name]), 292)
@@ -394,8 +397,14 @@ def float_words(words, zone_w, zone_h, wheel_d, story=False):
     return [(word, x, y, size, tilt) for _, word, x, y, size, tilt in sorted(placed)]
 
 
-def card_html(subject, portrait, name="", fmt="post", theme="dark"):
-    """HTML картинки точно розміру формату (рендерить html_to_png)."""
+def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
+    """HTML картинки точно розміру формату (рендерить html_to_png). lang="en" — написи з texts_share_en, а portrait —
+    англійський (en_portrait.data)."""
+    english = lang == "en"
+    if english:
+        import en_portrait
+        import texts_library_en as L
+        import texts_share_en as EN
     w, h = FORMATS[fmt]
     p = PALETTE[theme]
     element = element_of(portrait)
@@ -403,7 +412,17 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark"):
     e = html.escape
     story = fmt == "story"
     who = "" if (name or "").strip() in NO_NAME else name.strip()
-    lead = LEAD.format(element=ELEMENT_WORD[element]) if element else LEAD_EVEN
+    title, supports_title, call = ((EN.TITLE, EN.SUPPORTS_TITLE, EN.CALL) if english
+                                   else (TITLE, SUPPORTS_TITLE, CALL))
+    if element:
+        lead = EN.LEAD.format(element=EN.ELEMENT_WORD[element]) if english else LEAD.format(element=ELEMENT_WORD[element])
+    else:
+        # без стихій (планета того дня змінила знак) не кажемо «в рівновазі»: їх просто не пораховано
+        even, unknown = (EN.LEAD_EVEN, EN.LEAD_NO_TIME) if english else (LEAD_EVEN, LEAD_NO_TIME)
+        lead = even if portrait["elements"] else unknown
+    signs_name = L.SIGN_NAME if english else nc.SIGNS_UK
+    tagline = EN.TAGLINE if english else brand.BRAND_TAGLINE
+    wheel_alt = EN.WHEEL_ALT if english else "Колесо карти"
     lead_icons = f'<img src="{_uri(lead_svg(element, theme))}" alt="">'   # значок стихії; рівно — усі чотири
 
     signs = {}                                  # знак → позначки точок у ньому (Сонце й Місяць можуть збігтися)
@@ -412,7 +431,7 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark"):
     for k, (_, sign) in zip(("Sun", "Moon", "Ascendant"), portrait["big_three"]):
         signs.setdefault(sign, []).append(marks[k])
     sky = "".join(f'<div class="cst"><img src="{_uri(constellation_svg(sign, theme, color))}" alt="">'
-                  f'<div class="cn">{"".join(m)}<span>{e(nc.SIGNS_UK[sign])}</span></div></div>'
+                  f'<div class="cn">{"".join(m)}<span>{e(signs_name[sign])}</span></div></div>'
                   for sign, m in signs.items())
 
     supports = []
@@ -422,8 +441,8 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark"):
         badge = f'<i class="x">×{count}</i>' if count > 1 else ""
         supports.append(f'<div class="sup{" strong" if count > 1 else ""}"><div class="pic">'
                         f'{f"<img src={chr(34)}{_uri(pic)}{chr(34)}>" if pic else ""}</div>'
-                        f'<div><div class="sn">«{e(_cap(s.get("symbol") or ""))}»{badge}</div>'
-                        f'<div class="st">{_nobreak(e(_cap(s["text"])))}</div></div></div>')
+                        f'<div><div class="sn">{"“" if english else "«"}{e(en_portrait.symbol_name(s["symbol"]) if english else _cap(s.get("symbol") or ""))}{"”" if english else "»"}{badge}</div>'
+                        '</div></div>')     # опис опори прибрано (23.12.2026): на картинці він дрібний і не читається
 
     wheel = 740 if story else 540
     zone_w, zone_h = 952, (wheel + 250 if story else wheel + 160)
@@ -467,7 +486,7 @@ h1{{font-size:{72 if story else 58}px;font-weight:700;line-height:1.05;margin-to
 .pic{{flex:0 0 auto;width:{70 if story else 66}px;height:{70 if story else 66}px;border-radius:50%;border:2px solid {color};display:flex;align-items:center;justify-content:center;background:{color}1f}}
 .strong .pic{{box-shadow:0 0 0 4px {p['bg']},0 0 0 7px {color}}}
 .pic img{{width:{60 if story else 48}px;height:{60 if story else 48}px}}
-.sn{{font-size:{25 if story else 21}px;font-weight:600;line-height:1.15}}
+.sn{{font-size:{30 if story else 25}px;font-weight:600;line-height:1.15}}
 .x{{display:inline-block;margin-left:8px;padding:0 9px;border-radius:12px;background:{color};color:{p['bg2']};font-style:normal;font-size:.72em;font-weight:700;line-height:1.45;vertical-align:.12em}}
 .st{{font-size:{19 if story else 15}px;color:{p['text2']};line-height:1.3;margin-top:4px}}
 .foot{{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:23px;font-weight:500;color:{p['ink']};border-top:1.5px solid {color}77;padding-top:16px}}
@@ -476,17 +495,20 @@ h1{{font-size:{72 if story else 58}px;font-weight:700;line-height:1.05;margin-to
 """
     logo = brand.LOGO_SVG.replace("{c}", p["brand"])
     bright = tuple(signs)
-    return f"""<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><style>{css}</style></head><body>
+    info = notime.of(subject)                           # без часу народження — без домів, ASC і MC
+    wheel = wheel_svg(subject, theme, color, element, bright, houses=info is None,
+                      aspects=info["aspects"] if info else None)
+    return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><style>{css}</style></head><body>
 <div class="sky"></div><div class="wrap">
-<div class="top"><img src="{_uri(logo)}" alt=""><div><div class="bn">{e(brand.BRAND_NAME)}</div><div class="bt">{e(brand.BRAND_TAGLINE)}</div></div>
+<div class="top"><img src="{_uri(logo)}" alt=""><div><div class="bn">{e(brand.BRAND_NAME)}</div><div class="bt">{e(tagline)}</div></div>
 <img class="meter" src="{_uri(element_meter(portrait, theme))}" alt=""></div>
-<h1>{e(who) if who else TITLE}</h1>
-<div class="lead">{e((TITLE + " · ") if who else "")}{e(lead)}{lead_icons}</div>
-<div class="zone"><img class="wheel" src="{_uri(wheel_svg(subject, theme, color, element, bright))}" alt="Колесо карти">{words}</div>
+<h1>{e(who) if who else title}</h1>
+<div class="lead">{e((title + " · ") if who else "")}{e(lead)}{lead_icons}</div>
+<div class="zone"><img class="wheel" src="{_uri(wheel)}" alt="{wheel_alt}">{words}</div>
 <div class="skyrow">{sky}</div>
-<div class="label">{SUPPORTS_TITLE}</div>
+<div class="label">{supports_title}</div>
 <div class="sups">{''.join(supports)}</div>
-<div class="foot"><span>{e(CALL)}</span><b>{e(brand.BRAND_NAME)}</b></div>
+<div class="foot"><span>{e(call)}</span><b>{e(brand.BRAND_NAME)}</b></div>
 </div></body></html>"""
 
 
@@ -530,5 +552,5 @@ def html_to_png(page, fmt="post", timeout=60):
     raise ShareError("Браузер не створив картинку. Подробиці: " + " | ".join(problems))
 
 
-def card_png(subject, portrait, name="", fmt="post", theme="dark"):
-    return html_to_png(card_html(subject, portrait, name, fmt, theme), fmt)
+def card_png(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
+    return html_to_png(card_html(subject, portrait, name, fmt, theme, lang), fmt)

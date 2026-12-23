@@ -153,12 +153,24 @@ def phase_on(c, day):
 
 # --- показ: бічна панель і окремий крок -------------------------------------------------------------------------
 
+def _T(en=False):
+    """Тексти кроку: українські (texts_retro) або англійські (texts_retro_en, 22.12.2026) — ті самі імена."""
+    if en:
+        import texts_retro_en as T
+    else:
+        import texts_retro as T
+    return T
+
+
 STATION_SOON = 3               # розворот за стільки днів або ближче — окремий рядок
 HORIZON = 365
 
 
-def fmt_day(d, base=None):
-    """«11 грудня» — рік лише тоді, коли він інший, ніж у base."""
+def fmt_day(d, base=None, en=False):
+    """«11 грудня» — рік лише тоді, коли він інший, ніж у base. Англійською — «December 11», «December 11, 2027»."""
+    if en:
+        import texts_seo_en
+        return texts_seo_en.day_text(d, base.year if base is not None else None)
     from texts_transits import MONTHS_GEN
     text = f"{d.day} {MONTHS_GEN[d.month - 1]}"
     return text if base is not None and d.year == base.year else f"{text} {d.year}"
@@ -171,9 +183,16 @@ def local_time(moment):
         return (moment + dt.datetime.now().astimezone().utcoffset()).strftime("%H:%M")
 
 
-def duration(c):
-    """Тривалість ретроградності з дат бібліотеки: «3 тижні», «2,5 місяця», «5 місяців»."""
+def duration(c, en=False):
+    """Тривалість ретроградності з дат бібліотеки: «3 тижні», «2,5 місяця», «5 місяців» (англійською — «3 weeks»,
+    «2.5 months»)."""
     days = (c["sd"]["day"] - c["sr"]["day"]).days
+    if en:
+        if days < 45:
+            n = max(1, round(days / 7))
+            return f"{n} week" + ("" if n == 1 else "s")
+        half = round(days / 30.44 * 2) / 2
+        return f"{half:g} month" + ("" if half == 1 else "s")
     if days < 45:
         n = max(1, round(days / 7))
         return f"{n} " + ("тиждень" if n == 1 else "тижні" if n < 5 else "тижнів")
@@ -184,43 +203,50 @@ def duration(c):
     return f"{n} " + ("місяць" if n == 1 else "місяці" if n < 5 else "місяців")
 
 
-def house_line(natal, c):
-    import texts_retro as TR
-    from texts_figures import HOUSE_TOPIC
+def house_line(natal, c, en=False):
+    TR = _T(en)
+    if en:
+        from texts_base_en import HOUSE_TOPIC
+        from en_reading import nth
+    else:
+        from texts_figures import HOUSE_TOPIC
     houses = [h for h in c.get("houses") or [] if h]
     if natal is None or not houses:
         return ""
     if len(houses) == 1:
-        return TR.HOUSE_ONE.format(h=houses[0], topic=HOUSE_TOPIC[houses[0]])
-    names = ", ".join(f"{h}-й" for h in houses[:-1]) + f" і {houses[-1]}-й"
+        return TR.HOUSE_ONE.format(h=nth(houses[0]) if en else houses[0], topic=HOUSE_TOPIC[houses[0]])
+    if en:
+        names = ", ".join(nth(h) for h in houses[:-1]) + f" and {nth(houses[-1])}"
+    else:
+        names = ", ".join(f"{h}-й" for h in houses[:-1]) + f" і {houses[-1]}-й"
     return TR.HOUSE_MANY.format(houses=names, topics="; ".join(HOUSE_TOPIC[h] for h in houses))
 
 
-def station_line(c, day):
+def station_line(c, day, en=False):
     """Рядок про розворот, якщо він сьогодні або за STATION_SOON днів."""
-    import texts_retro as TR
+    TR = _T(en)
     p = c["planet"]
-    kw = {"pronoun": TR.PRONOUN.get(p, "він"), "themes": TR.THEMES[p]}
+    kw = {"pronoun": TR.PRONOUN.get(p, "він"), "themes": TR.THEMES[p], "name": TR.NAME[p]}
     for key, today, soon in (("sr", TR.SR_TODAY, TR.SR_SOON), ("sd", TR.SD_TODAY, TR.SD_SOON)):
         gap = (c[key]["day"] - day).days
         if gap == 0:
             return today.format(**kw)
         if 0 < gap <= STATION_SOON:
-            return soon.format(date=fmt_day(c[key]["day"], day), **kw)
+            return soon.format(date=fmt_day(c[key]["day"], day, en), **kw)
     return ""
 
 
-def advice(c):
-    import texts_retro as TR
+def advice(c, en=False):
+    TR = _T(en)
     p = c["planet"]
     return [f"**{TR.GOOD_LABEL}** {TR.GOOD[p]}", f"**{TR.CAREFUL_LABEL}** {TR.CAREFUL[p]}"]
 
 
-def sidebar(day=None, natal=None):
+def sidebar(day=None, natal=None, en=False):
     """Картка бічної панелі (markdown для sky_today.md_html): лише планети, ретроградні на цей день, з ритмом,
     розворотом, домом і порадами. Тінь, найближчі ретроградності й планети з прямим рухом — на кроці «Календар
     ретроградності» (рішення користувачки 09.12.2026; посилання додає app.py)."""
-    import texts_retro as TR
+    TR = _T(en)
     day = day or dt.date.today()
     cs = [c for c in cycles(day, day + dt.timedelta(days=1), natal) if c["planet"] in PERSONAL]
     now = sorted((c for c in cs if c["sr"]["day"] <= day < c["sd"]["day"]), key=lambda c: c["sd"]["day"])
@@ -229,22 +255,23 @@ def sidebar(day=None, natal=None):
         out.append(TR.NONE_NOW)
     for c in now:
         p = c["planet"]
-        lines = [f"℞ **{TR.NAME[p]} — до {fmt_day(c['sd']['day'], day)}.**", TR.FREQ[p].format(dur=duration(c))]
-        lines += [x for x in (station_line(c, day), house_line(natal, c)) if x]
+        lines = [f"℞ **" + TR.UNTIL.format(name=TR.NAME[p], date=fmt_day(c['sd']['day'], day, en)) + "**",
+                 TR.FREQ[p].format(dur=duration(c, en))]
+        lines += [x for x in (station_line(c, day, en), house_line(natal, c, en)) if x]
         out.append("\n".join(lines))         # рядки одного абзацу; md_html розділяє абзаци лише порожнім рядком
-        out.extend(advice(c))
+        out.extend(advice(c, en))
     return "\n\n".join(out)
 
 
-def state_on(c, day):
+def state_on(c, day, en=False):
     """«ретроградний (до 1 квітня)» тощо на день day, або ''."""
-    import texts_retro as TR
+    TR = _T(en)
     phase = phase_on(c, day)
     if phase is None:
         return ""
     until = {"pre": c["sr"]["day"], "retro": c["sd"]["day"], "post": c["post"]["day"]}[phase]
     template = (TR.STATE_FEM if c["planet"] == "Venus" else {}).get(phase, TR.STATE[phase])
-    return template.format(date=fmt_day(until, day))
+    return template.format(date=fmt_day(until, day, en))
 
 
 def card_key(c):
@@ -252,51 +279,60 @@ def card_key(c):
     return f"retro-{c['planet']}-{c['sr']['day'].isoformat()}"
 
 
-def _go(key, inner, cls="", title=""):
+def _go(key, inner, cls="", title="", en=False):
     """Посилання на картку циклу на тій самій сторінці (cards.LINK_SCRIPT гортає й підсвічує, 15.12.2026)."""
     import html as H
-    import texts_retro as TR
+    TR = _T(en)
     tip = f' title="{H.escape(title)}"' if title else ""
     return (f'<a class="nc-link nc-rt-go{cls}" href="#" data-nc-step="{H.escape(TR.TITLE)}" '
             f'data-nc-to="{H.escape(key)}"{tip}>{inner}</a>')
 
 
-def page(day, natal=None):
-    """Дані кроку «Календар ретроградності»: {"start", "end", "cycles", "now": [(планета, стан)], "items"}."""
-    import texts_retro as TR
+def page(day, natal=None, en=False):
+    """Дані кроку «Календар ретроградності»: {"start", "end", "cycles", "now": [(планета, стан)], "items", "en"}.
+    en=True — тексти англійською (texts_retro_en), розрахунок той самий."""
+    TR = _T(en)
     end = day + dt.timedelta(days=HORIZON)
     cs = cycles(day, end, natal)
-    now = [(c["planet"], state_on(c, day)) for c in sorted(cs, key=lambda c: PLANETS.index(c["planet"]))
-           if state_on(c, day)]
-    now_keys = {c["planet"]: card_key(c) for c in cs if state_on(c, day)}     # «На обрану дату» → картка циклу
+    now = [(c["planet"], state_on(c, day, en)) for c in sorted(cs, key=lambda c: PLANETS.index(c["planet"]))
+           if state_on(c, day, en)]
+    now_keys = {c["planet"]: card_key(c) for c in cs if state_on(c, day, en)}     # «На обрану дату» → картка циклу
     items, first, last = [], {}, {}     # перший цикл планети на сторінці: ритм і поради — лише там, далі — посилання
     for c in sorted(cs, key=lambda c: (c["pre"]["moment"], PLANETS.index(c["planet"]))):
         p, name = c["planet"], TR.NAME[c["planet"]]
         earlier = first.setdefault(p, c)
         prev = last.get(p, c)          # посилання — на попередній цикл цієї планети, тож речення не повторюються
         last[p] = c
-        rows = [TR.ROW_PRE.format(date=fmt_day(c["pre"]["day"]), name=name,
-                                  pos=nc.fmt_pos(c["sd"]["sign"], c["sd"]["pos"])),
-                TR.ROW_SR.format(date=fmt_day(c["sr"]["day"]), time=local_time(c["sr"]["moment"]),
-                                 pos=nc.fmt_pos(c["sr"]["sign"], c["sr"]["pos"])),
-                TR.ROW_SD.format(date=fmt_day(c["sd"]["day"]), time=local_time(c["sd"]["moment"]),
-                                 pos=nc.fmt_pos(c["sd"]["sign"], c["sd"]["pos"])),
-                TR.ROW_POST.format(date=fmt_day(c["post"]["day"]), name=name,
-                                   pos=nc.fmt_pos(c["sr"]["sign"], c["sr"]["pos"]))]
-        text = [TR.FREQ[p].format(dur=duration(c))] if earlier is c else []
-        text += [x for x in (station_line(c, day), house_line(natal, c)) if x]
-        tips = advice(c) if earlier is c else [TR.SAME_ADVICE.format(date=fmt_day(prev["sr"]["day"]))]
-        items.append({"planet": p, "cycle": c, "title": TR.CYCLE_TITLE.format(name=name, sr=fmt_day(c["sr"]["day"]),
-                                                                              sd=fmt_day(c["sd"]["day"])),
-                      "state": state_on(c, day), "past": c["post"]["day"] < day, "rows": rows, "text": text,
+        rows = [TR.ROW_PRE.format(date=fmt_day(c["pre"]["day"], en=en), name=name,
+                                  pos=_pos(en, c["sd"]["sign"], c["sd"]["pos"])),
+                TR.ROW_SR.format(date=fmt_day(c["sr"]["day"], en=en), time=local_time(c["sr"]["moment"]),
+                                 pos=_pos(en, c["sr"]["sign"], c["sr"]["pos"])),
+                TR.ROW_SD.format(date=fmt_day(c["sd"]["day"], en=en), time=local_time(c["sd"]["moment"]),
+                                 pos=_pos(en, c["sd"]["sign"], c["sd"]["pos"])),
+                TR.ROW_POST.format(date=fmt_day(c["post"]["day"], en=en), name=name,
+                                   pos=_pos(en, c["sr"]["sign"], c["sr"]["pos"]))]
+        text = [TR.FREQ[p].format(dur=duration(c, en))] if earlier is c else []
+        text += [x for x in (station_line(c, day, en), house_line(natal, c, en)) if x]
+        tips = advice(c, en) if earlier is c else [TR.SAME_ADVICE.format(date=fmt_day(prev["sr"]["day"], en=en))]
+        items.append({"planet": p, "cycle": c, "title": TR.CYCLE_TITLE.format(name=name, sr=fmt_day(c["sr"]["day"], en=en),
+                                                                              sd=fmt_day(c["sd"]["day"], en=en)),
+                      "state": state_on(c, day, en), "past": c["post"]["day"] < day, "rows": rows, "text": text,
                       "advice": tips})
-    return {"start": day, "end": end, "cycles": cs, "now": now, "now_keys": now_keys, "items": items}
+    return {"start": day, "end": end, "cycles": cs, "now": now, "now_keys": now_keys, "items": items, "en": en}
+
+
+def _pos(en, sign, pos):
+    """«18°29′ Водолій» / «18°29′ Aquarius»."""
+    if not en:
+        return nc.fmt_pos(sign, pos)
+    import texts_library_en as L
+    return nc.fmt_pos(sign, pos).rsplit(" ", 1)[0] + " " + L.SIGN_NAME[sign]
 
 
 def search_section(data):
     """Картки циклів як розділ для пошуку й «Обраного» (10.12.2026, прохання користувачки): назва — та сама, що на
     картці, тексти — ритм, розворот, дім і поради (у минулих циклах порад на сторінці немає — і тут немає)."""
-    import texts_retro as TR
+    TR = _T(data.get("en"))
     items = [{"title": it["title"], "paragraphs": list(it["text"]) + ([] if it["past"] else list(it["advice"]))}
              for it in data["items"]]
     return {"title": TR.CYCLES_TITLE, "items": items}
@@ -309,8 +345,12 @@ def page_html(data, today=None, stars=None):
     import html as H
     import favorites
     import cards
-    import texts_retro as TR
-    from texts_year import MONTHS
+    en = data.get("en", False)
+    TR = _T(en)
+    if en:
+        from texts_seo_en import MONTHS_NOM as MONTHS
+    else:
+        from texts_year import MONTHS
     section = search_section(data)
     uids = favorites.section_uids(section["title"], section["items"])
     start, end = data["start"], data["end"]
@@ -325,11 +365,11 @@ def page_html(data, today=None, stars=None):
 
     out = [f'<div class="nc-rt">']
     # що зараз
-    out.append(f'<h3 class="nc-rt-h">{H.escape(TR.NOW_TITLE)}: {H.escape(fmt_day(start))}</h3>')
+    out.append(f'<h3 class="nc-rt-h">{H.escape(TR.NOW_TITLE)}: {H.escape(fmt_day(start, en=en))}</h3>')
     if data["now"]:
         keys = data.get("now_keys", {})
         out.append('<ul class="nc-rt-now">' + "".join(
-            "<li>" + (_go(keys[p], f"<b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}", title=TR.GO_HINT)
+            "<li>" + (_go(keys[p], f"<b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}", title=TR.GO_HINT, en=en)
                       if p in keys else f"<b>{H.escape(TR.NAME[p])}</b> — {H.escape(s)}") + "</li>"
             for p, s in data["now"]) + "</ul>")
     else:
@@ -337,7 +377,7 @@ def page_html(data, today=None, stars=None):
     # смуга
     out.append(f'<h3 class="nc-rt-h">{H.escape(TR.TIMELINE_TITLE)}</h3>')
     out.append('<div class="nc-rt-legend">' + "".join(f'<span><i class="nc-rt-{k}"></i>{H.escape(t)}</span>'
-                                                       for k, t in TR.LEGEND) + "<span><b>℞</b> / <b>D</b> — розвороти</span></div>")
+                                                       for k, t in TR.LEGEND) + f"<span><b>℞</b> / <b>D</b> — {H.escape(TR.STATIONS)}</span></div>")
     ticks, m = [], dt.date(start.year, start.month, 1)
     while m <= end:
         if m >= start and x(m) < 95:            # остання мітка біля краю не влазить
@@ -356,14 +396,14 @@ def page_html(data, today=None, stars=None):
                 if b < start or a > end:
                     continue
                 left, right = x(a), x(b)
-                tip = f"{TR.NAME[p]}: {dict(TR.LEGEND)[kind]}, {fmt_day(a)} — {fmt_day(b)}"
-                segs.append(_go(card_key(c), "", f" nc-rt-seg nc-rt-{kind}", tip + ". " + TR.GO_HINT)
+                tip = f"{TR.NAME[p]}: {dict(TR.LEGEND)[kind]}, {fmt_day(a, en=en)} — {fmt_day(b, en=en)}"
+                segs.append(_go(card_key(c), "", f" nc-rt-seg nc-rt-{kind}", tip + ". " + TR.GO_HINT, en=en)
                             .replace(">", f' style="left:{left:.2f}%;width:{max(right - left, .4):.2f}%" '
                                           f'aria-label="{H.escape(tip)}">', 1))
             for key, mark in (("sr", "℞"), ("sd", "D")):
                 d = c[key]["day"]
                 if start <= d <= end:
-                    segs.append(_go(card_key(c), mark, " nc-rt-st", fmt_day(d) + ". " + TR.GO_HINT)
+                    segs.append(_go(card_key(c), mark, " nc-rt-st", fmt_day(d, en=en) + ". " + TR.GO_HINT, en=en)
                                 .replace(">", f' style="left:{x(d):.2f}%">', 1))
         if today is not None and start <= today <= end:
             segs.append(f'<i class="nc-rt-today" style="left:{x(today):.2f}%"></i>')

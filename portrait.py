@@ -167,8 +167,12 @@ def portrait_html(data, title=True) -> str:
                                                                         else names[0])
         big_three = (f'<div style="font-weight:600;font-size:13px;margin:4px 0 2px;">{heading}</div>'
                      + big_three_html(data["big_three"], data.get("images")))
-    elements = _column("Стихії (10 планет)", [_bar(k, n, 10, ELEMENT_COLORS[k]) for k, n in data["elements"].items()])
-    modalities = _column("Хрести", [_bar(k, n, 10, MODALITY_COLORS[k]) for k, n in data["modalities"].items()])
+    # без часу народження планета, що того дня змінила знак, лишає стихії й хрести непорахованими: заголовків без смужок
+    # не показуємо
+    elements = (_column("Стихії (10 планет)", [_bar(k, n, 10, ELEMENT_COLORS[k]) for k, n in data["elements"].items()])
+                if data["elements"] else "")
+    modalities = (_column("Хрести", [_bar(k, n, 10, MODALITY_COLORS[k]) for k, n in data["modalities"].items()])
+                  if data["modalities"] else "")
     hemi = (_column("Півкулі", [_bar(label, data["hemispheres"][k], 10, HEMI_COLOR) for k, label in HEMI_LABELS])
             if data.get("hemispheres") else "")      # без часу народження півкуль немає (вони — за домами)
     return (f'<div style="font-family:\'Segoe UI\',Arial,sans-serif;color:{INK};border:1px solid {LINE};'

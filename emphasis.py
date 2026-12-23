@@ -50,7 +50,45 @@ _FACT = re.compile(r"\d[.,]?\d*\s*°|^\d|^Орбіс|\d+ планет|тісни
                    r"^До того ж \w+ управляє вашим роком|до того ж керує вашим роком|"
                    # «Прогресії» (07.12.2026): де й до коли прогресивний Місяць, яка фаза — факти; висновок «У результаті…»
                    r"^(?:З \d+ \w+ \d+ року|Від народження) прогресивний Місяць іде |^Це фаза \w+(?: \w+)?, (?:вона триває|у якій)|"
-                   r"^Повний цикл фаз триває")
+                   r"^Повний цикл фаз триває|"
+                   # «Quintiles and semi-sextiles» (21.12.2026): the aspect, the signs, the points' roles and houses are
+                   # facts; the conclusion starts with «So …»
+                   r"forms? a (?:quintile|semi-sextile)(?: in your chart| with [\w ]+)\.$|"
+                   r"^There's a (?:quintile|semi-sextile), an angle of|^Their signs(?: sit side by side|, \w+ and \w+,)|"
+                   r"^(?:The )?(?:Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Ascendant|MC) shows "
+                   r"(?:where|what|how) |^(?:A quintile (?:helps|is linked)|An angle like this|A semi-sextile (?:joins|shows))|"
+                   r"^[\w ]+ is in the \d+\w\w house, and [\w ]+ in the \d+\w\w\.$|are both in the \d+\w\w house\.$|"
+                   r"^(?:Other aspects|One more aspect) |^People born within |"
+                   # the extra circumstances of English transits (22.12.2026, en_links): the bridge and a bare link
+                   r"^Through your natal [\w ]+ this influence reaches|^The influence doesn't stop at one side of you|"
+                   r"^By touching your natal |^(?:In your birth chart|At the same time, since birth|Also, since birth) "
+                   r"[\w ]+ (?:is in harmony with|sits right next to|is in tension with) [\w ]+\.$|"
+                   # «Year by month» in English (22.12.2026): the house of a point, the state of the planets, the
+                   # solar-return links, lists and transitions are facts; the conclusion starts with «So / As a result /
+                   # This means that»
+                   r"^On (?:January|February|March|April|May|June|July|August|September|October|November|December) \d+|"
+                   r"^(?:Also this month|Still going|At the start of next month): |^You'll find each transit in detail|"
+                   r"^(?:Your \w+|Both points|It) (?:is|are|falls|fell|was) in your \d+\w\w house, so|"
+                   r"^Both points are in your \d+\w\w house, so|^This is also the house where the Ascendant|"
+                   r"^(?:Both \w+ and \w+|\w+) (?:were|was|will be) (?:right next to|in tension with|in harmony with)|"
+                   r"^For \w+ this isn't the first wave|^The previous such wave|^It will never reach an exact |"
+                   r"^(?:From \w+ \d+, the Sun|All month the Sun) |^(?:The MC shows|The Ascendant describes) |"
+                   r"^(?:Solar|Lunar) eclipses often |^A (?:solar|lunar) eclipse (?:is|often) |"
+                   r"^In \w+, no new long transit|\ball year, so|^This year (?:the solar return|your \w+) |"
+                   r"^This repeats a link from the solar return|^The solar return shows the same link|"
+                   r"(?:ruler of your year|rules your year), so|^On top of that, \w+ rules your year|"
+                   # «Progressions» in English (22.12.2026, en_progressions): where and until when the progressed Moon
+                   # is, the phase, the date of a change of sign — facts; the conclusion starts with «So / As a result /
+                   # That's why»
+                   r"^(?:Since \w+ \d+, \d+|Since your birth), your progressed Moon has been moving |"
+                   r"^The angle between the progressed Sun and Moon is now |^A full cycle of phases takes |"
+                   r"^Around \w+ \d+, \d+, (?:because of retrograde motion, )?your progressed |"
+                   r"^Around \w+ \d+, \d+, the [\w ]+ phase will begin|"
+                   # «Your month» (23.12.2026): the planet's house, the angle and the point's house are facts; the
+                   # conclusion is «That's why …», as «Тому …» in Ukrainian
+                   r"^(?:The )?(?:Sun|Mercury|Venus|Mars) is (?:still )?moving through your \d+\w\w house[,.]|"
+                   r"^On (?:this|the same) day,? (?:it|the Sun|Mercury|Venus|Mars) (?:also )?(?:makes|stands|joins|crosses) |"
+                   r"^In your birth chart [\w ]+ is in the \d+\w\w house, so this is about ")
 _ADVICE = re.compile(r"^(?:Корисно|Варто|Добрий час|Важливо|Підтримує|Зона росту|Водночас)|\bкорисно\b")
 _PERSONAL = re.compile(r"(?<!\w)(?:ви|вас|вам|вами|ваш\w*)(?!\w)", re.IGNORECASE)
 _CONCLUSION = re.compile(r"\b(?:тож|робить|ставить|головн\w*|найбільше)\b")
@@ -90,7 +128,7 @@ def kind(sentence):
 def score(sentence):
     s = sentence.strip()
     return (min(len(_PERSONAL.findall(s)), 3) + (1 if _CONCLUSION.search(s) else 0)
-            + (2 if _YEAR.search(s) else 0) + (3 if s.startswith(("Тому ", "Тому, ", "На практиці ", "У результаті ")) else 0) + (1 if _HOUSE_NOTE.match(s) else 0))
+            + (2 if _YEAR.search(s) else 0) + (3 if s.startswith(("Тому ", "Тому, ", "На практиці ", "У результаті ", "That's why ")) else 0) + (1 if _HOUSE_NOTE.match(s) else 0))
 
 
 def pick(parts):

@@ -305,11 +305,11 @@ def svg(name, size=64, color=ACCENT, soft=SOFT):
             f'{body}</svg>')
 
 
-def img(name, size=64, css_class="nc-emblem"):
+def img(name, size=64, css_class="nc-emblem", alt=None):
     """Малюнок як <img> з data-URI: так його не вирізає st.html, і він працює в PDF."""
     drawing = svg(name, size)
     if not drawing:
         return ""
     data = base64.b64encode(drawing.encode("utf-8")).decode("ascii")
     return (f'<img class="{css_class}" src="data:image/svg+xml;base64,{data}" width="{size}" height="{size}" '
-            f'alt="{html.escape(name)}">')
+            f'alt="{html.escape(name if alt is None else alt)}">')

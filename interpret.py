@@ -404,9 +404,14 @@ def point_sign(subject, name):
     return getattr(point, "sign", None)
 
 
-def signs_sentence(subject, p1, p2):
-    """Як кожна точка діє у своєму знаку. Повільні планети пропускаємо: їхній знак спільний для покоління."""
-    pts = [p for p in (p1, p2) if p not in SLOW and point_sign(subject, p) in SIGN_STYLE and p in FIG.ACT]
+def signs_sentence(subject, p1, p2, used=None):
+    """Як кожна точка діє у своєму знаку. Повільні планети пропускаємо: їхній знак спільний для покоління.
+    used — спільна множина розділу: точку, вже описану в попередньому аспекті, вдруге не описуємо (23.12.2026,
+    рішення користувачки: «Юпітер у Водолії діє…» стояло в чотирьох пунктах поспіль)."""
+    pts = [p for p in (p1, p2) if p not in SLOW and point_sign(subject, p) in SIGN_STYLE and p in FIG.ACT
+           and (used is None or ("sign", p) not in used)]
+    if used is not None:
+        used.update(("sign", p) for p in pts)
     if not pts:
         return ""
     signs = [point_sign(subject, p) for p in pts]
@@ -462,7 +467,7 @@ def aspect_details(a, subject=None, variant=0, used=None):
     parts = [aspect_text(p1, a.aspect, p2)]
     generation = {p1, p2} <= SLOW
     if subject is not None:
-        parts.append(signs_sentence(subject, p1, p2))
+        parts.append(signs_sentence(subject, p1, p2, used))
     places = places_sentence(a.aspect, p1, p2, point_house(subject, p1), point_house(subject, p2), variant)
     parts.append(places or FIG.ASPECT_HOW[a.aspect])
     if generation:
