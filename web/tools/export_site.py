@@ -20,37 +20,56 @@ sys.path.insert(0, str(ROOT))
 # файл без розширення: (модуль Python, мова). Назва файлу — назва модуля без «texts_» і «_en».
 MODULES = ["texts_seo", "texts_library", "texts_library_houses", "texts_library_house_signs", "texts_library_points",
            "texts_retro"]
-UK_ONLY = ["texts_core", "texts_points"]
+UK_ONLY = ["texts_points"]
 EN_ONLY = ["texts_signs_en"]
+# тексти тлумачень: ключі точок у них — як у розрахунку карти (sun, mean_node), а не як у Kerykeion
+READING_UK = ["texts_base", "texts_base_art", "texts_detail", "texts_figures", "texts_practice", "texts_core", "texts_big3",
+              "texts_big3_pairs", "texts_aspects", "texts_houses", "texts_houses_art", "texts_houses_chart", "texts_minor",
+              "texts_notime"]
+READING_EN = ["texts_base_en", "texts_big3_en", "texts_big3_pairs_en", "texts_planets_en", "texts_balance_en", "texts_aspects_en",
+              "texts_houses_en", "texts_minor_en", "texts_portrait_en", "texts_notime_en"]
 # службові таблиці старих тестів — на сайт не потрапляють
 SKIP = {"FRAGMENT_TABLES", "FRAGMENT_KEYS"}
 
 
-def plain(value, where):
+# у Python-версії стихії, хрести й гідності — українські слова; у новому сайті вони не залежать від мови
+WORD_KEYS = {"вогонь": "fire", "земля": "earth", "повітря": "air", "вода": "water",
+             "кардинальний": "cardinal", "фіксований": "fixed", "мутабельний": "mutable",
+             "обитель": "domicile", "екзальтація": "exaltation", "вигнання": "detriment", "падіння": "fall"}
+POINT_KEYS = {name: name.lower() for name in (
+    "Sun Moon Mercury Venus Mars Jupiter Saturn Uranus Neptune Pluto Chiron Mean_Lilith Ascendant Medium_Coeli "
+    "Descendant Imum_Coeli").split()} | {"Mean_North_Lunar_Node": "mean_node", "mean_north_lunar_node": "mean_node"}
+
+
+def plain(value, where, keys=WORD_KEYS):
     """Значення Python → те, що вміє JSON. Ключі-кортежі зливаються через «:», множини — у впорядкований список."""
-    if value is None or isinstance(value, (str, int, float, bool)):
+    if value is None or isinstance(value, (int, float, bool)):
+        return value
+    if isinstance(value, str):
+        for word, key in WORD_KEYS.items():
+            value = value.replace("{" + word + "}", "{" + key + "}")
         return value
     if isinstance(value, (list, tuple)):
-        return [plain(v, where) for v in value]
+        return [plain(v, where, keys) for v in value]
     if isinstance(value, (set, frozenset)):
-        return sorted(plain(v, where) for v in value)
+        return sorted(plain(v, where, keys) for v in value)
     if isinstance(value, dict):
         out = {}
         for k, v in value.items():
-            key = ":".join(map(str, k)) if isinstance(k, tuple) else str(k)
+            key = ":".join(str(keys.get(x, x)) for x in (k if isinstance(k, tuple) else (k,)))
             assert key not in out, f"{where}: два однакові ключі {key}"
-            out[key] = plain(v, where)
+            out[key] = plain(v, where, keys)
         return out
     raise TypeError(f"{where}: {type(value).__name__} не переноситься")
 
 
-def constants(module):
+def constants(module, keys=WORD_KEYS):
     import types
     out = {}
     for name, value in vars(module).items():
         if not name.isupper() or name.startswith("_") or name in SKIP or isinstance(value, (types.ModuleType,)):
             continue
-        out[name] = plain(value, f"{module.__name__}.{name}")
+        out[name] = plain(value, f"{module.__name__}.{name}", keys)
     return out
 
 
@@ -67,11 +86,71 @@ def names_uk():
             "PHASE_MOOD": sky_today.PHASE_MOOD, "MOON_MOOD": sky_today.MOON_MOOD, "COUNTRY": places.COUNTRY_UK}
 
 
+def emblems():
+    """Малюнки-символи й те, до чого вони належать: image — образ у тлумаченні, symbol — опора портрета."""
+    import chart_base as cb
+    import emblems as E
+    import texts_base as T
+    image = {**{f"sign:{s}": E.SIGN_PICTURE_OVERRIDE.get(s, E.key_of(name)) for s, name in T.SIGN_SYMBOL.items()},
+             **{f"angle:{k}": v for k, v in E.ANGLE_PICTURE.items()},
+             **{f"planet:{k}": v for k, v in E.DOMINANT_PICTURE.items()},
+             **{f"shape:{k}": E.key_of(v) for k, v in cb.SHAPE_SYMBOL.items()},
+             **E.PATTERN_PICTURE,
+             **{f"element:{k}": E.key_of(v) for k, v in cb.ELEMENT_SYMBOL.items()},
+             **{f"no-element:{k}": v for k, v in E.ELEMENT_MISSING_PICTURE.items()},
+             **{f"modality:{k}": v for k, v in E.MODALITY_PICTURE.items()},
+             **{f"hemisphere:{k}": E.key_of(v) for k, v in cb.HEMISPHERE_SYMBOL.items()},
+             **{f"phase:{n}": v for n, v in enumerate(E.LUNAR_PICTURE)},
+             "unaspected": "острів", "retro": "глибока річка", "stellium-house": "осередок сил", "ruler": "кермо",
+             **{f"{point}:{sign}": v for point, table in E.BIG3_PICTURE.items() for sign, v in table.items()}}
+    symbol = symbols()
+    assert all(E.key_of(v) for v in (*image.values(), *symbol.values()))
+    return {"draw": E.DRAW, "image": point_ids(image), "symbol": point_ids(symbol)}
+
+
+def point_ids(table):
+    return {":".join(WORD_KEYS.get(x, POINT_KEYS.get(x, x)) for x in k.split(":")): v for k, v in table.items()}
+
+
+def symbols():
+    """Символи опор портрета: що в карті → назва. Однакових назв немає, тож опори можна групувати за ключем."""
+    import chart_base as cb
+    import texts_base as T
+    symbol = {**{f"sign:{k}": v for k, v in T.SIGN_SYMBOL.items()},
+              **{f"planet:{k}": v for k, v in T.PLANET_ARCHETYPE.items()},
+              **{f"shape:{k}": v for k, v in cb.SHAPE_SYMBOL.items()},
+              **{f"element:{k}": v for k, v in cb.ELEMENT_SYMBOL.items()},
+              **{f"hemisphere:{k}": v for k, v in cb.HEMISPHERE_SYMBOL.items()},
+              "stellium-house": "осередок сил", "ruler": "кермо", "cross": "чотири вітри", "tsquare": "натягнутий лук",
+              "gtrine": "замкнене коло", "kite": "повітряний змій", "yod": "стрілка компаса", "reception": "двоє господарів",
+              "tight": "камертон", "no-element": "порожня клітинка", "singleton": "єдиний голос", "unaspected": "острів"}
+    assert len(set(symbol.values())) == len(symbol)
+    return symbol
+
+
+def portrait_words():
+    """Слова портрета англійською: у Python-версії їх знаходять за українськими."""
+    import en_portrait
+    import texts_base as T
+    import texts_portrait_en as P
+    words = {name: {k: [P.KEYWORD[w] for w in v] for k, v in getattr(T, name).items()}
+             for name in ("SIGN_KEYWORDS", "PLANET_KEYWORDS", "ELEMENT_KEYWORDS", "MODALITY_KEYWORDS")}
+    return plain({**words, "SYMBOL": point_ids({k: en_portrait.symbol_name(v) for k, v in symbols().items()})}, "portrait")
+
+
 def texts():
-    jobs = [("uk", m, m) for m in MODULES + UK_ONLY]
-    jobs += [("en", m, m + "_en") for m in MODULES] + [("en", m.removesuffix("_en"), m) for m in EN_ONLY]
+    jobs = [("uk", m, m) for m in MODULES + UK_ONLY + READING_UK]
+    jobs += [("en", m, m + "_en") for m in MODULES] + [("en", m.removesuffix("_en"), m) for m in EN_ONLY + READING_EN]
     for lang, name, module in jobs:
-        yield f"{lang}/{name.removeprefix('texts_')}.json", constants(importlib.import_module(module))
+        reading = module in READING_UK + READING_EN
+        data = constants(importlib.import_module(module), WORD_KEYS | POINT_KEYS if reading else WORD_KEYS)
+        if module == "texts_portrait_en":
+            data = {k: v for k, v in data.items() if k not in ("KEYWORD", "POINT_LABEL")} | portrait_words()
+        elif module == "texts_big3_en":         # сфери домів, як у таблиці домів англійської програми
+            data["HOUSE_TOPIC"] = {str(n): text for n, text in importlib.import_module("texts_app_en").HOUSE_TOPIC_EN.items()}
+        elif module == "texts_base":
+            data["SYMBOL"] = point_ids({k: v[0].upper() + v[1:] for k, v in symbols().items()})
+        yield f"{lang}/{name.removeprefix('texts_')}.json", data
     yield "uk/names.json", plain(names_uk(), "names")
     for lang, module in (("uk", "legal"), ("en", "legal_en")):
         yield f"{lang}/legal.json", plain(legal(importlib.import_module(module)), module)
@@ -179,6 +258,7 @@ def files():
         yield f"src/texts/{name}", as_json(data)
     yield "src/data/cities.json", as_json(cities())
     yield "src/data/places.json", as_json(places())
+    yield "src/data/emblems.json", as_json(emblems())
     yield "src/data/countries.json", as_json(countries())
     yield "src/data/time-history.json", as_json(time_history())
     yield "src/styles/theme.css", seo_site.theme_css().encode()

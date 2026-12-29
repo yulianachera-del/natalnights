@@ -7,7 +7,7 @@ const DAYS_IN_YEAR = 365.25;
 const toHalf = (x: number) => Math.round(x * 2) / 2;
 
 /** «один», «кілька», «багато»: 1 тиждень, 3 тижні, 5 тижнів. */
-function plural(n: number, one: string, few: string, many: string): string {
+export function plural(n: number, one: string, few: string, many: string): string {
   if (n % 10 === 1 && n % 100 !== 11) return one;
   return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
 }
@@ -17,7 +17,7 @@ export interface Words {
   day(date: Pick<Clock, 'day' | 'month' | 'year'>, year: number): string;
   /** «12° Лева» / «12° Leo»; градус відкидає частку. */
   place(longitude: number): string;
-  number(x: number): string;
+  number(x: number | string): string;
   /** Тривалість після «від» і «до». */
   span(days: number): string;
   years(years: number): string;

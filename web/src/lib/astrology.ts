@@ -28,17 +28,17 @@ const DOMICILE: Record<Classic, Sign[]> = {
 const EXALTATION: Record<Classic, Sign> = {
   Sun: 'Ari', Moon: 'Tau', Mercury: 'Vir', Venus: 'Pis', Mars: 'Cap', Jupiter: 'Can', Saturn: 'Lib',
 };
-export const DIGNITIES = ['обитель', 'екзальтація', 'вигнання', 'падіння'] as const;
+export const DIGNITIES = ['domicile', 'exaltation', 'detriment', 'fall'] as const;
 export type Dignity = (typeof DIGNITIES)[number];
 const isClassic = (planet: PlanetKey): planet is Classic => planet in DOMICILE;
 
 /** Гідність планети в знаку; є лише в семи класичних планет. */
 export function dignity(planet: PlanetKey, sign: Sign): Dignity | null {
   if (!isClassic(planet)) return null;
-  if (DOMICILE[planet].includes(sign)) return 'обитель';
-  if (EXALTATION[planet] === sign) return 'екзальтація';
-  if (DOMICILE[planet].includes(opposite(sign))) return 'вигнання';
-  return EXALTATION[planet] === opposite(sign) ? 'падіння' : null;
+  if (DOMICILE[planet].includes(sign)) return 'domicile';
+  if (EXALTATION[planet] === sign) return 'exaltation';
+  if (DOMICILE[planet].includes(opposite(sign))) return 'detriment';
+  return EXALTATION[planet] === opposite(sign) ? 'fall' : null;
 }
 export const hasDignities = isClassic;
 

@@ -79,16 +79,16 @@
  "HOUSE_LOC_LINK": "{nth} house",
  "CHART_NOTE": "In a real chart all of this works together: sign, house and the links to other planets. Build your own chart to read about your placement, not just a general description.",
  "DIGNITY_NAME": {
-  "обитель": "domicile — its own sign, where the planet acts freely and naturally",
-  "екзальтація": "exaltation — the planet is honored here, and its best qualities are amplified",
-  "вигнання": "detriment — the sign opposite its own, where the planet is ill at ease and has to make an effort",
-  "падіння": "fall — the sign opposite its exaltation, where the planet's strengths come out with more difficulty"
+  "domicile": "domicile — its own sign, where the planet acts freely and naturally",
+  "exaltation": "exaltation — the planet is honored here, and its best qualities are amplified",
+  "detriment": "detriment — the sign opposite its own, where the planet is ill at ease and has to make an effort",
+  "fall": "fall — the sign opposite its exaltation, where the planet's strengths come out with more difficulty"
  },
  "DIGNITY_LABEL": {
-  "обитель": "Domicile",
-  "екзальтація": "Exaltation",
-  "вигнання": "Detriment",
-  "падіння": "Fall"
+  "domicile": "Domicile",
+  "exaltation": "Exaltation",
+  "detriment": "Detriment",
+  "fall": "Fall"
  },
  "HOUSE_KIND": {
   "angular": "angular — planets here are at their strongest and most visible",

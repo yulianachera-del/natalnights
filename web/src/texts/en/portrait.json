@@ -1,0 +1,273 @@
+{
+ "TITLE": "Chart portrait",
+ "IMAGES": "If your chart were described in a few images, your vitality would be {sun}, your feelings {moon}, and you'd enter the world like {asc}.",
+ "IMAGES_TWO": "If your chart were described in a few images, your vitality would be {sun}, and your feelings {moon}.",
+ "IMAGES_SUN": "If your chart were described in an image, your vitality would be {image}.",
+ "IMAGES_MOON": "If your chart were described in an image, your feelings would be {image}.",
+ "PILLARS": "The most noticeable accents are {pillars}: these are the pillars of your personality, the things you can lean on; each is covered in detail in “Chart foundations”.",
+ "ELEMENT": "You have the most {name} ({n} of 10 planets): {short}.",
+ "ELEMENT_EVEN": "Your elements are spread evenly, with no sharp tilt: none of them drowns out the others.",
+ "MODALITY": "And the {adj} cross leads ({n} of 10): {short}.",
+ "MODALITY_EVEN": "Your crosses are in balance: you can start things, hold a course and adapt.",
+ "ELEMENT_SHORT": {
+  "fire": "you live by enthusiasm, action and belief in yourself",
+  "earth": "you lean on what's tangible — results, stability and concrete steps",
+  "air": "you live by thoughts, ideas and words",
+  "water": "you live by feelings, intuition and compassion"
+ },
+ "MODALITY_SHORT": {
+  "cardinal": "you start things easily and take the initiative",
+  "fixed": "you can hold a course and see things through",
+  "mutable": "you're flexible and adapt to change easily"
+ },
+ "SUPPORT_TWICE": "This image appears in your chart more than once, and so it sounds stronger.",
+ "KEYWORDS_TITLE": "Key traits of the portrait",
+ "KEYWORDS_NOTE": "The words heard most often in the main accents of your chart.",
+ "BIG_THREE": "Sun, Moon and Ascendant",
+ "BIG_THREE_TWO": "Sun and Moon",
+ "PILLARS_TITLE": "Pillars of your personality",
+ "ELEMENTS_TITLE": "Elements (10 planets)",
+ "MODALITIES_TITLE": "Crosses",
+ "HEMISPHERES_TITLE": "Hemispheres",
+ "ELEMENT_BAR": {
+  "fire": "fire",
+  "earth": "earth",
+  "air": "air",
+  "water": "water"
+ },
+ "MODALITY_BAR": {
+  "cardinal": "cardinal",
+  "fixed": "fixed",
+  "mutable": "mutable"
+ },
+ "HEMI_BAR": {
+  "above": "above the horizon",
+  "below": "below the horizon",
+  "east": "east: “on my own”",
+  "west": "west: “through others”"
+ },
+ "SYMBOL": {
+  "sign:Ari": "The Spark",
+  "sign:Tau": "The Oak",
+  "sign:Gem": "The Crossroads",
+  "sign:Can": "The Shell with a Pearl",
+  "sign:Leo": "The Sun on Stage",
+  "sign:Vir": "The Workshop",
+  "sign:Lib": "The Bridge",
+  "sign:Sco": "The Deep Well",
+  "sign:Sag": "The Arrow into the Sky",
+  "sign:Cap": "The Mountain",
+  "sign:Aqu": "The Web of Stars",
+  "sign:Pis": "The Ocean",
+  "planet:sun": "The Sovereign",
+  "planet:moon": "The Guardian",
+  "planet:mercury": "The Messenger",
+  "planet:venus": "The Artist",
+  "planet:mars": "The Warrior",
+  "planet:jupiter": "The Sage",
+  "planet:saturn": "The Architect",
+  "planet:uranus": "The Inventor",
+  "planet:neptune": "The Dreamer",
+  "planet:pluto": "The Alchemist",
+  "shape:bundle": "The Lens",
+  "shape:bowl": "The Bowl",
+  "shape:bucket": "The Bucket with a Handle",
+  "shape:locomotive": "The Locomotive",
+  "shape:seesaw": "The Seesaw",
+  "shape:splash": "The Starry Sky",
+  "element:fire": "The Campfire",
+  "element:earth": "Fertile Soil",
+  "element:air": "The Wind",
+  "element:water": "The Deep River",
+  "hemisphere:below": "Roots",
+  "hemisphere:above": "The Tall Treetop",
+  "hemisphere:east": "The Captain",
+  "hemisphere:west": "The Dance for Two",
+  "stellium-house": "The Powerhouse",
+  "ruler": "The Helm",
+  "cross": "The Four Winds",
+  "tsquare": "The Drawn Bow",
+  "gtrine": "The Closed Circle",
+  "kite": "The Kite",
+  "yod": "The Compass Needle",
+  "reception": "Two Hosts",
+  "tight": "The Tuning Fork",
+  "no-element": "The Empty Square",
+  "singleton": "The Lone Voice",
+  "unaspected": "The Island"
+ },
+ "SIGN_THEME": {
+  "Ari": "courage, initiative and the drive to be first",
+  "Tau": "stability, sensuality and material security",
+  "Gem": "the mind, communication, curiosity and movement",
+  "Can": "feelings, family, care and safety",
+  "Leo": "self-expression, creativity, dignity and generosity",
+  "Vir": "analysis, usefulness, order and improvement",
+  "Lib": "relationships, harmony, fairness and beauty",
+  "Sco": "depth, passion, strength and transformation",
+  "Sag": "the search for meaning, freedom, faith and a broad outlook",
+  "Cap": "responsibility, goals, discipline and achievement",
+  "Aqu": "independence, originality, ideas and community",
+  "Pis": "sensitivity, imagination, compassion and spirituality"
+ },
+ "ANGLE_ON": {
+  "ascendant": "on the Ascendant",
+  "descendant": "on the Descendant",
+  "medium_coeli": "on the MC",
+  "imum_coeli": "on the IC"
+ },
+ "P_STELLIUM": "a stellium {loc} ({theme})",
+ "P_STELLIUM_HOUSE": "a stellium in the {nth} house",
+ "P_ANGLE": "{name} {on} ({core})",
+ "P_RULER": "the chart ruler, {name}, in the {nth} house",
+ "P_DOMINANT": "the dominant planet, {name} ({core})",
+ "P_SHAPE_HANDLE": "{shape}, with {name} as the handle",
+ "P_CROSS": "a grand cross",
+ "P_TSQUARE": "a T-square with {name} at the apex",
+ "P_GTRINE": "a grand trine ({theme})",
+ "P_KITE": "a kite anchored by {names}",
+ "P_YOD": "a yod with {name} at the apex",
+ "P_RECEPTION": "a mutual reception between {a} and {b}",
+ "P_TIGHT": "an exact {label} between {a} and {b}",
+ "P_ELEMENT": "a predominance of {element}",
+ "P_ELEMENT_MISSING": "no planets in {element}",
+ "P_SINGLETON": "{name} as the lone voice of {element}",
+ "P_UNASPECTED": "{name} standing apart",
+ "J_STELLIUM": "stelliums {places}",
+ "J_STELLIUM_HOUSE": "stelliums in the {nths} houses",
+ "J_TSQUARE": "T-squares with {names} at the apex",
+ "J_TSQUARE_SAME": "{n} T-squares with {name} at the apex",
+ "J_YOD": "yods with {names} at the apex",
+ "J_YOD_SAME": "{n} yods with {name} at the apex",
+ "J_GTRINE": "{n} grand trines ({themes})",
+ "J_KITE": "{n} kites anchored by {names}",
+ "SIGN_KEYWORDS": {
+  "Ari": [
+   "courage",
+   "initiative",
+   "fire"
+  ],
+  "Tau": [
+   "stability",
+   "sensuality",
+   "persistence"
+  ],
+  "Gem": [
+   "curiosity",
+   "sociability",
+   "a flexible mind"
+  ],
+  "Can": [
+   "sensitivity",
+   "care",
+   "family-mindedness"
+  ],
+  "Leo": [
+   "self-expression",
+   "generosity",
+   "dignity"
+  ],
+  "Vir": [
+   "an analytical mind",
+   "practicality",
+   "conscientiousness"
+  ],
+  "Lib": [
+   "diplomacy",
+   "harmony",
+   "partnership"
+  ],
+  "Sco": [
+   "depth",
+   "passion",
+   "insight"
+  ],
+  "Sag": [
+   "optimism",
+   "freedom",
+   "a search for meaning"
+  ],
+  "Cap": [
+   "responsibility",
+   "purpose",
+   "endurance"
+  ],
+  "Aqu": [
+   "independence",
+   "originality",
+   "innovation"
+  ],
+  "Pis": [
+   "empathy",
+   "imagination",
+   "intuition"
+  ]
+ },
+ "PLANET_KEYWORDS": {
+  "sun": [
+   "will",
+   "vitality"
+  ],
+  "moon": [
+   "emotional warmth",
+   "tenderness"
+  ],
+  "mercury": [
+   "intellect",
+   "eloquence"
+  ],
+  "venus": [
+   "charm",
+   "a sense of beauty"
+  ],
+  "mars": [
+   "energy",
+   "decisiveness"
+  ],
+  "jupiter": [
+   "faith",
+   "breadth of vision"
+  ],
+  "saturn": [
+   "maturity",
+   "structure"
+  ],
+  "uranus": [
+   "a free spirit",
+   "unconventionality"
+  ],
+  "neptune": [
+   "inspiration",
+   "dreaminess"
+  ],
+  "pluto": [
+   "influence",
+   "deep change"
+  ]
+ },
+ "ELEMENT_KEYWORDS": {
+  "fire": [
+   "enthusiasm"
+  ],
+  "earth": [
+   "realism"
+  ],
+  "air": [
+   "intellectual curiosity"
+  ],
+  "water": [
+   "emotional depth"
+  ]
+ },
+ "MODALITY_KEYWORDS": {
+  "cardinal": [
+   "drive"
+  ],
+  "fixed": [
+   "steadiness"
+  ],
+  "mutable": [
+   "adaptability"
+  ]
+ }
+}

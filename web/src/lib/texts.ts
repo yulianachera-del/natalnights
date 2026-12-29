@@ -141,7 +141,7 @@ const uk: Texts = {
   labels: {
     language: 'Мова', breadcrumbs: 'Навігація', theme: 'Тема сайту', light: 'Світла тема', dark: 'Темна тема',
     faq: 'Часті запитання', ad: 'Реклама', traditionally: 'традиційно', inHouse: 'у {n}-му домі', houseLink: '{n}-му домі',
-    dignity: { обитель: 'Обитель', екзальтація: 'Екзальтація', вигнання: 'Вигнання', падіння: 'Падіння' },
+    dignity: { domicile: 'Обитель', exaltation: 'Екзальтація', detriment: 'Вигнання', fall: 'Падіння' },
   },
   pickLocalZone: false,
   zone: 'Europe/Kiev',
