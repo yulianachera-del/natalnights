@@ -36,5 +36,32 @@
   "balsamic Moon"
  ],
  "BALANCE_NOTE": "That day {name} changed sign, so the elements depend on the hour too. You'll find only the conclusions that hold for both signs; the element cards aren't shown, because they would mean picking one sign.",
- "CHART_LEAD": "The chart wheel and tables: where the planets are and the aspects between them. Without a birth time there are no houses."
+ "CHART_LEAD": "The chart wheel and tables: where the planets are and the aspects between them. Without a birth time there are no houses.",
+ "CHECKBOX": "I don't know my birth time",
+ "CHECKBOX_HELP": "Without a time, the Ascendant, MC and houses can't be found, so they won't be in the reading. Everything else is shown only if it's the same at any hour of that day or of the time range you choose below.",
+ "RANGE_LABEL": "Approximate birth time",
+ "RANGE_HELP": "If you know even roughly when you were born, choose a range. The narrower it is, the more of the Moon's aspects you'll see and the more often its sign is known. The Ascendant and houses stay unknown all the same: the Ascendant changes sign every hour or two.",
+ "RANGE_DAY": "I have no idea (the whole day)",
+ "RANGE_CUSTOM": "Another range",
+ "RANGE_BAD": "The end of the range must be later than the start. The range stays within one day: if you were born around midnight, choose a range up to 23:59 or from 00:00.",
+ "RANGE_PRESET": {
+  "night": "At night (00:00–05:59)",
+  "morning": "In the morning (06:00–11:59)",
+  "afternoon": "In the daytime (12:00–17:59)",
+  "evening": "In the evening (18:00–23:59)"
+ },
+ "RANGE_VALUE": "between {start} and {end}",
+ "HALF_UNKNOWN": "I don't know",
+ "HALF_HELP": "Even a rough answer (“in the morning”, “in the evening”) helps: then only one description is left.",
+ "UNKNOWN": "time unknown",
+ "BEFORE": "before {time}",
+ "AFTER": "after {time}",
+ "WHEEL_HINT": "Click a planet or an aspect line to open its text.",
+ "WHEEL_NOTE": "The wheel is drawn for {mid}: without houses, the Ascendant or MC. The Moon's place on it is approximate: over this range it travels {moon}.",
+ "SOLAR_LOCKED": "A solar return can't be calculated without an exact time of birth. The moment the Sun returns to its degree depends on the Sun's exact position at birth. Without the time, that moment shifts by as many hours as you don't know, and the Ascendant and houses of the year shift with it. Once you know the time, enter it under “✏️” and the solar return will become available.",
+ "RANGE_FROM": "From",
+ "RANGE_TO": "To (inclusive)",
+ "HALF_LABEL": "At {time} that day {gen} moved into another sign. When were you born?",
+ "HALF_BEFORE": "Before {time} ({body} {loc})",
+ "HALF_AFTER": "After {time} ({body} {loc})"
 }

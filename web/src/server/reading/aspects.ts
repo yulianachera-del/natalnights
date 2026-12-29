@@ -38,10 +38,11 @@ export function signsSentence({ points }: NatalView, keys: ChartKey[], { t: { ba
 export const aspectTitle = (x: Aspect, orb: string, { t: { aspects: T }, short }: Voice) =>
   fill(T.ITEM_TITLE, { p1: short(x.a), label: major(T.LABEL, x), p2: short(x.b), orb });
 
-function aspectItems(view: NatalView, say: Voice): ReadingItem[] {
+const tightest = ({ majors }: NatalView) =>
+  majors.filter(({ a, b }) => !isMirror(a) && !isMirror(b) && !(a === 'ascendant' && b === 'medium_coeli')).sort((x, y) => x.orb - y.orb).slice(0, MAX_ITEMS);
+
+export function aspectItems(view: NatalView, chosen: Aspect[], say: Voice): ReadingItem[] {
   const { t: { aspects: T, base }, nth, short, tenths, why } = say;
-  const chosen = view.majors.filter(({ a, b }) => !isMirror(a) && !isMirror(b) && !(a === 'ascendant' && b === 'medium_coeli'))
-    .sort((x, y) => x.orb - y.orb).slice(0, MAX_ITEMS);
   const seen = new Map<string, number>();
   const toldSigns = new Set<ChartKey>();
   const usedSteps = new Set<string>();
@@ -92,5 +93,5 @@ function aspectItems(view: NatalView, say: Voice): ReadingItem[] {
 
 export function aspectsSection(view: NatalView, say: Voice): ReadingSection {
   const { aspects: T } = say.t;
-  return { key: 'aspects', title: T.TITLE, intro: fill(T.INTRO, { n: MAX_ITEMS }), items: aspectItems(view, say), showFirst: 6, minor: minorSection(view, say) };
+  return { key: 'aspects', title: T.TITLE, intro: fill(T.INTRO, { n: MAX_ITEMS }), items: aspectItems(view, tightest(view), say), showFirst: 6, minor: minorSection(view, say) };
 }

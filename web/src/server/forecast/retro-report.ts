@@ -11,7 +11,7 @@ import { recent } from '../recent.ts';
 import { type Voice, voice } from './say.ts';
 import type { RetroCalendar, RetroItem } from './types.ts';
 
-const HORIZON = 365;
+export const HORIZON = 365;
 /** За скільки днів попереджаємо про розворот. */
 const SOON = 3;
 const PERSONAL: readonly RetroPlanet[] = RETRO_PLANETS.slice(0, 5);

@@ -16,7 +16,7 @@ type Pair = [CorePoint, CorePoint];
 const isAngle = (p: CorePoint): p is 'ascendant' | 'medium_coeli' => p === 'ascendant' || p === 'medium_coeli';
 const isShared = (p: CorePoint) => p === 'jupiter' || p === 'saturn' || isOuter(p);
 
-export function minorSection(view: NatalView, say: Voice): ReadingSection<MinorItem> {
+export function minorItems(view: NatalView, chosen: Aspect[], say: Voice): MinorItem[] {
   const { t: { minor: T, aspects }, loc, nom, nth, mid, start, short, why } = say;
   const majors = coreAspects(view).sort((x, y) => x.orb - y.orb);
   const signOf = (p: CorePoint) => view.points[p]!.sign;
@@ -108,7 +108,7 @@ export function minorSection(view: NatalView, say: Voice): ReadingSection<MinorI
     return steps;
   }
 
-  const items = view.minors.slice(0, MAX_ITEMS).map((x: Aspect): MinorItem => {
+  return chosen.map((x) => {
     const pair = ([x.a, x.b] as Pair).sort(byCore);
     const kind = x.aspect as Kind;
     const slow = pair.every(isOuter);
@@ -128,5 +128,10 @@ export function minorSection(view: NatalView, say: Voice): ReadingSection<MinorI
       }),
     };
   });
+}
+
+export function minorSection(view: NatalView, say: Voice): ReadingSection<MinorItem> {
+  const { minor: T } = say.t;
+  const items = minorItems(view, view.minors.slice(0, MAX_ITEMS), say);
   return { key: 'minor', title: T.TITLE, intro: items.length ? T.INTRO : fill(T.EMPTY, { orb: say.number(ORB) }), items };
 }

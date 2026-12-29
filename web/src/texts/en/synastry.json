@@ -417,5 +417,19 @@
  "WHY_HOUSE_YOURS": "Your {planet}: {pos}, between the cusps of {others} {nth} house ({c1}) and {nth2} house ({c2})",
  "WHY_COMP": "The couple's {planet}: {pos} — the midpoint of yours ({a}) and {others} ({b})",
  "WHY_RULE_ASPECT": "aspects between the two charts with the library's orbs; Uranus, Neptune and Pluto only to personal points and within 3°",
- "WHY_RULE_COMP": "the composite is built from the midpoints of the two charts"
+ "WHY_RULE_COMP": "the composite is built from the midpoints of the two charts",
+ "PICK_LABEL": "Compatibility with",
+ "PICK_BUTTON": "Calculate compatibility",
+ "PICK_HINT": "Choose a person from your saved charts and click “Calculate compatibility.” If they're not on the list, add their details under “Add a person” above.",
+ "PICK_EMPTY": "There are no other saved charts yet. Add the other person's details below — your own chart stays open.",
+ "NAME_EDIT_NAME": "Name",
+ "NAME_EDIT_NAME_HELP": "This is what the chart is called in lists and headings. It's saved as soon as you change the field.",
+ "NAME_EDIT_SAVED": "Saved.",
+ "NONAME_HINT": "This chart has no name, so headings show its date and town. Give it a name in the “Name” field — that makes it easier to find among your saved charts.",
+ "ADD_TITLE": "Add a person",
+ "ADD_HINT": "The details will be saved among your charts, and your own chart stays open. If the town isn't in the database, build the person's chart with “Make a new chart” — you can enter coordinates there.",
+ "ADD_MISSING": "To add a person, fill in: {missing}.",
+ "ADD_NO_CITY": "Town not found (I search towns with more than 15,000 people). Try the English name or a nearby larger town.",
+ "ADD_FAILED": "Couldn't calculate a chart for these details. Check the date (from 1850 to 2100), the time and the town.",
+ "NAME_EDIT_TITLE": "✏️ Name"
 }

@@ -1,0 +1,33 @@
+{
+ "TO": {
+  "descendant": [
+   "to the Descendant",
+   "with the Descendant"
+  ],
+  "imum_coeli": [
+   "to the IC",
+   "with the IC"
+  ],
+  "ascendant": [
+   "to the Ascendant",
+   "with the Ascendant"
+  ],
+  "medium_coeli": [
+   "to the MC",
+   "with the MC"
+  ]
+ },
+ "FACING": {
+  "descendant": "the Descendant lies exactly opposite the Ascendant",
+  "imum_coeli": "the IC lies exactly opposite the MC"
+ },
+ "MIRROR": "{A} {x} is also {b} {y}: {why}, so the reading is the same.",
+ "ANGLES": "This is an aspect between two angles of the chart. It depends only on the latitude of the birthplace and the house system, so it has no reading of its own: each angle is described by the house it begins.",
+ "NAME": {
+  "conjunction": "a conjunction",
+  "sextile": "a sextile",
+  "square": "a square",
+  "trine": "a trine",
+  "opposition": "an opposition"
+ }
+}

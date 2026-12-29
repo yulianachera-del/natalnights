@@ -8,6 +8,6 @@ export default defineConfig({
   integrations: [react()],
   adapter: node({ mode: 'standalone' }),
   trailingSlash: 'ignore',
-  // Swiss Ephemeris (5,4 МБ WASM) лишається в node_modules і працює тільки на сервері.
-  vite: { ssr: { external: ['swe3wasm'] } },
+  // Swiss Ephemeris (5,4 МБ WASM) і карта часових поясів лишаються в node_modules і працюють тільки на сервері.
+  vite: { ssr: { external: ['swe3wasm', 'geo-tz'] } },
 });
