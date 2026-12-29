@@ -4,6 +4,7 @@ import enSynastry from '../../texts/en/synastry.json' with { type: 'json' };
 import ukForecasts from '../../texts/uk/forecasts.json' with { type: 'json' };
 import ukApp from '../../texts/uk/app.json' with { type: 'json' };
 import glossary from '../../texts/uk/glossary.json' with { type: 'json' };
+import seo from '../../texts/uk/seo.json' with { type: 'json' };
 import ukSynastry from '../../texts/uk/synastry.json' with { type: 'json' };
 import { glyph, pointGlyph } from '../../lib/glyphs.ts';
 import { type Lang, SIGNS, type Sign } from '../../lib/text.ts';
@@ -21,7 +22,7 @@ export function uiOf(lang: Lang) {
   const { f, short, nom, t: { lines } } = voice(lang);
   const synastry = { uk: ukSynastry, en: enSynastry }[lang];
   return {
-    ...ui(lang), lang,
+    ...ui(lang), lang, siteName: seo.SITE_NAME,
     noTime: pick(noTimeTexts(lang), 'CHECKBOX', 'CHECKBOX_HELP', 'RANGE_LABEL', 'RANGE_HELP', 'RANGE_PRESET', 'RANGE_DAY', 'RANGE_CUSTOM', 'RANGE_FROM', 'RANGE_TO', 'RANGE_BAD',
       'HALF_UNKNOWN', 'HALF_HELP', 'UNKNOWN', 'BEFORE', 'AFTER', 'RANGE_VALUE', 'CHART_LEAD'),
     monthPage: pick(f.month, 'LEAD', 'DAY_LABEL', 'DAY_HELP', 'HINT', 'LEGEND', 'QUIET_DAY', 'ACCURACY', 'WEEKDAYS'),

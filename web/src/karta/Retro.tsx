@@ -9,9 +9,9 @@ import { At, Loaded, Page } from './Page.tsx';
 import { Link } from './text.tsx';
 
 const HORIZON = 365;
-const PLANETS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;
+export const PLANETS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;
 
-function Strip({ page: { start, end, items, months } }: { page: PageData }) {
+export function Strip({ page: { start, end, items, months } }: { page: PageData }) {
   const { retroPage: T, points } = useUi();
   const at = (day: string) => (Date.parse(day) - Date.parse(start)) / (Date.parse(end) - Date.parse(start)) * 100;
   const cut = (day: string) => Math.min(100, Math.max(0, at(day)));

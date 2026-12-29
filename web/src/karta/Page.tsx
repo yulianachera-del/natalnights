@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import type { Ui } from '../server/karta/ui.ts';
 import type { Reply } from './api.ts';
 import { type Place, PlaceContext, useKarta, useUi } from './context.ts';
+import { PdfButton } from './Pdf.tsx';
 import type { Context } from './saved.ts';
 import type { Kind } from './steps.ts';
 
@@ -45,7 +46,7 @@ export function Page({ kicker, title, lead, progress, actions, side, children }:
   });
   return (
     <div ref={root}>
-      <div className="nc-top"><span className="nc-kicker">{kicker}</span><div className="nc-actions">{actions}</div></div>
+      <div className="nc-top"><span className="nc-kicker">{kicker}</span><div className="nc-actions">{actions}<PdfButton /></div></div>
       <div className="nc-title-row">
         <div>
           {progress !== undefined && <div className="nc-progress"><div style={{ width: `${progress * 100}%` }} /></div>}

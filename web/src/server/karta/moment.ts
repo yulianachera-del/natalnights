@@ -1,8 +1,10 @@
 /** Форма: що означають введені дата, час і місце — пояс, попередження, питання про переведення годинника й перехід знака. */
 import en from '../../texts/en/app.json' with { type: 'json' };
 import enNoTime from '../../texts/en/notime.json' with { type: 'json' };
+import enReport from '../../texts/en/report.json' with { type: 'json' };
 import uk from '../../texts/uk/app.json' with { type: 'json' };
 import ukNoTime from '../../texts/uk/notime.json' with { type: 'json' };
+import ukReport from '../../texts/uk/report.json' with { type: 'json' };
 import { FIRST_BIRTH, LAST_BIRTH, type BirthPlace, type HouseSystem } from '../../lib/person.ts';
 import { type Lang, cap, fill } from '../../lib/text.ts';
 import { type BirthTime, birthTime, cleanTimeChoice, offsetText, oldStyleUntil } from '../natal/birth-time.ts';
@@ -14,6 +16,7 @@ import { voice } from '../reading/say.ts';
 import { type Named, type Raw, dateIn, placeIn, record, settingsIn, spanIn, text, timeIn } from './request.ts';
 
 export const ui = (lang: Lang) => ({ uk, en })[lang];
+export const reportTexts = (lang: Lang) => ({ uk: ukReport, en: enReport })[lang];
 export const noTimeTexts = (lang: Lang) => ({ uk: ukNoTime, en: enNoTime })[lang];
 
 export interface Note { kind: 'info' | 'warning' | 'error'; text: string }

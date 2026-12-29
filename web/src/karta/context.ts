@@ -31,6 +31,9 @@ export interface Karta {
 export const KartaContext = createContext<Karta | null>(null);
 export const useKarta = () => useContext(KartaContext)!;
 
+/** Друкований звіт: куди в ньому веде посилання; без адреси лишається самий текст. */
+export const PrintContext = createContext<((to: Target) => string | undefined) | null>(null);
+
 /** Чий це пункт: для зірочки «Обраного» й короткого вигляду. */
 export interface Place { view: string; kind: Kind | 'reading'; context: Context; short: boolean }
 export const PlaceContext = createContext<Place | null>(null);

@@ -19,7 +19,7 @@ function put(key: string, entry: Entry) {
   listeners.forEach((listener) => listener());
 }
 
-const urlOf = (name: string) => `/api/karta/${name}`;
+export const urlOf = (name: string) => `/api/karta/${name}`;
 async function post(name: ApiName, body: string): Promise<unknown> {
   const response = await fetch(urlOf(name), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
   if (!response.ok) throw new Error(`${name}: ${response.status}`);

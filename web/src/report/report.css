@@ -1,0 +1,70 @@
+/* Звіт на аркушах A4. Картки й графіки беруть стилі екранів. */
+@page { size: A4; margin: 12mm; }
+* { box-sizing: border-box; animation: none !important; transition: none !important; }
+:root { --mono: "IBM Plex Sans", sans-serif; --glyphs: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; --panel: #fffdf9; --drop: #fff; }
+html { font-size: 14px; }
+body { margin: 0; color: #1f2430; font: 10.5pt/1.4 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1 { margin: 0 0 2mm; font-size: 20pt; line-height: 1.2; }
+h2 { margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #c9ced8; font-size: 12.5pt; break-after: avoid; }
+h3 { margin: 2mm 0 1mm; font-size: 10.5pt; }
+p { margin: 0 0 2.5mm; }
+.chapter { break-before: page; }
+.chapter, .part { position: relative; }
+.muted, footer { color: #7a8192; font-size: 8.5pt; }
+footer { margin-top: 3mm; break-before: avoid; }
+a { color: #8a3f16; }
+
+/* перша сторінка */
+table { width: 100%; border-collapse: collapse; line-height: 1.2; }
+tr { break-inside: avoid; }
+th, td { padding: 1.2mm 2mm; border-bottom: 1px solid #e3e6ec; text-align: left; }
+th { background: #f1f3f7; font-weight: 600; }
+.facts { margin: 3mm 0 4mm; }
+.facts td { padding: .7mm 2mm; border: 0; }
+.facts td:first-child { width: 48mm; color: #5b6272; }
+.note { margin: 2mm 0; padding: 2mm 3mm; border-left: 3px solid #8a93a6; background: #f6f7fa; font-size: 9.5pt; }
+.chart { text-align: center; break-inside: avoid; }
+.chart svg { width: 100%; height: auto; max-height: 175mm; }
+/* коло без списків квадратне: нижче, щоб таблиці стали на той самий аркуш */
+.facts ~ .chart svg { max-height: 116mm; }
+/* щільніші з тієї ж причини */
+.columns { display: flex; align-items: flex-start; gap: 8mm; }
+.columns > div { flex: 1; }
+.columns h2 { margin-top: 3mm; }
+.columns td, .columns th { padding: .5mm 1.6mm; font-size: 9pt; }
+
+/* розділи й пункти: назва не лишається внизу аркуша окремо від тексту */
+.sec { margin-top: 9mm; }
+.sec h2 { margin-top: 0; }
+.keep, .item-wrap { break-inside: avoid; }
+.sec-head { break-after: avoid; break-inside: avoid; }
+.item-wrap { position: relative; margin-bottom: 2.5mm; }
+.item-wrap.long, .long .item { break-inside: auto; }
+.item { break-inside: avoid; orphans: 3; widows: 3; }
+.item:has(+ .item) { margin-bottom: 1.3mm; }
+.long .head { break-inside: avoid; break-after: avoid; }
+.strong { margin: 3mm 0 1mm; font-size: 12.5pt; }
+.image { display: flex; align-items: center; gap: 2mm; color: #6a5d8f; font-style: italic; break-before: avoid; }
+.steps { margin: 0 0 2.5mm; font-size: 10pt; }
+.steps > b { display: block; break-after: avoid; }
+.steps ul, .list { margin: .8mm 0 0 5mm; padding: 0; }
+.steps li { margin: 0 0 1mm; break-inside: avoid; }
+.why { color: #7a8192; font-size: 7.5pt; line-height: 1.35; break-inside: avoid; }
+.glyph { color: #8a3f16; font-family: var(--glyphs); font-weight: 400; }
+.anchor { position: absolute; left: 0; top: 12mm; width: 1px; height: 1px; }
+
+/* картки екранів; аркуш вузький, як телефон, проте місця на колонки досить */
+.nc-pt-cards, .nc-pt-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nc-sy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scaled { zoom: .85; break-inside: avoid; }
+.portrait { break-inside: avoid; }
+.nc-pt { margin: 2mm 0 0; }
+.nc-sy h2 { padding: 0; border: 0; }
+.nc-sy .nc-sy-dot { color: #fff; }
+.nc-timeline { padding: 0; border: 0; background: none; break-inside: avoid; }
+.nc-timeline h2 { margin-top: 6mm; font-size: 12.5pt; }
+.nc-timeline svg { min-width: 0; }
+.nc-rt-chart, .nc-rt-card { break-inside: avoid; }
+.nc-rt-card { position: relative; }
+.nc-rt + .muted { break-before: avoid; }
+.nc-rt-st { line-height: 1rem; text-align: center; }

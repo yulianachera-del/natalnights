@@ -1,0 +1,5 @@
+/* Кольори, яких немає в спільній темі сайту: для екранів карти й звіту. */
+:root, [data-theme="light"] { --soft: #f1e5d3; --image: #8a3f16; --tip-bg: #2a2420; --tip-text: #fbf8f2; --faint: #8c7d6b; --muted2: #5a4e42; --line2: #e4d9c6; --cell: rgba(255,255,255,.34); --cell-empty: rgba(255,255,255,.18);
+  --track: #e2d6c1; --head: rgba(255,255,255,.45); --rail: rgba(252,248,253,.36); --on: #9a4a1c; --on-text: #fbf8f2; --input: #ebe2cf; --button: #f8f3e8; --info: #ecf5fe; --info-text: #1f55a3; --warn: #fdf3d7; --warn-text: #7a5200; }
+[data-theme="dark"] { --soft: #252c37; --image: #f0b955; --tip-bg: #dfe3e8; --tip-text: #14181e; --faint: #737d8b; --muted2: #b5bdc8; --line2: #2b333f; --cell: rgba(31,37,52,.36); --cell-empty: rgba(28,34,48,.2);
+  --track: #2b333f; --head: rgba(37,44,58,.5); --rail: rgba(10,15,32,.40); --on: #f0b955; --on-text: #14181e; --input: #262e3a; --button: #1f2632; --info: #17263b; --info-text: #a9cdf5; --warn: #33290f; --warn-text: #f3d48a; }

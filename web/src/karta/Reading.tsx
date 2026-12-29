@@ -9,6 +9,7 @@ import { ELEMENT_COLORS, MODALITY_COLORS } from './Balance.tsx';
 import { useKarta, useUi } from './context.ts';
 import { Section, Why } from './Item.tsx';
 import { At, Page, ShortToggle } from './Page.tsx';
+import { SharePicture } from './Share.tsx';
 import type { Step } from './steps.ts';
 import { plain, sentencesOf } from './paragraphs.ts';
 import { Art, Link, Pieces } from './text.tsx';
@@ -63,17 +64,17 @@ function Today() {
   );
 }
 
-const Cards = ({ title, cards }: { title: string; cards: CardData[] }) => {
+const Cards = ({ title, cards }: { title: string; cards: (CardData & { count?: number })[] }) => {
   const { portrait: T } = useUi();
   if (!cards.length) return null;
   return (
     <>
       <h3 className="nc-pt-head">{title}</h3>
       <div className="nc-pt-cards">
-        {cards.map(({ title: heading, text, art, twice }) => (
+        {cards.map(({ title: heading, text, art, count = 1 }) => (
           <div key={text} className="nc-pt-card">
             {art && <span className="nc-pt-pic"><Art svg={art} size={44} /></span>}
-            <div><b><Pieces pieces={heading} /></b><p>{text}</p>{twice && <p>{T.twice}</p>}</div>
+            <div><b><Pieces pieces={heading} /></b><p>{text}</p>{count > 1 && <p>{T.twice}</p>}</div>
           </div>
         ))}
       </div>
@@ -90,7 +91,7 @@ const Bars = ({ title, rows }: { title: string; rows: [label: string, n: number,
     ))}
   </div>
 );
-function Portrait({ summary, keywords, bigThreeTitle, bigThree, supports, balance, hemispheres }: PortraitData) {
+export function Portrait({ summary, keywords, bigThreeTitle, bigThree, supports, balance, hemispheres }: PortraitData) {
   const { portrait: T, balance: B } = useUi();
   const lower = (text: string) => text.toLowerCase();
   return (
@@ -120,7 +121,7 @@ export function PortraitPage({ step }: { step: Step }) {
   return (
     <Page {...useProgress(step, words(portrait.summary))} title={steps.portrait}
       lead={<><p>{plain(summary)}</p><NoTime /><Link to={{ view: 'chart' }}>{steps.toChart}</Link></>}
-      side={<button type="button" className="nc-wheel nc-wheel-small" aria-label={steps.chart} title={steps.chart} onClick={() => open({ view: 'chart' })}><WheelView wheel={wheel} title={T.wheelAlt} /></button>}>
+      side={<><SharePicture /><button type="button" className="nc-wheel nc-wheel-small" aria-label={steps.chart} title={steps.chart} onClick={() => open({ view: 'chart' })}><WheelView wheel={wheel} title={T.wheelAlt} /></button></>}>
       <Today />
       <Portrait {...portrait} />
     </Page>

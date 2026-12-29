@@ -1,5 +1,6 @@
 ---
 /** Каркас сторінки сайту: метадані, шапка, крихти, заголовок, запитання й підвал. */
+import textFont from '../fonts/IBMPlex-sans-normal-cyrillic.woff2?url';
 import '../styles/theme.css';
 import '../styles/site.css';
 import Ad from '../components/Ad.astro';
@@ -75,7 +76,7 @@ if (faq.length) blocks.push({
     <ThemeScript />
     <AdScript />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/IBMPlex-sans-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <JsonLd blocks={blocks} />
     {data.map((name) => <script is:inline src={`/data/${name}.js`} defer></script>)}
     <script src="../scripts/zirnyk.js"></script>

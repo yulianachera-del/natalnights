@@ -1,13 +1,15 @@
 /** Готові тексти сервера: виділене, значки, терміни словника й посилання. */
-import { type CSSProperties, type MouseEvent, type ReactNode, useContext } from 'react';
+import { type CSSProperties, type MouseEvent, type ReactNode, createElement, useContext } from 'react';
 import type { Paragraph, Piece, Target } from '../server/karta/view.ts';
-import { KartaContext, useUi } from './context.ts';
+import { KartaContext, PrintContext, useUi } from './context.ts';
 import { sentencesOf } from './paragraphs.ts';
 
 /** Посилання всередині застосунку: справжня адреса лишається для нової вкладки. */
 interface LinkProps { to: Target; back?: string; className?: string; style?: CSSProperties; label?: string; children: ReactNode }
 export function Link({ to, back, className = 'nc-link', style, label, children }: LinkProps) {
   const karta = useContext(KartaContext);
+  const print = useContext(PrintContext);
+  if (print) return createElement(print(to) ? 'a' : 'span', { className, style, href: print(to) }, children);
   if (!karta) return children;
   const params = new URLSearchParams({ c: karta.route.chart, v: to.view });
   const onClick = (event: MouseEvent) => {

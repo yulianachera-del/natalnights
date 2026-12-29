@@ -183,6 +183,22 @@ mark.nc-hit { background: color-mix(in srgb, var(--accent) 22%, transparent); co
 .nc-found-title { min-height: 0; padding: 0; background: none; color: var(--accent); text-align: left; }
 .nc-found-title:hover { text-decoration: underline; }
 
+/* картинка для соцмереж: така сама заввишки, як мале коло */
+.nc-share { position: relative; flex: 0 0 140px; }
+.nc-share-open { display: block; min-height: 0; padding: 0; border: 0; border-radius: 14px; background: none; cursor: zoom-in; }
+.nc-share-open img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.18); }
+.nc-share-row { position: absolute; right: .45rem; bottom: .45rem; display: flex; gap: .35rem; }
+.nc-share-row button { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; min-height: 0; padding: 0; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(20,16,32,.62); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.nc-share-row button:hover { background: rgba(20,16,32,.82); filter: none; }
+.nc-share-wait { position: relative; aspect-ratio: 9 / 16; overflow: hidden; container-type: inline-size; border: 1px solid var(--soft-line); border-radius: 14px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+.nc-share-wait i { position: absolute; left: 50%; top: 45%; color: var(--accent); font-size: var(--s); font-style: normal; line-height: 1; opacity: 0; animation: ncSpiral 3.2s linear infinite; animation-delay: var(--d); }
+.nc-share-wait p { position: absolute; inset: auto 0 .7rem; margin: 0; padding: 0 .6rem; color: var(--muted); font-size: .78rem; text-align: center; }
+.nc-zoom { width: fit-content; height: fit-content; max-width: 94vw; max-height: 94vh; margin: auto; padding: 0; overflow: visible; border: 0; background: none; cursor: zoom-out; }
+.nc-zoom::backdrop { background: rgba(12,10,24,.82); }
+.nc-zoom img { display: block; width: auto; height: auto; max-width: 94vw; max-height: 94vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.nc-zoom button { position: fixed; top: 1rem; right: 1rem; width: 2.6rem; height: 2.6rem; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #222; font-size: 1.5rem; line-height: 1; }
+
 /* значки стихій і хрестів: кожен рухається по-своєму */
 .ic-flame { transform-origin: 32px 50px; animation: icFlame 2.4s ease-in-out infinite; }
 .ic-inner { animation-duration: 1.7s; }
@@ -196,10 +212,17 @@ mark.nc-hit { background: color-mix(in srgb, var(--accent) 22%, transparent); co
 @media (max-width: 760px) {
   .nc-pt-cards, .nc-pt-columns { grid-template-columns: 1fr; }
   .nc-title-row { flex-direction: column; align-items: stretch; gap: 1rem; }
+  .nc-share { flex: none; align-self: center; width: min(191px, 50vw); }
   .nc-title-row > .nc-wheel { flex: none; align-self: center; width: min(250px, 70vw); }
   .nc-chart { grid-template-columns: 1fr; }
 }
 
+@keyframes ncSpiral {
+  0% { transform: translate(-50%, -50%) rotate(0deg) translateX(0) rotate(0deg) scale(.3); opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: .9; }
+  100% { transform: translate(-50%, -50%) rotate(600deg) translateX(46cqw) rotate(-600deg) scale(1.15); opacity: 0; }
+}
 @keyframes icFlame { 50% { transform: scale(.95, 1.06) skewX(-2deg); } }
 @keyframes icSway { 50% { transform: rotate(6deg); } }
 @keyframes icWind { 50% { transform: translateX(4px); } }

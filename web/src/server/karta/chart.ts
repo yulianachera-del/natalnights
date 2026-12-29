@@ -21,7 +21,7 @@ import { imageArt, symbolArt } from './art.ts';
 import { marker } from './mark.ts';
 import { coordinates, historyNote, noTimeTexts, oldStyleNote, placeText, ui, zoneText } from './moment.ts';
 import { type Natal, type Raw, natalOf, settingsIn, text as textIn } from './request.ts';
-import type { Card, Paragraph, Piece, Portrait, Reading, Section, Target, Wheel } from './view.ts';
+import type { Paragraph, Piece, Portrait, Reading, Section, Target, Wheel } from './view.ts';
 
 export interface AspectRow { a: ChartKey; b: ChartKey; names: [string, string]; aspect: string; orb: string }
 export interface Tables {
@@ -96,8 +96,8 @@ function portraitOf({ bigThree, supports, ...rest }: PortraitData, say: Voice, l
   const names = bigThree.map(({ point }) => say.short(point));
   return {
     ...rest, bigThreeTitle: names.length === 3 ? T.bigThree : names.join(T.join),
-    bigThree: bigThree.map(({ point, sign, image, picture }): Card => ({ title: withGlyphs(say.smooth(`${say.short(point)} ${say.loc[sign]}`)), text: image, art: imageArt(picture) })),
-    supports: supports.map(({ symbol, name, text, count }, i): Card => ({ title: [fill(T.support, { n: i + 1, name })], text: cap(text), art: symbolArt(symbol), ...(count > 1 && { twice: true }) })),
+    bigThree: bigThree.map(({ point, sign, image, picture }) => ({ point, sign, title: withGlyphs(say.smooth(`${say.short(point)} ${say.loc[sign]}`)), text: image, art: imageArt(picture) })),
+    supports: supports.map(({ symbol, name, text, count }, i) => ({ name, count, title: [fill(T.support, { n: i + 1, name })], text: cap(text), art: symbolArt(symbol) })),
   };
 }
 /** Блок «Баланс стихій» показує самі планети, а не лише кількість. */

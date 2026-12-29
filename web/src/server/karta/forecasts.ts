@@ -16,7 +16,7 @@ import { type Chart, buildChart, isAngle } from '../natal/chart.ts';
 import { type NatalView, natalView } from '../reading/facts.ts';
 import { wheelAspects, wheelChart } from './chart.ts';
 import { PART_OF, marker } from './mark.ts';
-import { noTimeTexts, ui } from './moment.ts';
+import { noTimeTexts, reportTexts, ui } from './moment.ts';
 import { type Natal, type Raw, dateIn, natalOf, placeIn, settingsIn } from './request.ts';
 import type { Bar, ForecastPage, Item, Part, Piece, Section, Tile, Timeline, Wheel } from './view.ts';
 
@@ -64,13 +64,24 @@ function timeline({ key, items }: ForecastSection, date: string, say: ForecastVo
   };
 }
 
-export function transits(raw: Raw): ForecastPage {
+/** На папері транзити Марса — лише найближчі; решту видно на графіку. */
+const PAPER_MARS_DAYS = 92;
+function nearest({ items, ...section }: ForecastSection, date: string): { section: ForecastSection; rest: ForecastItem[] } {
+  const isNear = ({ period }: ForecastItem) => !period?.start || days(date, period.start) < PAPER_MARS_DAYS;
+  return { section: { ...section, items: items.filter(isNear) }, rest: items.filter((x) => !isNear(x)) };
+}
+
+export function transits(raw: Raw, onPaper = false): ForecastPage {
   const { lang, zone, natal: { view, place }, date } = requestOf(raw);
   const { forecast: T, steps } = ui(lang);
   const say = voice(lang);
   const mark = marker(lang, 'transits');
   const report = transitReport(view, date, lang, zone);
   const [today, housesNow, year, mars] = report.sections as [ForecastSection, ForecastSection, ForecastSection, ForecastSection];
+  const { section: marsNow, rest } = onPaper ? nearest(mars, date) : { section: mars, rest: [] };
+  const lastDay = rest.map(({ period }) => period!.end ?? period!.passes.at(-1)?.day ?? period!.start!).sort().at(-1);
+  const paper = reportTexts(lang);
+  const more = lastDay && mark.inText(fill(paper.marsMore, { n: say.counted(rest.length, 'transit'), last: say.day(lastDay) }), undefined, [{ text: paper.marsLink, section: 'timeline' }]);
   const sky = withoutAngles(buildChart(momentOf(date, 12, 'UTC'), place.lat, place.lng));
   const charts = [{ title: T.timelineSlow, timeline: timeline(year, date, say, T.months) }, { title: T.timelineMars, timeline: timeline(mars, date, say, T.months) }];
   /** Два розділи на одному екрані: «Найближчі 12 місяців: Марс» → «Марс». */
@@ -81,7 +92,7 @@ export function transits(raw: Raw): ForecastPage {
       { key: 'wheel', title: steps.wheel, kind: 'wheel', wheel: skyWheel(view, sky, PREDICTIVE), note: fill(T.transitWheel, { date: report.dateText }) },
       { key: 'timeline', title: steps.timeline, kind: 'timeline', note: say.f.transits.TIMELINE_NOTE, timelines: charts },
       textPart(mark.section(today)), textPart(mark.section(housesNow)),
-      { key: 'year', title: steps.nextYear, kind: 'text', sections: [mark.section(year), mark.section(mars)].map(short) },
+      { key: 'year', title: steps.nextYear, kind: 'text', sections: [mark.section(year), { ...mark.section(marsNow), ...(more && { more }) }].map(short) },
     ],
   };
 }

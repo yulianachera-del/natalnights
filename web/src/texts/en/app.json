@@ -332,7 +332,15 @@
   "text": "My birth chart",
   "wait": "Drawing your chart picture…",
   "close": "Close",
-  "zoom": "Click to open it larger"
+  "zoom": "Click to open it larger",
+  "title": "Chart portrait",
+  "lead": "Leading element: {element}",
+  "leadEven": "The elements are evenly spread",
+  "leadNoTime": "Birth time unknown",
+  "elements": {"fire": "fire", "earth": "earth", "air": "air", "water": "water"},
+  "pillars": "Three pillars",
+  "quoted": "“{name}”",
+  "call": "Make your own chart"
  },
  "balance": {
   "leading": "leading",

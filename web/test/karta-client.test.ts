@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { convert } from '../src/karta/migrate.ts';
+import { chartData } from '../src/server/karta/chart.ts';
+import { norm, search } from '../src/karta/search.ts';
 import { parseRoute, routeUrl } from '../src/karta/route.ts';
 import { findStep, stepsOf } from '../src/karta/steps.ts';
 import { places } from '../src/server/karta/places.ts';
@@ -59,4 +61,20 @@ test('адреси старого сайту відкривають ті сам�
   assert.deepEqual(views, ['portrait', 'base', 'transits', 'transits.wheel', 'synastry', 'chart', 'portrait']);
   assert.deepEqual(parseRoute(routeUrl({ chart: 'a1', view: 'year' }, 'en')), { chart: 'a1', view: 'year' });
   assert.equal(routeUrl({ chart: '', view: '' }, 'uk'), '/karta/');
+});
+
+test('пошук знаходить слово в будь-якій формі, а разом із ним — слова теми', () => {
+  const person = { date: '1990-03-05', time: '11:30', place: { lat: 50.45466, lng: 30.5238, name: 'Київ' } };
+  const { reading } = chartData({ lang: 'uk', houses: 'P', zone: 'Europe/Kyiv', person, date: '2026-12-29' });
+  const sources = reading.sections.map((section) => ({ view: section.key, kind: 'reading' as const, section }));
+  const find = (query: string) => search(sources, query, 'Кроки');
+
+  const { hits, total, isPartial } = find('робота');
+  assert.ok(total > 0 && hits.length <= total && !isPartial);
+  const marked = new Set(hits.flatMap(({ parts }) => parts.filter(({ mark }) => mark).map(({ text }) => norm(text))));
+  assert.ok([...marked].some((word) => word.startsWith('робот') && word !== 'робота'), 'інша форма слова');
+  assert.ok([...marked].some((word) => !word.startsWith('робот')), 'слово тієї самої теми');
+  assert.equal(find('шнурівка').total, 0);
+  assert.equal(find('і та 5').groups.length, 0);   // службові слова й числа не шукаємо
+  assert.ok(find('робота шнурівка').isPartial);
 });

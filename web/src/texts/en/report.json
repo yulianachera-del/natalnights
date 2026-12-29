@@ -1,0 +1,21 @@
+{
+ "title": "Birth chart: {name}",
+ "date": "Date of birth",
+ "time": "Local time",
+ "place": "Place",
+ "coordinates": "Coordinates",
+ "zone": "Time zone",
+ "houses": "House system",
+ "planets": "Planets and points",
+ "cusps": "House cusps",
+ "noCusps": "There are no house cusps without a birth time.",
+ "majors": "Aspects (major)",
+ "minors": "Minor aspects (quintile, semi-sextile)",
+ "reading": "Reading",
+ "timelineNote": "A bar is when a transit is in effect, a dot is the day of the exact aspect, the dashed line is the chosen date.",
+ "marsMore": "Later, until {last}: {n} of Mars — see the “Mars” chart above or the “Transits” step in the app.",
+ "marsLink": "“Mars”",
+ "quietDays": "Days with no special aspects, when the Moon simply moves on through your houses: {days}.",
+ "pastMonth": "The month has passed — the main point only.",
+ "footer": "Calculated with Swiss Ephemeris. Tropical zodiac, geocentric positions."
+}

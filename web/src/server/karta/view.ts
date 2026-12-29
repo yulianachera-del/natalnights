@@ -1,4 +1,5 @@
 /** Те, що сервер віддає екранам карти: тексти вже поділено на виділене й другорядне, терміни й посилання позначено. */
+import type { Sign } from '../../lib/text.ts';
 import type { AspectKey } from '../../lib/texts.ts';
 import type { WheelAspect, WheelChart } from '../../wheel/wheel.ts';
 import type { SkyBlock } from '../forecast/types.ts';
@@ -41,20 +42,23 @@ export interface Section {
   showFirst?: number;
   /** Текст замість пунктів, коли їх немає. */
   empty?: Piece[];
+  /** Рядок після пунктів, коли показано не всі. */
+  more?: Piece[];
   minor?: Section;
   balance?: Balance;
 }
 /** Десять планет за стихіями й хрестами. */
 export interface Balance { elements: Record<Element, ChartKey[]>; modalities: Record<Modality, number> }
 /** Картка портрета: образ точки або опора особистості. */
-export interface Card { title: Piece[]; text: string; art?: string; twice?: true }
+export interface Card { title: Piece[]; text: string; art?: string }
 export interface Portrait {
   summary: string;
   keywords: string[];
   /** Заголовок над картками: які з трьох головних точок відомі. */
   bigThreeTitle: string;
-  bigThree: Card[];
-  supports: Card[];
+  bigThree: (Card & { point: 'sun' | 'moon' | 'ascendant'; sign: Sign })[];
+  /** count — скільки разів образ є в карті. */
+  supports: (Card & { name: string; count: number })[];
   balance: Counts | null;
   hemispheres: Record<Hemisphere, number> | null;
 }

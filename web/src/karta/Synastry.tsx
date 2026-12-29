@@ -48,7 +48,7 @@ function Gauge({ value, label }: { value: number; label: string }) {
   );
 }
 
-function OverviewCard({ page: { score: { value, low, high, rules }, elements } }: { page: PageData }) {
+export function OverviewCard({ page: { score: { value, low, high, rules }, elements } }: { page: PageData }) {
   const { synastry: T, balance: { elements: names } } = useUi();
   const level = (score: number) => T.levels[LIMITS.findIndex((limit) => score < limit)] ?? T.top;
   const [from, to] = [level(low), level(high)];
@@ -77,7 +77,7 @@ function OverviewCard({ page: { score: { value, low, high, rules }, elements } }
   );
 }
 
-function LinksCard({ links }: { links: PageData['links'] }) {
+export function LinksCard({ links }: { links: PageData['links'] }) {
   const { synastry: T, points, aspects } = useUi();
   const glyph = useGlyph();
   const order = Object.keys(points) as ChartKey[];
@@ -140,7 +140,7 @@ function HousesWheel({ houses }: { houses: Houses['houses'] }) {
     </svg>
   );
 }
-function HousesCard({ of: { title, houses }, view }: { of: Houses; view: string }) {
+export function HousesCard({ of: { title, houses }, view }: { of: Houses; view: string }) {
   const { synastry: T, points } = useUi();
   if (!houses.length) return null;
   return (
@@ -160,7 +160,7 @@ function HousesCard({ of: { title, houses }, view }: { of: Houses; view: string 
   );
 }
 /** Дві карти сходяться в одну. */
-const CompositeCard = () => {
+export const CompositeCard = () => {
   const { synastry: T } = useUi();
   return (
     <div className="nc-sy"><div className="nc-sy-card nc-sy-center nc-sy-wide">

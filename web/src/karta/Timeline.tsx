@@ -1,8 +1,8 @@
 /** Транзити на рік уперед: смуга — період дії, кружечок — точний аспект. */
-import type { KeyboardEvent } from 'react';
+import { type KeyboardEvent, useContext } from 'react';
 import type { Nature } from '../server/reading/facts.ts';
 import type { Bar, Timeline as TimelineData } from '../server/karta/view.ts';
-import { useKarta, useUi } from './context.ts';
+import { KartaContext, useUi } from './context.ts';
 
 export const NATURE_COLORS: Record<Nature, string> = { conj: '#7b5ea7', soft: '#2a9d8f', hard: '#d1495b' };
 const [WIDTH, LABEL, PAD] = [920, 230, 14];
@@ -22,17 +22,18 @@ export function Legend() {
 
 export function Timeline({ of: { rows, months, length } }: { of: TimelineData }) {
   const { points, aspects, forecast: T } = useUi();
-  const { open } = useKarta();
+  /** На папері натискати нема на що. */
+  const open = useContext(KartaContext)?.open;
   const x = (day: number) => LABEL + (WIDTH - LABEL - PAD) * day / length;
   const height = TOP + ROW * rows.length + 8;
   if (!rows.length) return <p className="nc-muted">{T.timelineEmpty}</p>;
   const bar = ({ from, to, exact, aspect, nature, tip, target }: Bar, mid: number) => {
     const [start, end] = [x(from), Math.max(x(to), x(from) + 4)];
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') open(target);
+      if (event.key === 'Enter') open?.(target);
     };
     return (
-      <g key={`${aspect}-${from}`} className="bar" role="link" tabIndex={0} aria-label={tip} onClick={() => open(target)} onKeyDown={onKeyDown}>
+      <g key={`${aspect}-${from}`} className="bar" {...(open && { role: 'link', tabIndex: 0, onClick: () => open(target), onKeyDown })} aria-label={tip}>
         <title>{tip}</title>
         <rect x={start} y={mid - BAR / 2} width={end - start} height={BAR} rx={BAR / 2} fill={NATURE_COLORS[nature]} />
         {end - start >= ROOM_FOR_GLYPH && <text x={(start + end) / 2} y={mid + 4} className="on-bar">{aspects[aspect].glyph}</text>}
