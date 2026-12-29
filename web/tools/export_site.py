@@ -28,6 +28,11 @@ READING_UK = ["texts_base", "texts_base_art", "texts_detail", "texts_figures", "
               "texts_notime"]
 READING_EN = ["texts_base_en", "texts_big3_en", "texts_big3_pairs_en", "texts_planets_en", "texts_balance_en", "texts_aspects_en",
               "texts_houses_en", "texts_minor_en", "texts_portrait_en", "texts_notime_en"]
+# прогнози й сумісність: ключі точок — теж як у розрахунку карти
+READING_UK += ["texts_forecasts", "texts_transits", "texts_transits_art", "texts_transits_scenes", "texts_transits_steps",
+               "texts_transits_ties", "texts_solar", "texts_solar_art", "texts_solar_more", "texts_year", "texts_month",
+               "texts_progressions", "texts_synastry", "texts_today"]
+READING_EN += [f"{name}_en" for name in READING_UK[-14:] if name != "texts_transits_art"] + ["texts_links_en"]
 # службові таблиці старих тестів — на сайт не потрапляють
 SKIP = {"FRAGMENT_TABLES", "FRAGMENT_KEYS"}
 

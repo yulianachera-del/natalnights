@@ -23,6 +23,12 @@ function withoutAngles(chart: Chart): NatalView {
   };
 }
 
+/** Карти на початок, середину й кінець проміжку; аспекти — лише ті, що не зникають протягом нього. */
+export function viewsWithoutTime(day: UnknownTime): [first: NatalView, middle: NatalView, last: NatalView] {
+  const keys = new Set(day.majors.map(aspectKey));
+  return day.charts.map(withoutAngles).map((x) => ({ ...x, majors: x.majors.filter((a) => keys.has(aspectKey(a))), minors: day.minors })) as [NatalView, NatalView, NatalView];
+}
+
 /** Акценти, які є в картах і на початку, і в середині, і наприкінці проміжку; градуси можуть відрізнятися. */
 function steadyFindings(views: NatalView[], say: Voice): Finding[] {
   const plain = (text: string) => text.replace(/\d+(?:[.,]\d+)?°/g, '');
@@ -42,9 +48,7 @@ function banner({ date, span, start, end, middle }: UnknownTime, say: Voice): st
 export function readingWithoutTime(day: UnknownTime, lang: Lang): Reading {
   const say = voice(lang);
   const { t: { notime: T, big3, houses }, loc, nom, gen, mid, short } = say;
-  const own = day.charts.map(withoutAngles) as [NatalView, NatalView, NatalView];
-  const keys = new Set(day.majors.map(aspectKey));
-  const [first, view, last] = own.map((x) => ({ ...x, majors: x.majors.filter((a) => keys.has(aspectKey(a))), minors: day.minors })) as typeof own;
+  const [first, view, last] = viewsWithoutTime(day);
 
   /** Планета в цей день перейшла в інший знак: обидва описи поруч. */
   function twoSigns(item: ReadingItem, variants: (at: 'before' | 'after') => string, steps: (sign: 'before' | 'after') => Step[]): ReadingItem {
@@ -63,7 +67,7 @@ export function readingWithoutTime(day: UnknownTime, lang: Lang): Reading {
     });
   }
 
-  const found = steadyFindings(own, say);
+  const found = steadyFindings(day.charts.map(withoutAngles), say);
   const base = baseSection(found, say);
   const phase = day.phase && fill(T.BASE_PHASE, { time: day.phase.time, before: T.PHASE_SHORT[day.phase.before]!, after: T.PHASE_SHORT[day.phase.after]! });
 

@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { angleDiff } from '../src/lib/zodiac.ts';
+import type { Lang } from '../src/lib/texts.ts';
+import { position } from '../src/server/ephemeris.ts';
+import { solarReport } from '../src/server/forecast/solar-report.ts';
+import { solarReturns } from '../src/server/forecast/solar.ts';
+import { transitReport } from '../src/server/forecast/transit-report.ts';
+import { transitPeriods } from '../src/server/forecast/transits.ts';
+import type { Forecast } from '../src/server/forecast/types.ts';
+import { buildChart } from '../src/server/natal/chart.ts';
+import { unknownTime } from '../src/server/natal/unknown-time.ts';
+import { natalView } from '../src/server/reading/facts.ts';
+import { viewsWithoutTime } from '../src/server/reading/no-time.ts';
+
+const LANGS: Lang[] = ['uk', 'en'];
+const DAY = 86400_000;
+const iso = (utc: number) => new Date(utc).toISOString().slice(0, 10);
+/** Карти з різних років, широт і систем домів; до кожної — своя дата прогнозу. */
+const charts = Array.from({ length: 12 }, (_, i) => ({
+  chart: buildChart(Date.UTC(1938, 4, 1) + i * 2431.37 * DAY, ((i * 37) % 120) - 60, ((i * 71) % 360) - 180, i % 5 ? 'P' : 'W'),
+  date: iso(Date.UTC(2024, 0, 9) + i * 157 * DAY),
+}));
+const days = Array.from({ length: 4 }, (_, i) => ({
+  view: viewsWithoutTime(unknownTime(iso(Date.UTC(1961, 2, 3) + i * 3773 * DAY), { kind: 'day' }, 7200, { lat: 50.45, lng: 30.52 }))[1]!,
+  date: iso(Date.UTC(2025, 5, 1) + i * 211 * DAY),
+}));
+const KYIV = { name: 'Київ', lat: 50.45, lng: 30.52, zone: 'Europe/Kyiv' };
+
+const strings = (value: unknown): string[] =>
+  typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+const both = <T>(build: (lang: Lang) => T) => LANGS.map(build) as [T, T];
+const keysOf = (r: Forecast) => r.sections.flatMap((s) => s.items.map(({ key }) => `${s.key} ${key}`));
+
+function checkTexts(reports: [Forecast, Forecast]) {
+  reports.forEach((r, i) => {
+    for (const text of strings({ ...r, noTime: '', chart: null, moment: '' })) {
+      assert.doesNotMatch(text, /[{}]|undefined|null|NaN|\s\s|\s[,.;:]|\.\.|^\s|\s$/);
+      if (LANGS[i] === 'en') assert.doesNotMatch(text.replaceAll('Київ', ''), /[а-яіїєґ]/i);
+    }
+    for (const s of r.sections) {
+      assert.ok(s.items.length || s.empty, s.key);
+      for (const item of s.items) assert.ok(item.title && item.paragraphs.length && item.paragraphs.every(Boolean), item.key);
+    }
+    for (const tile of r.glance) assert.ok(r.sections.some(({ key }) => key === tile.section), tile.section);
+  });
+  const [uk, en] = reports.map(keysOf) as [string[], string[]];
+  assert.deepEqual(en, uk);
+  assert.equal(new Set(uk).size, uk.length, uk.join(', '));
+}
+
+test('Транзити: тексти повні, пункти в обох мовах ті самі', () => {
+  for (const { chart, date } of charts) checkTexts(both((lang) => transitReport(natalView(chart), date, lang)));
+});
+
+test('Транзити без часу народження не згадують домів', () => {
+  for (const { view, date } of days) {
+    const reports = both((lang) => transitReport(view, date, lang));
+    checkTexts(reports);
+    assert.ok(reports[0].noTime);
+    for (const item of reports[0].sections.flatMap((s) => s.items)) assert.ok(item.why.every((line) => !/-й дім|Куспід/.test(line)), item.key);
+  }
+});
+
+test('Точні дні транзитів: у цей день планета справді найближче до точки', () => {
+  const ANGLE = { conjunction: 0, sextile: 60, square: 90, trine: 120, opposition: 180 } as Record<string, number>;
+  let checked = 0;
+  for (const { chart, date } of charts.slice(0, 4)) {
+    const view = natalView(chart);
+    const edge = iso(Date.parse(date) - 400 * DAY);         // раніше розрахунок не дивиться
+    for (const { planet, point, aspect, passes } of transitPeriods(view, date)) {
+      for (const { day, orb, exact } of passes.filter((pass) => pass.day !== edge)) {
+        const noon = Date.parse(`${day}T12:00:00Z`);
+        const at = (utc: number) => Math.abs(Math.abs(angleDiff(position(planet, utc).longitude, view.points[point]!.longitude)) - ANGLE[aspect]!);
+        assert.ok(orb <= Math.min(at(noon), at(noon - 2 * DAY), at(noon + 2 * DAY)) + 1e-6, `${planet} ${aspect} ${point} ${day}`);
+        assert.equal(exact, orb <= 0.1);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 100);
+});
+
+test('Соляр: тексти повні, пункти в обох мовах ті самі', () => {
+  for (const { chart, date } of charts) checkTexts(both((lang) => solarReport(chart, date, KYIV, lang)));
+});
+
+test('Соляр: Сонце стоїть там само, що й у карті народження, а рік охоплює обрану дату', () => {
+  for (const { chart, date } of charts) {
+    const sun = chart.points.sun.longitude;
+    const [start, end] = solarReturns(sun, date);
+    for (const utc of [start, end]) assert.ok(Math.abs(angleDiff(position('sun', utc).longitude, sun)) < 1e-6);
+    assert.ok(start < Date.parse(`${date}T24:00:00Z`) && end > Date.parse(`${date}T00:00:00Z`), date);
+    assert.ok(Math.abs((end - start) / DAY - 365.2422) < 0.02);
+  }
+});
+
+test('У день народження соляр починається того самого дня, навіть якщо мить — увечері', () => {
+  const chart = buildChart(Date.UTC(1990, 6, 12, 21, 30), 50.45, 30.52);
+  const [start] = solarReturns(chart.points.sun.longitude, '2027-07-13');
+  assert.equal(iso(start), iso(solarReturns(chart.points.sun.longitude, iso(start))[0]));
+  assert.ok(solarReturns(chart.points.sun.longitude, iso(start - DAY))[0] < start - 300 * DAY);
+});

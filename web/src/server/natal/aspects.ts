@@ -14,13 +14,20 @@ export interface Aspect {
 }
 type Orbs = readonly (readonly [AspectKey, angle: number, orb: number])[];
 
+/** Аспекти прогнозів: ті самі п'ять кутів, але орб — 3°. */
+export const PREDICTIVE_ORB = 3;
 export const MAJOR: Orbs = [['conjunction', 0, 6], ['sextile', 60, 5], ['square', 90, 6], ['trine', 120, 6], ['opposition', 180, 6]];
+export const PREDICTIVE: Orbs = MAJOR.map(([aspect, angle]) => [aspect, angle, PREDICTIVE_ORB]);
 const MINOR: Orbs = [['semi-sextile', 30, 1.5], ['quintile', 72, 1.5]];
 /** Пари, що завжди навпроти, — не аспект. */
 const OPPOSITE: Partial<Record<ChartKey, ChartKey>> = { ascendant: 'descendant', medium_coeli: 'imum_coeli' };
 
+/** Точка, що рухається: решта карти для аспекту не потрібна. */
+type Moving = Pick<ChartPoint, 'key' | 'longitude' | 'speed'>;
+type Points = Partial<Record<ChartKey, Moving>>;
+
 /** Сходиться аспект чи розходиться: порівнюємо відхилення зараз і трохи згодом. */
-function movement(a: ChartPoint, b: ChartPoint, angle: number, speedA: number, speedB: number): Movement {
+function movement(a: Moving, b: Moving, angle: number, speedA: number, speedB: number): Movement {
   const relative = Math.abs(speedA - speedB);
   if (relative < 1e-9 || (isAngle(a.key) && isAngle(b.key))) return 'static';
   const orb = (days: number) => Math.abs(Math.abs(angleDiff(a.longitude + speedA * days, b.longitude + speedB * days)) - angle);
@@ -29,7 +36,7 @@ function movement(a: ChartPoint, b: ChartPoint, angle: number, speedA: number, s
   return Math.abs(change) < 1e-6 ? 'static' : change < 0 ? 'applying' : 'separating';
 }
 
-function aspectOf(a: ChartPoint, b: ChartPoint, orbs: Orbs, speedA = a.speed, speedB = b.speed): Aspect | undefined {
+function aspectOf(a: Moving, b: Moving, orbs: Orbs, speedA = a.speed, speedB = b.speed): Aspect | undefined {
   const distance = Math.abs(angleDiff(a.longitude, b.longitude));
   const found = orbs.find(([, angle, orb]) => Math.abs(distance - angle) <= orb);
   if (!found) return undefined;
@@ -50,13 +57,13 @@ export const minorAspects = (chart: Chart): Aspect[] => within(chart, [...TEN, '
 
 /** Аспекти між двома картами; у нерухомої карти (натальної) швидкості вважаємо нульовими. */
 export function aspectsBetween(
-  first: Chart, second: Chart,
+  first: { points: Points }, second: { points: Points },
   { firstKeys = CHART_KEYS, secondKeys = CHART_KEYS, firstFixed = false, secondFixed = false, orbs = MAJOR }: {
     firstKeys?: readonly ChartKey[]; secondKeys?: readonly ChartKey[]; firstFixed?: boolean; secondFixed?: boolean; orbs?: Orbs;
   } = {},
 ): Aspect[] {
   return firstKeys.flatMap((a) => secondKeys.flatMap((b) => {
     const [p, q] = [first.points[a], second.points[b]];
-    return aspectOf(p, q, orbs, firstFixed ? 0 : p.speed, secondFixed ? 0 : q.speed) ?? [];
+    return p && q && aspectOf(p, q, orbs, firstFixed ? 0 : p.speed, secondFixed ? 0 : q.speed) || [];
   }));
 }

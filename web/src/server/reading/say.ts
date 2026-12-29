@@ -9,10 +9,11 @@ import { unique } from './map.ts';
 import type { ReadingItem, Step } from './types.ts';
 import * as uk from './uk.ts';
 
-type English = typeof en.dictionary;
-type Ukrainian = typeof uk.dictionary;
 /** Лише те, що є обома мовами: текст, якого бракує в одній, не можна вжити в розборі. */
-type Dictionary = { [Part in keyof English]: { [Key in keyof English[Part] & keyof Ukrainian[Part]]: English[Part][Key] } };
+export type Shared<English, Ukrainian> = {
+  [Part in keyof English & keyof Ukrainian]: { [Key in keyof English[Part] & keyof Ukrainian[Part]]: English[Part][Key] };
+};
+type Dictionary = Shared<typeof en.dictionary, typeof uk.dictionary>;
 type Grammar = Omit<typeof en.grammar, 'planetsBySign'> & { planetsBySign(places: [name: string, sign: string][]): string };
 const VOICES: Record<Lang, { dictionary: Dictionary; grammar: Grammar }> = { uk, en };
 
@@ -34,10 +35,11 @@ export function voice(lang: Lang) {
   const short = (key: ChartKey) => lines.NAME[key];
   const tenths = (x: number) => number(x.toFixed(1));
 
-  const point = ({ key, degree, sign, house, retrograde }: ViewPoint) => fill(lines.POSITION, {
-    planet: short(key), deg: degrees(degree), sign: nom[sign], house: house && !isAngle(key) ? inHouse(house) : '',
-    retro: retrograde ? lines.RETROGRADE : '',
-  });
+  /** «12°34′ Лев, 3-й дім, ретроградний». */
+  const place = ({ degree, sign, retrograde }: Pick<ViewPoint, 'degree' | 'sign' | 'retrograde'>, house = '') =>
+    `${degrees(degree)} ${nom[sign]}${house}${retrograde ? lines.RETROGRADE : ''}`;
+  const point = (p: ViewPoint, label = short(p.key)) => `${label}: ${place(p, p.house && !isAngle(p.key) ? inHouse(p.house) : '')}`;
+  const orb = (x: number) => `${x < 0.05 ? lines.ORB_TINY : tenths(x)}°`;
   const inHouse = (house: number) => fill(lines.HOUSE_SUFFIX, { nth: nth(house) });
   const count = (label: string, names: string[]) => fill(lines.COUNT, { label, n: names.length }) + (names.length ? ` — ${names.join(', ')}` : '');
 
@@ -56,10 +58,11 @@ export function voice(lang: Lang) {
     actsInSign: (key: ChartKey, sign: Sign) => fill(t.base.ACTS_IN_SIGN, { name: start(key), loc: loc[sign], style: t.base.SIGN_STYLE[sign] }),
     houseStep: (planet: Planet, house: House) => `${t.base.HOUSE_STEP[planet][house]}.`,
     why: {
-      point: ({ points }: NatalView, key: ChartKey) => points[key] && point(points[key]),
-      aspect: ({ a, b, aspect, orb }: Aspect) => `${fill(lines.ASPECT_LINE, {
-        a: short(a), b: short(b), aspect: lines.ASPECT[aspect as keyof typeof lines.ASPECT], orb: orb < 0.05 ? lines.ORB_TINY : tenths(orb),
-      })}°`,
+      point: ({ points }: NatalView, key: ChartKey, label?: string) => points[key] && point(points[key], label),
+      place, orb,
+      aspect: ({ a, b, aspect, orb: x }: Aspect) => fill(lines.ASPECT_LINE, {
+        a: short(a), b: short(b), aspect: lines.ASPECT[aspect as keyof typeof lines.ASPECT], orb: orb(x),
+      }),
       cusp({ cusps }: NatalView, house: number) {
         const { degree, sign } = cusps![house - 1]!;
         return fill(lines.CUSP, { nth: nth(house), place: `${degrees(degree)} ${nom[sign]}` });

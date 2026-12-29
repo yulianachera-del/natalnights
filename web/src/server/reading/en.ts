@@ -28,7 +28,7 @@ export const dictionary = {
     POINT,
     NAME: mapValues(POINT, (name) => cap(name.replace(/^the /, ''))),
     ASPECT: { ...base.ASPECT_NAME, quintile: 'quintile', 'semi-sextile': 'semi-sextile' },
-    POSITION: '{planet}: {deg} {sign}{house}{retro}', HOUSE_SUFFIX: ', {nth} house', RETROGRADE: ', retrograde',
+    HOUSE_SUFFIX: ', {nth} house', RETROGRADE: ', retrograde',
     ASPECT_LINE: '{a} — {aspect} — {b}, orb {orb}', ORB_TINY: 'under 0.1',
     CUSP: 'Cusp of the {nth} house: {place}', RULER: base.WHY_SIGN_RULER, RULER_OLD: base.WHY_SIGN_RULER_TRAD,
     COUNT: '{label}: {n} of 10', STEPS_TITLE: base.STEPS_TITLE,

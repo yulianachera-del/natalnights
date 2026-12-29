@@ -25,7 +25,7 @@ const POINT = Object.fromEntries(Object.entries(names.PLANET).map(([key, name]) 
   [key === 'Mean_North_Lunar_Node' ? 'mean_node' : key.toLowerCase(), name])) as Record<ChartKey, string>;
 
 /** Порада без вступного «Практично:» — так вона стоїть після назви кроку. */
-function advice(text: string): string {
+export function advice(text: string): string {
   const body = text.trim().replace(/^(Практично|Як на це спиратися|Конкретний крок)\s*:\s*/, '');
   const start = body.slice(0, 2) === body.slice(0, 2).toUpperCase() ? body : lowerFirst(body);
   return /[.!?]$/.test(start) ? start : `${start}.`;
@@ -48,7 +48,7 @@ const RULE_POINT = 'найтісніший основний аспект точ�
 export const dictionary = {
   lines: {
     POINT, NAME: POINT, ASPECT: names.ASPECT,
-    POSITION: '{planet}: {deg} {sign}{house}{retro}', HOUSE_SUFFIX: ', {nth}-й дім', RETROGRADE: ', ретроградний',
+    HOUSE_SUFFIX: ', {nth}-й дім', RETROGRADE: ', ретроградний',
     ASPECT_LINE: '{a} — {aspect} — {b}, орб {orb}', ORB_TINY: 'менше 0,1',
     CUSP: 'Куспід {nth}-го дому: {place}', RULER: 'Управитель {gen}: {planet}', RULER_OLD: 'Традиційний управитель {gen}: {planet}',
     COUNT: '{label}: {n} з 10', STEPS_TITLE: big3.STEPS_TITLE,
