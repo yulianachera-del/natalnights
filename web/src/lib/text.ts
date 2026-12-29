@@ -17,3 +17,9 @@ export function fill(template: string, values: Record<string, string | number>):
 
 /** Перша літера велика. */
 export const cap = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
+
+/** «один», «кілька», «багато»: 1 тиждень, 3 тижні, 5 тижнів. */
+export function plural(n: number, one: string, few: string, many: string): string {
+  if (n % 10 === 1 && n % 100 !== 11) return one;
+  return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+}

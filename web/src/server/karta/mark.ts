@@ -2,13 +2,14 @@
 import type { Lang } from '../../lib/texts.ts';
 import type { ForecastItem, ForecastLink, ForecastSection } from '../forecast/types.ts';
 import type { HouseItem, Link, ReadingItem, ReadingSection } from '../reading/types.ts';
+import { imageArt } from './art.ts';
 import { emphasize } from './emphasis.ts';
 import { termsIn } from './glossary.ts';
 import { glyphsIn } from './glyph-words.ts';
 import type { Item, Paragraph, Piece, Section, Target } from './view.ts';
 
 type AnyItem = ReadingItem | ForecastItem;
-type AnySection = (ReadingSection | ForecastSection) & Partial<Pick<ReadingSection, 'balance' | 'minor' | 'showFirst'>> & Partial<Pick<ForecastSection, 'empty' | 'links'>>;
+type AnySection = (ReadingSection | ForecastSection) & Partial<Pick<ReadingSection, 'minor' | 'showFirst'>> & Partial<Pick<ForecastSection, 'empty' | 'links'>>;
 type AnyLink = Link | ForecastLink;
 interface Range extends Omit<Exclude<Piece, string>, 'text'> { start: number; end: number }
 
@@ -80,17 +81,17 @@ export function marker(lang: Lang, kind?: string) {
     });
     return {
       key: x.key, title, heading, paragraphs, ...(badge && { badge: badge[1]! }), ...((x as HouseItem).strong && { strong: true as const }), ...(facts && { position: facts }),
-      ...('list' in x && x.list && { list: x.list }), ...(x.image && { image: { text: x.image, ...(x.picture && { picture: x.picture }) } }),
+      ...('list' in x && x.list && { list: x.list }), ...(x.image && { image: { text: x.image, ...(x.picture && { art: imageArt(x.picture) }) } }),
       steps: x.steps.map(([label, text]) => ({ label, pieces: inText(text, seen, x.links, used.full) })),
       ...((x.why.length || x.rule) && { why: { facts: x.why.map((line) => withGlyphs(line)), ...(x.rule && { rule: x.rule }) } }),
     };
   }
 
   function section(x: AnySection, seen = new Set<number>()): Section {
-    const { key, title, intro, showFirst, balance, minor, empty, links } = x;
+    const { key, title, intro, showFirst, minor, empty, links } = x;
     return {
       key, title, intro, items: x.items.map((one) => item(one, seen, key === 'minor')),
-      ...(showFirst && { showFirst }), ...(balance && { balance }), ...(empty && !x.items.length && { empty: inText(empty, seen, links) }),
+      ...(showFirst && { showFirst }), ...(empty && !x.items.length && { empty: inText(empty, seen, links) }),
       ...(minor && { minor: section(minor, seen) }),
     };
   }

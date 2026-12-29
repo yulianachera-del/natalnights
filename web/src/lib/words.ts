@@ -1,16 +1,10 @@
 /** Граматика двох мов: дати, тривалості, відмінювання. Самі тексти — у texts.ts. */
 import type { Clock } from './dates.ts';
-import { type House, type Lang, type PlanetKey, type Sign, texts } from './texts.ts';
+import { type House, type Lang, type PlanetKey, type Sign, plural, texts } from './texts.ts';
 
 const DAYS_IN_MONTH = 30.44;
 const DAYS_IN_YEAR = 365.25;
 const toHalf = (x: number) => Math.round(x * 2) / 2;
-
-/** «один», «кілька», «багато»: 1 тиждень, 3 тижні, 5 тижнів. */
-export function plural(n: number, one: string, few: string, many: string): string {
-  if (n % 10 === 1 && n % 100 !== 11) return one;
-  return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
-}
 
 export interface Words {
   /** «5 березня» / «March 5»; рік — лише коли він інший, ніж year. */

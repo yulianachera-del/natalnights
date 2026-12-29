@@ -9,21 +9,22 @@ import type { Aspect } from '../natal/aspects.ts';
 import { offsetText } from '../natal/birth-time.ts';
 import { CHART_KEYS, type ChartKey, isAngle } from '../natal/chart.ts';
 import { aspectItems, aspectKey, aspectTitle } from '../reading/aspects.ts';
-import { type NatalView, isMirror } from '../reading/facts.ts';
+import { type NatalView, balanceOf, isMirror } from '../reading/facts.ts';
 import { minorItems } from '../reading/minor.ts';
 import { readingWithoutTime } from '../reading/no-time.ts';
 import { reading } from '../reading/reading.ts';
 import { type Voice, degrees, voice } from '../reading/say.ts';
-import type { MinorItem, ReadingItem } from '../reading/types.ts';
+import type { MinorItem, Portrait as PortraitData, ReadingItem, ReadingSection } from '../reading/types.ts';
+import { imageArt, symbolArt } from './art.ts';
 import { marker } from './mark.ts';
 import { coordinates, historyNote, noTimeTexts, oldStyleNote, placeText, ui, zoneText } from './moment.ts';
 import { type Natal, type Raw, natalOf, settingsIn } from './request.ts';
-import type { Paragraph, Reading, Target, Wheel } from './view.ts';
+import type { Card, Paragraph, Piece, Portrait, Reading, Section, Target, Wheel } from './view.ts';
 
 export interface AspectRow { a: ChartKey; b: ChartKey; names: [string, string]; aspect: string; orb: string }
 export interface Tables {
-  points: { key: ChartKey; name: string; position: string; house?: number }[];
-  cusps: { house: number; position: string }[];
+  points: { key: ChartKey; name: string; position: Piece[]; house?: number }[];
+  cusps: { house: number; position: Piece[] }[];
   majors: AspectRow[];
   minors: AspectRow[];
 }
@@ -66,6 +67,7 @@ function metaOf(natal: Natal, { date }: Voice, lang: Lang): Meta {
 function tablesOf({ view, day }: Natal, { nom, number, short, t: { lines } }: Voice, lang: Lang): Tables {
   const { chart: T } = ui(lang);
   const position = ({ degree, sign }: { degree: number; sign: keyof typeof nom }) => `${degrees(degree)} ${nom[sign]}`;
+  const { withGlyphs } = marker(lang);
   const row = (x: Aspect): AspectRow => {
     const [min, max] = (day?.orbs.get(x) ?? [x.orb, x.orb]).map((orb) => number(orb.toFixed(2))) as [string, string];
     return {
@@ -77,11 +79,28 @@ function tablesOf({ view, day }: Natal, { nom, number, short, t: { lines } }: Vo
       const point = isMirror(key) ? undefined : view.points[key];
       if (!point) return [];
       const place = day && key === 'moon' ? [day.charts[0], day.charts[2]].map((chart) => position(chart.points.moon)).join(' – ') : position(point);
-      return [{ key, name: (T.names as Partial<Record<ChartKey, string>>)[key] ?? short(key), position: place + (point.retrograde ? ' ℞' : ''), ...(point.house && { house: point.house }) }];
+      return [{ key, name: (T.names as Partial<Record<ChartKey, string>>)[key] ?? short(key), position: withGlyphs(place + (point.retrograde ? ' ℞' : '')), ...(point.house && { house: point.house }) }];
     }),
-    cusps: (view.cusps ?? []).map((cusp, i) => ({ house: i + 1, position: position(cusp) })),
+    cusps: (view.cusps ?? []).map((cusp, i) => ({ house: i + 1, position: withGlyphs(position(cusp)) })),
     majors: view.majors.map(row), minors: view.minors.map(row),
   };
+}
+
+function portraitOf({ bigThree, supports, ...rest }: PortraitData, say: Voice, lang: Lang): Portrait {
+  const { portrait: T } = ui(lang);
+  const { withGlyphs } = marker(lang);
+  const names = bigThree.map(({ point }) => say.short(point));
+  return {
+    ...rest, bigThreeTitle: names.length === 3 ? T.bigThree : names.join(T.join),
+    bigThree: bigThree.map(({ point, sign, image, picture }): Card => ({ title: withGlyphs(say.smooth(`${say.short(point)} ${say.loc[sign]}`)), text: image, art: imageArt(picture) })),
+    supports: supports.map(({ symbol, name, text, count }, i): Card => ({ title: [fill(T.support, { n: i + 1, name })], text: cap(text), art: symbolArt(symbol), ...(count > 1 && { twice: true }) })),
+  };
+}
+/** Блок «Баланс стихій» показує самі планети, а не лише кількість. */
+function balanced(section: Section, { balance }: ReadingSection, view: NatalView): Section {
+  if (!balance) return section;
+  const { elements } = balanceOf(view);
+  return { ...section, balance: { ...balance, elements } };
 }
 
 const MIRROR: Partial<Record<ChartKey, ChartKey>> = { descendant: 'ascendant', imum_coeli: 'medium_coeli' };
@@ -152,11 +171,11 @@ export function chartData(raw: Raw): ChartData {
   const say = voice(lang);
   const { section, withGlyphs } = marker(lang);
   const text = day ? readingWithoutTime(day, lang) : reading(chart, lang);
-  const sections = text.sections.map((x) => section(x));
+  const sections = text.sections.map((x) => balanced(section(x), x, view));
   const T = noTimeTexts(lang);
   return {
     meta: metaOf(natal, say, lang),
-    reading: { ...text, summary: withGlyphs(text.summary), sections },
+    reading: { ...text, portrait: portraitOf(text.portrait, say, lang), summary: withGlyphs(text.summary), sections },
     tables: tablesOf(natal, say, lang), wheel: { chart: wheelChart(view), aspects: wheelAspects([...view.majors, ...view.minors]) }, spots: spotsOf(view, sections, say, lang),
     ...(day && {
       wheelNote: fill(T.WHEEL_NOTE, {

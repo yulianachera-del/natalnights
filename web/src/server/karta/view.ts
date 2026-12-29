@@ -4,7 +4,9 @@ import type { WheelAspect, WheelChart } from '../../wheel/wheel.ts';
 import type { SkyBlock } from '../forecast/types.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { Nature } from '../reading/facts.ts';
-import type { Balance, Portrait } from '../reading/types.ts';
+import type { Element } from '../../lib/astrology.ts';
+import type { Hemisphere, Modality } from '../reading/facts.ts';
+import type { Balance as Counts } from '../reading/types.ts';
 
 /** Куди веде посилання: екран і, якщо треба, пункт на ньому. */
 export interface Target { view: string; item?: string }
@@ -25,7 +27,8 @@ export interface Item {
   paragraphs: Paragraph[];
   /** Абзаци — рядки переліку. */
   list?: true;
-  image?: { text: string; picture?: string };
+  /** Образ і малюнок до нього — вміст <svg>. */
+  image?: { text: string; art?: string };
   steps: { label: string; pieces: Piece[] }[];
   why?: Why;
 }
@@ -40,6 +43,20 @@ export interface Section {
   empty?: Piece[];
   minor?: Section;
   balance?: Balance;
+}
+/** Десять планет за стихіями й хрестами. */
+export interface Balance { elements: Record<Element, ChartKey[]>; modalities: Record<Modality, number> }
+/** Картка портрета: образ точки або опора особистості. */
+export interface Card { title: Piece[]; text: string; art?: string; twice?: true }
+export interface Portrait {
+  summary: string;
+  keywords: string[];
+  /** Заголовок над картками: які з трьох головних точок відомі. */
+  bigThreeTitle: string;
+  bigThree: Card[];
+  supports: Card[];
+  balance: Counts | null;
+  hemispheres: Record<Hemisphere, number> | null;
 }
 export interface Tile { label: string; value: Piece[]; target: Target }
 export interface Reading { summary: Piece[]; portrait: Portrait; disclaimer: string; noTime: string; sections: Section[] }
@@ -58,6 +75,8 @@ export interface ForecastPage {
   title: string;
   /** Пояснення, чого немає без часу народження. */
   noTime?: string;
+  /** Рік, у якому починається соляр. */
+  year?: number;
   tiles: Tile[];
   lead?: Piece[];
   note: string;

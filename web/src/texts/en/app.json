@@ -15,6 +15,7 @@
   "day": "Date of birth",
   "time": "Time",
   "timeHelp": "Local time of birth, as on your birth certificate.",
+  "timeFormat": "hh:mm",
   "date": "Date",
   "placeMode": "Place of birth",
   "city": "City",
@@ -175,7 +176,8 @@
    "mean_node": "North Node (mean)",
    "mean_lilith": "Lilith (mean)",
    "medium_coeli": "MC (Midheaven)"
-  }
+  },
+  "back": "↩ Back to the wheel"
  },
  "pdf": {
   "make": "Prepare PDF",
@@ -193,7 +195,8 @@
   "synastry": "Calculating compatibility...",
   "opening": "Opening your chart…",
   "year": "Putting your year together...",
-  "progressions": "Calculating progressions..."
+  "progressions": "Calculating progressions...",
+  "sky": "Calculating the sky for today…"
  },
  "forecast": {
   "sharedDay": "The date is shared by all forecasts: change it here and it changes in the other steps too.",
@@ -249,7 +252,15 @@
    "Oct",
    "Nov",
    "Dec"
-  ]
+  ],
+  "savedLabel": {
+   "transits": "Transits on {date}",
+   "month": "Your month from {date}",
+   "retro": "Retrograde calendar on {date}",
+   "year": "Year by month {years}{place}",
+   "synastry": "Compatibility: {other}"
+  },
+  "again": "Try again"
  },
  "settings": {
   "title": "Settings",
@@ -395,7 +406,9 @@
    "Career",
    "Friends",
    "Quiet"
-  ]
+  ],
+  "added": "✓ Saved",
+  "other": "other"
  },
  "portrait": {
   "bigThree": "Sun, Moon and Ascendant",
@@ -412,7 +425,8 @@
    "below": "below the horizon",
    "east": "east: “on my own”",
    "west": "west: “through others”"
-  }
+  },
+  "support": "{n}. “{name}”"
  },
  "month": {
   "legendMoonHouse": "the house of your chart the Moon is moving through",
@@ -457,5 +471,10 @@
   "classic": "Classic",
   "dark": "Dark",
   "black-and-white": "Black & white"
+ },
+ "sky": {
+  "title": "The sky today",
+  "thought": "Thought of the day",
+  "opening": "Opening your chart…"
  }
 }

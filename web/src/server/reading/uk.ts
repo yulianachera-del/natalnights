@@ -14,8 +14,8 @@ import minor from '../../texts/uk/minor.json' with { type: 'json' };
 import names from '../../texts/uk/names.json' with { type: 'json' };
 import notime from '../../texts/uk/notime.json' with { type: 'json' };
 import practice from '../../texts/uk/practice.json' with { type: 'json' };
-import { type House, cap } from '../../lib/texts.ts';
-import { plural, words } from '../../lib/words.ts';
+import { type House, cap, plural } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
 import type { ChartKey, Planet } from '../natal/chart.ts';
 import { joinLast, lowerFirst, mapValues } from './map.ts';
 

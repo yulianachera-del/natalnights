@@ -14,9 +14,10 @@ export function sky(raw: Raw): SkyPage {
   return { ...rest, note: withBold(note, links), blocks: blocks.map(({ lines, links: inside = [], ...block }) => ({ ...block, lines: lines.map((line) => withBold(line, inside)) })) };
 }
 
-export type TodayPage = Omit<TodayCard, 'more' | 'links'> & { more: Piece[] };
+export type TodayPage = Omit<TodayCard, 'more' | 'links' | 'why'> & { more: Piece[]; why: Piece[][] };
 export function today(raw: Raw): TodayPage {
   const { lang, zone, houses } = settingsIn(raw);
-  const { more, links, ...card } = todayCard(natalOf(raw.person, houses).view, dateIn(raw.date), lang, zone);
-  return { ...card, more: marker(lang).withBold(more, links) };
+  const { more, links, why, ...card } = todayCard(natalOf(raw.person, houses).view, dateIn(raw.date), lang, zone);
+  const { withBold, withGlyphs } = marker(lang);
+  return { ...card, more: withBold(more, links), why: why.map((line) => withGlyphs(line)) };
 }

@@ -18,7 +18,7 @@ import { wheelAspects, wheelChart } from './chart.ts';
 import { PART_OF, marker } from './mark.ts';
 import { noTimeTexts, ui } from './moment.ts';
 import { type Natal, type Raw, dateIn, natalOf, placeIn, settingsIn } from './request.ts';
-import type { Bar, ForecastPage, Item, Part, Section, Tile, Timeline, Wheel } from './view.ts';
+import type { Bar, ForecastPage, Item, Part, Piece, Section, Tile, Timeline, Wheel } from './view.ts';
 
 type Mark = ReturnType<typeof marker>;
 
@@ -95,7 +95,7 @@ export function solar(raw: Raw): ForecastPage | { locked: string } {
   const report = solarReport(natal.chart, date, { ...place, name }, lang);
   const view = natalView(report.chart);
   return {
-    title: report.title, tiles: tiles(report.glance, 'solar', mark), lead: [{ text: fill(T.solarPeriod, { period: report.period }), bold: true }, ` ${report.moment}`],
+    title: report.title, year: Number(report.start.slice(0, 4)), tiles: tiles(report.glance, 'solar', mark), lead: [{ text: fill(T.solarPeriod, { period: report.period }), bold: true }, ` ${report.moment}`],
     note: `${report.summary} ${report.placeNote}`,
     parts: [
       { key: 'wheel', title: steps.wheel, kind: 'wheel', wheel: { chart: wheelChart(view), aspects: wheelAspects(view.majors) }, note: fill(T.solarWheel, { place: name }) },
@@ -143,14 +143,14 @@ export function month(raw: Raw): MonthPage {
   };
 }
 
-export type YearPage = Omit<YearForecast, 'months' | 'sample'> & { months: (Item & Pick<YearMonth, 'start' | 'end' | 'past' | 'now' | 'quiet' | 'headline' | 'events'>)[] };
+export type YearPage = Omit<YearForecast, 'months' | 'sample'> & { months: (Item & Pick<YearMonth, 'start' | 'end' | 'past' | 'now' | 'quiet' | 'events'> & { headline: Piece[] })[] };
 export function year(raw: Raw): YearPage {
   const { lang, zone, houses, natal, date } = requestOf(raw);
   const mark = marker(lang, 'year');
   const { place, name } = solarPlace(raw, natal);
   const { sample: _, months, ...report } = yearReport(natal.view, houses, date, { ...place, name }, lang, zone);
   const seen = new Set<number>();
-  return { ...report, months: months.map((x) => ({ ...mark.item(x, seen), start: x.start, end: x.end, past: x.past, now: x.now, quiet: x.quiet, headline: x.headline, events: x.events })) };
+  return { ...report, months: months.map((x) => ({ ...mark.item(x, seen), start: x.start, end: x.end, past: x.past, now: x.now, quiet: x.quiet, headline: mark.withGlyphs(x.headline), events: x.events })) };
 }
 
 export type RetroPage = Omit<RetroCalendar, 'items'> & { items: (Item & Pick<RetroItem, 'planet' | 'state' | 'facts' | 'spans'>)[] };
