@@ -20,6 +20,7 @@ const RAD = Math.PI / 180;
 /** Овен починається ліворуч, знаки йдуть проти годинникової стрілки — як на картах. */
 const SPIN = 180;
 const SUN_DEGREES_PER_DAY = 0.9856;
+const TOUCH_SLOP = 12;
 const FIRST = kyivNoon(FIRST_DATE);
 const LAST = kyivNoon(LAST_DATE);
 const FONT = '"Bona Nova", Georgia, serif';
@@ -99,7 +100,7 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
   let time = kyivNoon(date);              // мить, яку зараз показує круг
   let goal: number | null = null;         // куди круг доїжджає сам
   let speed = 0;                          // інерція після кидка, діб за кадр
-  let grabbed: { pointer: number; at: XY } | null = null;
+  let grabbed: { pointer: number; at: XY; start: XY; from: string; turning: boolean } | null = null;
   let rim: { year: number; days: RimDay[] } = { year: 0, days: [] };
   let center: XY = [0, 0];
   let radius = 1;
@@ -317,7 +318,8 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
   on('pointerdown', (e) => {
     const at = pointAt(e);
     if (e.button !== 0 || !inside(at)) return;
-    grabbed = { pointer: e.pointerId, at };
+    // палець міг прийти прогорнути сторінку: коло рушає лише після помітного руху
+    grabbed = { pointer: e.pointerId, at, start: at, from: shown, turning: e.pointerType !== 'touch' };
     goal = null;
     speed = 0;
     canvas.setPointerCapture(e.pointerId);
@@ -327,6 +329,13 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
     const at = pointAt(e);
     if (!grabbed) { canvas.style.cursor = inside(at) ? 'grab' : ''; return; }
     if (e.pointerId !== grabbed.pointer) return;
+    if (!grabbed.turning) {
+      if (Math.hypot(at[0] - grabbed.start[0], at[1] - grabbed.start[1]) < TOUCH_SLOP) return;
+      grabbed.turning = true;
+      grabbed.at = at;
+    }
+    // біля самого центра найменший рух дав би великий кут
+    if (Math.hypot(...at) < radius * 0.12) { grabbed.at = at; speed = 0; return; }
     speed = angleDiff(angle(at), angle(grabbed.at)) / SUN_DEGREES_PER_DAY;
     grabbed.at = at;
     moveTo(time + speed * DAY_MS);
@@ -334,9 +343,14 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
   });
   const release = (e: PointerEvent) => {
     if (e.pointerId !== grabbed?.pointer) return;
+    const { from } = grabbed;
     grabbed = null;
     canvas.style.cursor = 'grab';
-    if (calm.matches || e.type === 'pointercancel') speed = 0;
+    if (calm.matches) speed = 0;
+    if (e.type === 'pointercancel') {      // браузер забрав рух собі — це була прокрутка сторінки
+      speed = 0;
+      goal = kyivNoon(from);
+    }
     wake();
   };
   on('pointerup', release);
