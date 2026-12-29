@@ -19,6 +19,7 @@
     "@fontsource-variable/commissioner": "^6.0.1",
     "@fontsource/bona-nova": "^6.0.1",
     "astro": "^7.5.4",
+    "geo-tz": "^8.1.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "swe3wasm": "^3.2.0"

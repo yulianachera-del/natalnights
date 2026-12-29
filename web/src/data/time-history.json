@@ -1,0 +1,1005 @@
+{
+ "cityMeanTime": {
+  "Asia/Yekaterinburg": "PMT",
+  "Europe/Chisinau": "CMT",
+  "Europe/Kyiv": "KMT",
+  "Europe/Minsk": "MMT",
+  "Europe/Moscow": "MMT",
+  "Europe/Simferopol": "SMT"
+ },
+ "rules": [
+  {
+   "country": "UA",
+   "from": "0001-01-01",
+   "to": "1918-11-01",
+   "zone": "Europe/Vienna",
+   "note": {
+    "uk": "до 1918 р. місто належало Австро-Угорщині і жило за середньоєвропейським часом",
+    "en": "until 1918 the town belonged to Austria-Hungary and kept Central European Time"
+   },
+   "regions": [
+    "Lviv",
+    "Ternopil",
+    "Ivano-Frankivsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1918-11-01",
+   "to": "1922-06-01",
+   "zone": "Europe/Warsaw",
+   "note": {
+    "uk": "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом (у 1918–1922 рр. дані приблизні)",
+    "en": "in 1918–1939 the town belonged to Poland and kept Warsaw time (data for 1918–1922 are approximate)"
+   },
+   "regions": [
+    "Lviv",
+    "Ternopil",
+    "Ivano-Frankivsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1922-06-01",
+   "to": "1939-09-22",
+   "zone": "Europe/Warsaw",
+   "note": {
+    "uk": "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом",
+    "en": "in 1918–1939 the town belonged to Poland and kept Warsaw time"
+   },
+   "regions": [
+    "Lviv",
+    "Ternopil",
+    "Ivano-Frankivsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1941-06-30",
+   "to": "1944-07-27",
+   "zone": "Europe/Warsaw",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Lviv",
+    "Ternopil",
+    "Ivano-Frankivsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1920-09-20",
+   "to": "1939-09-22",
+   "zone": "Europe/Warsaw",
+   "note": {
+    "uk": "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом",
+    "en": "in 1918–1939 the town belonged to Poland and kept Warsaw time"
+   },
+   "regions": [
+    "Lutsk",
+    "Rivne"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1941-06-28",
+   "to": "1944-02-05",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Lutsk",
+    "Rivne"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "0001-01-01",
+   "to": "1918-11-01",
+   "zone": "Europe/Budapest",
+   "note": {
+    "uk": "до 1918 р. Закарпаття належало Угорщині і жило за середньоєвропейським часом",
+    "en": "until 1918 Transcarpathia belonged to Hungary and kept Central European Time"
+   },
+   "regions": [
+    "Uzhhorod"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1918-11-01",
+   "to": "1939-03-18",
+   "zone": "Europe/Prague",
+   "note": {
+    "uk": "у 1919–1939 рр. Закарпаття належало Чехословаччині і жило за празьким часом",
+    "en": "in 1919–1939 Transcarpathia belonged to Czechoslovakia and kept Prague time"
+   },
+   "regions": [
+    "Uzhhorod"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1939-03-18",
+   "to": "1944-10-27",
+   "zone": "Europe/Budapest",
+   "note": {
+    "uk": "у 1939–1944 рр. Закарпаття було під владою Угорщини і жило за будапештським часом",
+    "en": "in 1939–1944 Transcarpathia was under Hungarian rule and kept Budapest time"
+   },
+   "regions": [
+    "Uzhhorod"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1944-10-27",
+   "to": "1945-06-29",
+   "zone": "Etc/GMT-1",
+   "note": {
+    "uk": "до приєднання до УРСР у червні 1945 р. на Закарпатті лишався середньоєвропейський час",
+    "en": "Transcarpathia stayed on Central European Time until it joined Soviet Ukraine in June 1945"
+   },
+   "regions": [
+    "Uzhhorod"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "0001-01-01",
+   "to": "1918-11-11",
+   "zone": "Europe/Vienna",
+   "note": {
+    "uk": "до 1918 р. місто належало Австро-Угорщині і жило за середньоєвропейським часом",
+    "en": "until 1918 the town belonged to Austria-Hungary and kept Central European Time"
+   },
+   "regions": [
+    "Chernivtsi"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1918-11-11",
+   "to": "1940-06-28",
+   "zone": "Europe/Bucharest",
+   "note": {
+    "uk": "у 1918–1940 рр. Буковина належала Румунії і жила за бухарестським часом",
+    "en": "in 1918–1940 Bukovina belonged to Romania and kept Bucharest time"
+   },
+   "regions": [
+    "Chernivtsi"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1941-07-05",
+   "to": "1944-03-29",
+   "zone": "Europe/Bucharest",
+   "note": {
+    "uk": "у 1941–1944 рр. Буковина була під владою Румунії",
+    "en": "in 1941–1944 Bukovina was under Romanian rule"
+   },
+   "regions": [
+    "Chernivtsi"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "0001-01-01",
+   "to": "1940-06-28",
+   "zone": "Europe/Chisinau",
+   "note": {
+    "uk": "до 1940 р. південь Бессарабії жив за тим самим часом, що й Кишинів (з 1918 р. румунським)",
+    "en": "until 1940 southern Bessarabia kept the same time as Chișinău (Romanian time from 1918)"
+   },
+   "regions": [],
+   "cities": [
+    "Izmayil",
+    "Bilhorod-Dnistrovskyi",
+    "Kiliya",
+    "Reni",
+    "Bolhrad",
+    "Artsyz"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "UA",
+   "from": "1941-07-22",
+   "to": "1944-08-25",
+   "zone": "Europe/Chisinau",
+   "note": {
+    "uk": "у 1941–1944 рр. південь Бессарабії був під владою Румунії",
+    "en": "in 1941–1944 southern Bessarabia was under Romanian rule"
+   },
+   "regions": [],
+   "cities": [
+    "Izmayil",
+    "Bilhorod-Dnistrovskyi",
+    "Kiliya",
+    "Reni",
+    "Bolhrad",
+    "Artsyz"
+   ],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-10-16",
+   "to": "1944-04-10",
+   "zone": "Europe/Bucharest",
+   "note": {
+    "uk": "у 1941–1944 рр. Одещина була під румунською окупацією (час бухарестський, дані приблизні)",
+    "en": "in 1941–1944 the Odesa region was under Romanian occupation (Bucharest time, data are approximate)"
+   },
+   "regions": [
+    "Odesa"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-10-25",
+   "to": "1943-02-16",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Kharkiv"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1943-03-16",
+   "to": "1943-08-23",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Kharkiv"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-08-25",
+   "to": "1943-10-25",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Dnipro"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-10-04",
+   "to": "1943-10-14",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Zaporizhzhya"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-10-21",
+   "to": "1943-09-08",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Donetsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1942-07-17",
+   "to": "1943-02-14",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Luhansk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-09-18",
+   "to": "1943-09-23",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Poltava"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-09-09",
+   "to": "1943-09-21",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Chernihiv"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-10-10",
+   "to": "1943-09-02",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Sumy"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-07-09",
+   "to": "1943-12-31",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Zhytomyr"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-07-19",
+   "to": "1944-03-20",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Vinnytsya"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-08-19",
+   "to": "1944-03-13",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Kherson"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-08-17",
+   "to": "1944-03-28",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Mykolayiv"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-08-05",
+   "to": "1944-01-08",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Kropyvnytskyi"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-08-22",
+   "to": "1943-12-14",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Cherkasy"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "UA",
+   "from": "1941-07-08",
+   "to": "1944-03-25",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Khmelnytskyi"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "BY",
+   "from": "1920-10-12",
+   "to": "1939-09-22",
+   "zone": "Europe/Warsaw",
+   "note": {
+    "uk": "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом",
+    "en": "in 1918–1939 the town belonged to Poland and kept Warsaw time"
+   },
+   "regions": [
+    "Brest",
+    "Hrodna"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "BY",
+   "from": "1941-06-22",
+   "to": "1944-07-28",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Brest"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "BY",
+   "from": "1941-06-23",
+   "to": "1944-07-16",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Hrodna"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "BY",
+   "from": "1941-08-19",
+   "to": "1943-11-26",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Homyel'"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "BY",
+   "from": "1941-07-11",
+   "to": "1944-06-26",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)",
+    "en": "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)"
+   },
+   "regions": [
+    "Vitebsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "MD",
+   "from": "1918-01-01",
+   "to": "1940-08-02",
+   "zone": "Europe/Kyiv",
+   "note": {
+    "uk": "у 1918–1940 рр. лівий берег Дністра належав радянській Україні, а не Румунії",
+    "en": "in 1918–1940 the left bank of the Dniester belonged to Soviet Ukraine, not to Romania"
+   },
+   "regions": [
+    "Tiraspol"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "RU",
+   "from": "0001-01-01",
+   "to": "1940-03-13",
+   "zone": "Europe/Helsinki",
+   "note": {
+    "uk": "до 1940 р. місто належало Фінляндії і жило за гельсінським часом",
+    "en": "until 1940 the town belonged to Finland and kept Helsinki time"
+   },
+   "regions": [],
+   "cities": [
+    "Vyborg",
+    "Priozërsk",
+    "Svetogorsk",
+    "Sortavala"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "RU",
+   "from": "1941-08-30",
+   "to": "1944-09-19",
+   "zone": "Europe/Helsinki",
+   "note": {
+    "uk": "у 1941–1944 рр. місто знову було під владою Фінляндії",
+    "en": "in 1941–1944 the town was under Finnish rule again"
+   },
+   "regions": [],
+   "cities": [
+    "Vyborg",
+    "Priozërsk",
+    "Svetogorsk",
+    "Sortavala"
+   ],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "LT",
+   "from": "0001-01-01",
+   "to": "1923-01-15",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1923 р. Клайпеда (Мемель) належала Німеччині",
+    "en": "until 1923 Klaipėda (Memel) belonged to Germany"
+   },
+   "regions": [],
+   "cities": [
+    "Klaipėda"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "LT",
+   "from": "1939-03-22",
+   "to": "1945-01-28",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у 1939–1945 рр. Клайпеда належала Німеччині",
+    "en": "in 1939–1945 Klaipėda belonged to Germany"
+   },
+   "regions": [],
+   "cities": [
+    "Klaipėda"
+   ],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1945-05-08",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1945 р. місто належало Німеччині і жило за берлінським часом",
+    "en": "until 1945 the town belonged to Germany and kept Berlin time"
+   },
+   "regions": [
+    "Wrocław",
+    "Opole",
+    "Szczecin",
+    "Zielona Góra",
+    "Olsztyn"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1945-03-30",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1945 р. місто належало Німеччині і жило за берлінським часом (Гданськ у 1920–1939 рр. був вільним містом)",
+    "en": "until 1945 the town belonged to Germany and kept Berlin time (Gdańsk was a free city in 1920–1939)"
+   },
+   "regions": [],
+   "cities": [
+    "Gdańsk",
+    "Sopot",
+    "Słupsk",
+    "Lębork",
+    "Malbork",
+    "Kwidzyn",
+    "Gliwice",
+    "Zabrze",
+    "Bytom"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1918-11-01",
+   "zone": "Europe/Vienna",
+   "note": {
+    "uk": "до 1918 р. місто належало Австро-Угорщині і жило за середньоєвропейським часом",
+    "en": "until 1918 the town belonged to Austria-Hungary and kept Central European Time"
+   },
+   "regions": [],
+   "cities": [
+    "Bielsko-Biala",
+    "Bielsko-Biała",
+    "Cieszyn",
+    "Żywiec",
+    "Czechowice-Dziedzice"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1922-06-20",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1922 р. Верхня Сілезія належала Німеччині",
+    "en": "until 1922 Upper Silesia belonged to Germany"
+   },
+   "regions": [
+    "Katowice"
+   ],
+   "cities": [],
+   "except": [
+    "Częstochowa",
+    "Sosnowiec",
+    "Dąbrowa Górnicza",
+    "Będzin",
+    "Zawiercie",
+    "Myszków",
+    "Czeladź",
+    "Bielsko-Biala",
+    "Bielsko-Biała",
+    "Cieszyn",
+    "Żywiec",
+    "Czechowice-Dziedzice"
+   ],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1919-01-01",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1919 р. Великопольща належала Німеччині",
+    "en": "until 1919 Greater Poland belonged to Germany"
+   },
+   "regions": [
+    "Poznań"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1920-02-01",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "до 1920 р. Помор'я належало Німеччині",
+    "en": "until 1920 Pomerania belonged to Germany"
+   },
+   "regions": [
+    "Bydgoszcz",
+    "Gdańsk"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "PL",
+   "from": "0001-01-01",
+   "to": "1918-11-01",
+   "zone": "Europe/Vienna",
+   "note": {
+    "uk": "до 1918 р. місто належало Австро-Угорщині і жило за середньоєвропейським часом",
+    "en": "until 1918 the town belonged to Austria-Hungary and kept Central European Time"
+   },
+   "regions": [
+    "Kraków",
+    "Rzeszów"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "RO",
+   "from": "0001-01-01",
+   "to": "1918-12-01",
+   "zone": "Europe/Budapest",
+   "note": {
+    "uk": "до 1918 р. Трансильванія належала Угорщині і жила за середньоєвропейським часом",
+    "en": "until 1918 Transylvania belonged to Hungary and kept Central European Time"
+   },
+   "regions": [
+    "Cluj-Napoca",
+    "Braşov",
+    "Sibiu",
+    "Târgu Mureş",
+    "Oradea",
+    "Arad",
+    "Timişoara",
+    "Baia Mare",
+    "Satu Mare",
+    "Alba Iulia",
+    "Deva",
+    "Bistriţa",
+    "Zalău",
+    "Miercurea-Ciuc",
+    "Sfântu Gheorghe",
+    "Reşiţa"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "RO",
+   "from": "1940-09-05",
+   "to": "1944-10-25",
+   "zone": "Europe/Budapest",
+   "note": {
+    "uk": "у 1940–1944 рр. Північна Трансильванія була під владою Угорщини",
+    "en": "in 1940–1944 Northern Transylvania was under Hungarian rule"
+   },
+   "regions": [
+    "Cluj-Napoca",
+    "Oradea",
+    "Baia Mare",
+    "Satu Mare",
+    "Bistriţa",
+    "Zalău",
+    "Târgu Mureş",
+    "Miercurea-Ciuc",
+    "Sfântu Gheorghe"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": true
+  },
+  {
+   "country": "FR",
+   "from": "1871-05-10",
+   "to": "1918-11-22",
+   "zone": "Europe/Berlin",
+   "note": {
+    "uk": "у 1871–1918 рр. Ельзас і Лотарингія належали Німеччині",
+    "en": "in 1871–1918 Alsace and Lorraine belonged to Germany"
+   },
+   "regions": [],
+   "cities": [
+    "Strasbourg",
+    "Mulhouse",
+    "Colmar",
+    "Metz",
+    "Thionville",
+    "Haguenau",
+    "Schiltigheim",
+    "Illkirch-Graffenstaden",
+    "Saint-Louis",
+    "Forbach",
+    "Sarreguemines",
+    "Saint-Avold",
+    "Montigny-lès-Metz",
+    "Sélestat",
+    "Bischheim",
+    "Lingolsheim",
+    "Hayange",
+    "Illzach",
+    "Wittenheim",
+    "Yutz"
+   ],
+   "except": [],
+   "approximate": false
+  },
+  {
+   "country": "GB",
+   "from": "0001-01-01",
+   "to": "1916-10-01",
+   "zone": "Europe/Dublin",
+   "note": {
+    "uk": "до жовтня 1916 р. вся Ірландія жила за дублінським часом (на 25 хвилин позаду Гринвіча)",
+    "en": "until October 1916 all of Ireland kept Dublin time (25 minutes behind Greenwich)"
+   },
+   "regions": [
+    "Belfast"
+   ],
+   "cities": [],
+   "except": [],
+   "approximate": false
+  }
+ ],
+ "oldStyleUntil": {
+  "RU": "1918-02-14",
+  "BY": "1918-02-14",
+  "UA": "1918-03-01",
+  "MD": "1918-02-14",
+  "RO": "1919-04-14",
+  "BG": "1916-04-14",
+  "GR": "1923-03-01",
+  "RS": "1919-01-28",
+  "ME": "1919-01-28"
+ },
+ "gregorianRegions": {
+  "UA": [
+   "Lviv",
+   "Ternopil",
+   "Ivano-Frankivsk",
+   "Uzhhorod",
+   "Chernivtsi"
+  ],
+  "RO": [
+   "Cluj-Napoca",
+   "Braşov",
+   "Sibiu",
+   "Târgu Mureş",
+   "Oradea",
+   "Arad",
+   "Timişoara",
+   "Baia Mare",
+   "Satu Mare",
+   "Alba Iulia",
+   "Deva",
+   "Bistriţa",
+   "Zalău",
+   "Miercurea-Ciuc",
+   "Sfântu Gheorghe",
+   "Reşiţa"
+  ],
+  "RU": [
+   "Vyborg",
+   "Priozërsk",
+   "Svetogorsk",
+   "Sortavala",
+   "Kaliningrad"
+  ]
+ }
+}

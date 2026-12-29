@@ -84,6 +84,91 @@ def cities():
     return {"z": zones, "c": "\n".join(rows), "n": names}
 
 
+def places():
+    """База міст (GeoNames, від 15 тис. жителів), рядок — місто: назва|інші назви, країна, область, широта, довгота,
+    населення, пояс через табуляцію.
+    Пояс — за межами на карті (timezonefinder), як його визначає застосунок, а не той, що записано в базі."""
+    import natal_core as nc
+    rows = []
+    for c in nc._cities():
+        names = "|".join(dict.fromkeys([c["name"]] + c["alt"]))
+        assert "\t" not in names, c["name"]
+        rows.append("\t".join([names, c["cc"], c["admin1"] or "", str(c["lat"]), str(c["lng"]), str(c["pop"]),
+                               nc.tz_for(c["lat"], c["lng"])]))
+    return rows
+
+
+# У Python-версії цих перекладів немає: англійською там показувався напівперекладений рядок.
+TIME_NOTES_EN = {
+    "до 1918 р. місто належало Австро-Угорщині і жило за середньоєвропейським часом":
+        "until 1918 the town belonged to Austria-Hungary and kept Central European Time",
+    "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом (у 1918–1922 рр. дані приблизні)":
+        "in 1918–1939 the town belonged to Poland and kept Warsaw time (data for 1918–1922 are approximate)",
+    "у 1918–1939 рр. місто належало Польщі і жило за варшавським часом":
+        "in 1918–1939 the town belonged to Poland and kept Warsaw time",
+    "у роки німецької окупації діяв берлінський час (дати окупації взято за обласним центром)":
+        "Berlin time was in force during the German occupation (occupation dates are those of the regional capital)",
+    "до 1918 р. Закарпаття належало Угорщині і жило за середньоєвропейським часом":
+        "until 1918 Transcarpathia belonged to Hungary and kept Central European Time",
+    "у 1919–1939 рр. Закарпаття належало Чехословаччині і жило за празьким часом":
+        "in 1919–1939 Transcarpathia belonged to Czechoslovakia and kept Prague time",
+    "у 1939–1944 рр. Закарпаття було під владою Угорщини і жило за будапештським часом":
+        "in 1939–1944 Transcarpathia was under Hungarian rule and kept Budapest time",
+    "до приєднання до УРСР у червні 1945 р. на Закарпатті лишався середньоєвропейський час":
+        "Transcarpathia stayed on Central European Time until it joined Soviet Ukraine in June 1945",
+    "у 1918–1940 рр. Буковина належала Румунії і жила за бухарестським часом":
+        "in 1918–1940 Bukovina belonged to Romania and kept Bucharest time",
+    "у 1941–1944 рр. Буковина була під владою Румунії": "in 1941–1944 Bukovina was under Romanian rule",
+    "до 1940 р. південь Бессарабії жив за тим самим часом, що й Кишинів (з 1918 р. румунським)":
+        "until 1940 southern Bessarabia kept the same time as Chișinău (Romanian time from 1918)",
+    "у 1941–1944 рр. південь Бессарабії був під владою Румунії":
+        "in 1941–1944 southern Bessarabia was under Romanian rule",
+    "у 1941–1944 рр. Одещина була під румунською окупацією (час бухарестський, дані приблизні)":
+        "in 1941–1944 the Odesa region was under Romanian occupation (Bucharest time, data are approximate)",
+    "у 1918–1940 рр. лівий берег Дністра належав радянській Україні, а не Румунії":
+        "in 1918–1940 the left bank of the Dniester belonged to Soviet Ukraine, not to Romania",
+    "до 1940 р. місто належало Фінляндії і жило за гельсінським часом":
+        "until 1940 the town belonged to Finland and kept Helsinki time",
+    "у 1941–1944 рр. місто знову було під владою Фінляндії": "in 1941–1944 the town was under Finnish rule again",
+    "до 1923 р. Клайпеда (Мемель) належала Німеччині": "until 1923 Klaipėda (Memel) belonged to Germany",
+    "у 1939–1945 рр. Клайпеда належала Німеччині": "in 1939–1945 Klaipėda belonged to Germany",
+    "до 1945 р. місто належало Німеччині і жило за берлінським часом":
+        "until 1945 the town belonged to Germany and kept Berlin time",
+    "до 1945 р. місто належало Німеччині і жило за берлінським часом (Гданськ у 1920–1939 рр. був вільним містом)":
+        "until 1945 the town belonged to Germany and kept Berlin time (Gdańsk was a free city in 1920–1939)",
+    "до 1922 р. Верхня Сілезія належала Німеччині": "until 1922 Upper Silesia belonged to Germany",
+    "до 1919 р. Великопольща належала Німеччині": "until 1919 Greater Poland belonged to Germany",
+    "до 1920 р. Помор'я належало Німеччині": "until 1920 Pomerania belonged to Germany",
+    "до 1918 р. Трансильванія належала Угорщині і жила за середньоєвропейським часом":
+        "until 1918 Transylvania belonged to Hungary and kept Central European Time",
+    "у 1940–1944 рр. Північна Трансильванія була під владою Угорщини":
+        "in 1940–1944 Northern Transylvania was under Hungarian rule",
+    "у 1871–1918 рр. Ельзас і Лотарингія належали Німеччині": "in 1871–1918 Alsace and Lorraine belonged to Germany",
+    "до жовтня 1916 р. вся Ірландія жила за дублінським часом (на 25 хвилин позаду Гринвіча)":
+        "until October 1916 all of Ireland kept Dublin time (25 minutes behind Greenwich)",
+}
+
+
+def countries():
+    import natal_core as nc
+    import places as P
+    return {"en": dict(sorted({c["cc"]: c["country"] for c in nc._cities()}.items())), "uk": P.COUNTRY_UK}
+
+
+def time_history():
+    """Історичні правила часу (tz_history.py) з поясненнями двома мовами."""
+    import tz_history as H
+    return {
+        "cityMeanTime": dict(sorted(H.CITY_MEAN_TIME)),
+        "rules": [{"country": r.cc, "from": r.start.isoformat(), "to": r.end.isoformat(), "zone": r.zone,
+                   "note": {"uk": r.note, "en": TIME_NOTES_EN[r.note]},
+                   "regions": r.anchors, "cities": r.names, "except": r.exclude, "approximate": r.approximate}
+                  for r in H.RULES],
+        "oldStyleUntil": {cc: day.isoformat() for cc, day in H.OLD_STYLE_UNTIL.items()},
+        "gregorianRegions": H.GREGORIAN_ANCHORS,
+    }
+
+
 def files():
     """Усі файли: шлях від web/ → вміст (bytes)."""
     import seo_site
@@ -93,6 +178,9 @@ def files():
     for name, data in texts():
         yield f"src/texts/{name}", as_json(data)
     yield "src/data/cities.json", as_json(cities())
+    yield "src/data/places.json", as_json(places())
+    yield "src/data/countries.json", as_json(countries())
+    yield "src/data/time-history.json", as_json(time_history())
     yield "src/styles/theme.css", seo_site.theme_css().encode()
     yield "src/styles/site.css", (ROOT / "seo_assets" / "site.css").read_bytes()
     yield "src/scripts/zirnyk.js", (ROOT / "seo_assets" / "zirnyk.js").read_bytes()

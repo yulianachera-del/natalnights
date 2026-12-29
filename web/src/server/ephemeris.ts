@@ -21,6 +21,18 @@ export function position(point: Point, utc: number): { longitude: number; speed:
   return { longitude: xx[0]!, speed: xx[3]! };
 }
 
+/** Системи домів: Плацидус, Кох, рівнодомна, цілі знаки, Регіомонтан, Кампанус. */
+export const HOUSE_SYSTEMS = ['P', 'K', 'A', 'W', 'R', 'C'] as const;
+export type HouseSystem = (typeof HOUSE_SYSTEMS)[number];
+
+/** Куспіди 12 домів, Асцендент і MC. Де система на цій широті не існує, бібліотека дає доми Порфирія. */
+export function houseCusps(utc: number, lat: number, lng: number, system: HouseSystem) {
+  const { cusps, ascmc, ascmc_speed: speeds } = swe.houses_ex2(utc / 864e5 + 2440587.5, 0, lat, lng, system);
+  return {
+    cusps: cusps.slice(1, 13), ascendant: { longitude: ascmc[0]!, speed: speeds[0]! }, mc: { longitude: ascmc[1]!, speed: speeds[1]! },
+  };
+}
+
 export function skyOn(date: string): SkyDay {
   const utc = kyivNoon(date);
   return {
