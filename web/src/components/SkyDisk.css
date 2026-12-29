@@ -1,0 +1,24 @@
+.sky { display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+  align-items: center; }
+.sky-text { grid-area: 1 / 1; }
+.sky-disk { grid-area: 1 / 2; display: block; width: 100%; height: min(86vh, 54rem); min-height: 30rem; touch-action: pan-y; }
+.sky h1 { margin: 0; font: 700 clamp(2.3rem, 3.8vw, 3.3rem) / 1 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+.sky-hint { margin: .9rem 0 0; color: var(--ochre-soft); }
+.sky-list { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.sky-list li { display: grid; grid-template-columns: 7rem 1fr; gap: 0 .8rem; padding: .28rem 0; }
+.sky-list b { font-weight: 600; }
+.sky-list span { font-variant-numeric: tabular-nums; }
+.sky-list i { font-style: normal; color: var(--ochre-soft); }
+.sky-pending { visibility: hidden; }
+.sky-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem 1.6rem; margin-top: 1.6rem; }
+.sky-form label { font-size: .85rem; }
+.sky-form input { display: block; min-height: 2.75rem; padding: .2rem 0; border: 0; border-bottom: 2px solid currentColor;
+  border-radius: 0; background: transparent; color: inherit; color-scheme: dark; font: inherit; font-size: 1.15rem; }
+.sky-form a { min-height: 2.75rem; display: inline-flex; align-items: center; font: 400 1.15rem var(--display); }
+.sky-note { margin: 1rem 0 0; font-size: .85rem; opacity: .85; }
+
+@media (max-width: 60rem) {
+  .sky { grid-template-columns: minmax(0, 1fr); }
+  .sky-disk { grid-area: auto; height: auto; min-height: 0; aspect-ratio: 1; max-height: 80vh; }
+  .sky-text { grid-area: auto; }
+}

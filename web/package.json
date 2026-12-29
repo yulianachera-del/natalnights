@@ -1,0 +1,33 @@
+{
+  "name": "natalnights-web",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs",
+    "check": "astro check",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.3",
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/commissioner": "^6.0.1",
+    "@fontsource/bona-nova": "^6.0.1",
+    "astro": "^7.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "swe3wasm": "^3.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
+  }
+}

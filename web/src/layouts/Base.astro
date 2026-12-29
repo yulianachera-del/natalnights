@@ -1,0 +1,40 @@
+---
+import '@fontsource/bona-nova/400.css';
+import '@fontsource/bona-nova/700.css';
+import '@fontsource-variable/commissioner/wght.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; index?: boolean }
+const { title, description, index = true } = Astro.props;
+const SOURCE = 'https://github.com/yulianachera-del/natalnights';   // вимога AGPL: посилання на код
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | NatalNights</title>
+    <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href="/">NatalNights</a>
+      <a href="/karta/">Моя карта</a>
+      <a href="/biblioteka/">Бібліотека</a>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <nav aria-label="Розділи сайту">
+          <a href="/karta/">Моя карта</a>
+          <a href="/biblioteka/">Бібліотека</a>
+          <a href="/konfidentsiinist/">Політика конфіденційності</a>
+          <a href="/umovy/">Умови користування</a>
+        </nav>
+        <p>Положення планет рахує Swiss Ephemeris. <a href={SOURCE}>Код сайту відкритий</a>, AGPL-3.0.</p>
+      </div>
+    </footer>
+  </body>
+</html>

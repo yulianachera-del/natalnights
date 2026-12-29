@@ -1,0 +1,19 @@
+---
+import SkyDisk from '../components/SkyDisk.tsx';
+import Base from '../layouts/Base.astro';
+import { isSiteDate, kyivDate } from '../lib/dates.ts';
+import { skyOn } from '../server/ephemeris.ts';
+
+export const prerender = false;     // «сьогодні» щодня інше
+
+const today = kyivDate(Date.now());
+const asked = Astro.url.searchParams.get('date') ?? '';
+const initial = skyOn(isSiteDate(asked) ? asked : today);
+---
+<Base
+  title="Небо на будь-який день"
+  description="Де стоять Сонце, Місяць і планети в обраний день: крутіть коло року й дивіться, як рухається небо."
+  index={false}
+>
+  <SkyDisk client:load initial={initial} today={today} />
+</Base>

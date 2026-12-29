@@ -11,3 +11,4 @@ CLAUDE.md
 .streamlit/secrets.toml
 site
 .og_cache
+web

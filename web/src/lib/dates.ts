@@ -1,0 +1,60 @@
+/** Дні сайту — календарні дні за Києвом; мить кожного дня — полудень. */
+export const DAY_MS = 864e5;
+export const FIRST_DATE = '1900-01-01';
+export const LAST_DATE = '2099-12-31';
+
+const MONTHS_OF = [
+  'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+  'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня',
+];
+export const MONTHS = [
+  'січень', 'лютий', 'березень', 'квітень', 'травень', 'червень',
+  'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень',
+];
+const WEEKDAYS = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'п’ятниця', 'субота'];
+
+// «Europe/Kiev» — стара назва тієї самої зони: її знають і старіші браузери.
+const KYIV = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Kiev', hourCycle: 'h23',
+  year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+});
+
+/** Мить UTC → той самий київський час, записаний так, ніби це UTC. */
+function kyivWallClock(utc: number): number {
+  const p: Record<string, number> = {};
+  for (const { type, value } of KYIV.formatToParts(utc)) p[type] = Number(value);
+  return Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!);
+}
+
+const midnightUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
+const isoDate = (utc: number) => new Date(utc).toISOString().slice(0, 10);
+
+/** Справжня дата календаря в межах сайту: «2026-02-30» не проходить. */
+export function isSiteDate(date: string): boolean {
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || date < FIRST_DATE || date > LAST_DATE) return false;
+  const utc = midnightUtc(date);
+  return !Number.isNaN(utc) && isoDate(utc) === date;
+}
+
+export function kyivNoon(date: string): number {
+  const wall = midnightUtc(date) + DAY_MS / 2;
+  const guess = wall - (kyivWallClock(wall) - wall);
+  return guess + (wall - kyivWallClock(guess));
+}
+
+export const kyivDate = (utc: number) => isoDate(kyivWallClock(utc));
+export const addDays = (date: string, days: number) => isoDate(midnightUtc(date) + days * DAY_MS);
+export const clampDate = (date: string) => (date < FIRST_DATE ? FIRST_DATE : date > LAST_DATE ? LAST_DATE : date);
+
+export function dateParts(date: string) {
+  const d = new Date(midnightUtc(date));
+  return {
+    day: d.getUTCDate(), month: MONTHS_OF[d.getUTCMonth()]!, year: d.getUTCFullYear(),
+    weekday: WEEKDAYS[d.getUTCDay()]!,
+  };
+}
+/** «29 грудня 2026»; число й місяць не розриваються між рядками. */
+export function dateText(date: string): string {
+  const { day, month, year } = dateParts(date);
+  return `${day}\u00a0${month} ${year}`;
+}

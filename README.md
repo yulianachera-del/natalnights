@@ -37,6 +37,11 @@ python server.py
 
 Після цього відкрийте http://localhost:8600 (застосунок — http://localhost:8600/karta/).
 
+## Новий сайт
+
+У папці `web/` — новий сайт на Astro, React і Node, куди поступово переїжджають сторінки й розрахунки.
+Як його запустити — у [web/README.md](web/README.md).
+
 ## Запуск на сервері
 
 У папці є `Dockerfile`: Python, Chromium (для PDF і картинок) і шрифти.
