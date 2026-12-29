@@ -7,6 +7,7 @@ import { PREDICTIVE, PREDICTIVE_ORB, aspectsBetween } from '../natal/aspects.ts'
 import type { ChartKey } from '../natal/chart.ts';
 import { localDay } from '../natal/timezones.ts';
 import { CORE, type CorePoint, type NatalView, type Nature, natureOf } from '../reading/facts.ts';
+import { recent } from '../recent.ts';
 import { approaches } from '../search.ts';
 
 export const TRANSITING = ['mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;
@@ -42,19 +43,11 @@ export const targets = ({ cusps }: NatalView): readonly CorePoint[] =>
   cusps ? CORE : CORE.filter((p) => p !== 'moon' && p !== 'ascendant' && p !== 'medium_coeli');
 
 const midnight = (date: string) => Date.parse(`${date}T00:00:00Z`);
-const skies = new Map<string, Record<Transiting, Float64Array>>();
-/** Довготи опівночі за всесвітнім часом: однакові для всіх карт, тож останні проміжки тримаємо напоготові. */
-function sky(first: number, count: number): Record<Transiting, Float64Array> {
-  const key = `${first} ${count}`;
-  let found = skies.get(key);
-  if (!found) {
-    const days = (planet: Transiting) => Float64Array.from({ length: count }, (_, i) => position(planet, first + i * DAY_MS).longitude);
-    found = Object.fromEntries(TRANSITING.map((planet) => [planet, days(planet)])) as Record<Transiting, Float64Array>;
-    if (skies.size >= 8) skies.delete(skies.keys().next().value!);
-    skies.set(key, found);
-  }
-  return found;
-}
+/** Довготи опівночі за всесвітнім часом. */
+const sky = recent((first: number, count: number) => {
+  const days = (planet: Transiting) => Float64Array.from({ length: count }, (_, i) => position(planet, first + i * DAY_MS).longitude);
+  return Object.fromEntries(TRANSITING.map((planet) => [planet, days(planet)])) as Record<Transiting, Float64Array>;
+});
 
 /** Періоди транзитів від дня from до дня to. */
 export function transitPeriods(view: NatalView, from: string, to: string, zone = 'UTC'): Period[] {
@@ -88,6 +81,9 @@ export function transitPeriods(view: NatalView, from: string, to: string, zone =
   }
   return periods;
 }
+
+/** Планета, чиє з'єднання з точкою карти відчувається гостро. */
+export const isHeavy = (planet: Transiting) => planet !== 'jupiter';
 
 export interface TransitNow { planet: Transiting; point: CorePoint; aspect: AspectKey; nature: Nature; orb: number; movement: 'applying' | 'separating' | 'static' }
 /** Аспекти планет неба до карти в мить utc: спершу найповільніші планети. */

@@ -2,7 +2,9 @@
 import type { AspectKey, House, Sign } from '../../lib/texts.ts';
 import type { Chart, ChartKey, Planet } from '../natal/chart.ts';
 import type { Nature } from '../reading/facts.ts';
-import type { ReadingItem } from '../reading/types.ts';
+import type { RetroPlanet } from '../events.ts';
+import type { ReadingItem, Step } from '../reading/types.ts';
+import type { RetroPhase } from './retro-report.ts';
 import type { Period } from './transits.ts';
 
 export interface ForecastItem extends Omit<ReadingItem, 'links'> {
@@ -19,7 +21,7 @@ export interface ForecastItem extends Omit<ReadingItem, 'links'> {
   list?: true;
 }
 /** Слова в тексті, що ведуть до іншого розділу, його пункту або до іншого прогнозу. */
-export type ForecastLink = { text: string; section: string; item?: string } | { text: string; step: 'transits' | 'solar' };
+export type ForecastLink = { text: string; section: string; item?: string } | { text: string; step: 'transits' | 'solar' | 'month' | 'retro' };
 export interface ForecastSection {
   key: string;
   title: string;
@@ -95,4 +97,50 @@ export interface ProgressionForecast extends Forecast {
   accuracy: string;
   /** Мить, на яку береться небо прогресивної карти; без часу народження її немає. */
   sky: number | null;
+}
+export interface RetroItem {
+  key: string;
+  planet: RetroPlanet;
+  title: string;
+  /** Що з планетою на обрану дату; null — ні ретроградності, ні тіні. */
+  state: { phase: RetroPhase; text: string } | null;
+  /** Чотири дати циклу: тінь перед, розворот назад, розворот уперед, кінець тіні. */
+  facts: string[];
+  paragraphs: string[];
+  steps: Step[];
+  /** Відрізки на смузі року. */
+  spans: { phase: RetroPhase; start: string; end: string; label: string }[];
+}
+export interface RetroCalendar {
+  title: string;
+  start: string;
+  end: string;
+  dateText: string;
+  items: RetroItem[];
+  /** Підписи смуги: перші дні місяців. */
+  months: { day: string; label: string }[];
+}
+/** Картка панелі неба; у рядках **…** — виділене. */
+export interface SkyBlock { key: 'sky' | 'day' | 'moon' | 'retro'; title: string; sub: string; lines: string[]; note?: string; links?: ForecastLink[] }
+export interface SkyPanel {
+  date: string;
+  weekday: string;
+  dayText: string;
+  phase: string;
+  moon: { longitude: number; text: string };
+  sun: { longitude: number; text: string };
+  thought: string;
+  blocks: SkyBlock[];
+  note: string;
+  links: ForecastLink[];
+}
+export interface TodayCard {
+  title: string;
+  dayText: string;
+  main: { label: string; text: string; tip: string };
+  mood: { label: string; text: string };
+  pace: { label: string; text: string };
+  more: string;
+  links: ForecastLink[];
+  why: string[];
 }

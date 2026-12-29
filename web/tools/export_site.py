@@ -91,6 +91,23 @@ def names_uk():
             "PHASE_MOOD": sky_today.PHASE_MOOD, "MOON_MOOD": sky_today.MOON_MOOD, "COUNTRY": places.COUNTRY_UK}
 
 
+def sky(lang):
+    """Панель «Небо сьогодні»: англійською її тексти — у словнику інтерфейсу (texts_app_en.UI)."""
+    import sky_panel
+    import sky_today
+    import texts_app_en
+    import texts_transits_en
+    data = {"PHASES": sky_today.PHASES, "PHASE_MOOD": sky_today.PHASE_MOOD, "MOON_MOOD": sky_today.MOON_MOOD,
+            "THOUGHTS": sky_today.THOUGHTS, "WEEKDAYS": sky_panel.WEEKDAYS, "HOUSE_TOPIC": sky_today.HOUSE_TOPIC,
+            "MOON_NOTE": sky_today.MOON_NOTE}
+    if lang == "uk":
+        return data | {"SKY_NOTE": sky_today.SKY_NOTE, "SKY_NOTE_LINK": sky_today.SKY_NOTE_LINK["text"]}
+    ui = texts_app_en.UI
+    en = {name: ui[v] if isinstance(v, str) else {k: ui[x] for k, x in v.items()} if isinstance(v, dict) else [ui[x] for x in v]
+          for name, v in data.items()}
+    return en | {"SKY_NOTE": texts_transits_en.SKY_NOTE, "SKY_NOTE_LINK": texts_transits_en.SKY_NOTE_LINK["text"]}
+
+
 def emblems():
     """Малюнки-символи й те, до чого вони належать: image — образ у тлумаченні, symbol — опора портрета."""
     import chart_base as cb
@@ -157,6 +174,8 @@ def texts():
             data["SYMBOL"] = point_ids({k: v[0].upper() + v[1:] for k, v in symbols().items()})
         yield f"{lang}/{name.removeprefix('texts_')}.json", data
     yield "uk/names.json", plain(names_uk(), "names")
+    for lang in ("uk", "en"):
+        yield f"{lang}/sky.json", plain(sky(lang), "sky")
     for lang, module in (("uk", "legal"), ("en", "legal_en")):
         yield f"{lang}/legal.json", plain(legal(importlib.import_module(module)), module)
 

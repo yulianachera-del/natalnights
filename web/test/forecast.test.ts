@@ -7,6 +7,8 @@ import { position } from '../src/server/ephemeris.ts';
 import { monthReport } from '../src/server/forecast/month-report.ts';
 import { progressionReport, progressionsWithoutTime } from '../src/server/forecast/progression-report.ts';
 import { progressions } from '../src/server/forecast/progressions.ts';
+import { cyclesBetween, phaseOn, retroCalendar } from '../src/server/forecast/retro-report.ts';
+import { skyPanel, todayCard } from '../src/server/forecast/sky-report.ts';
 import { solarReport } from '../src/server/forecast/solar-report.ts';
 import { solarReturns } from '../src/server/forecast/solar.ts';
 import { transitReport } from '../src/server/forecast/transit-report.ts';
@@ -186,6 +188,30 @@ test('Прогресії: день неба за рік життя, а змін�
       const { longitude: at, speed } = position(planet, birth + (when - birth) / YEAR);
       assert.ok(Math.abs(angleDiff(at, Math.round(at / 30) * 30)) < 1e-5);
       assert.equal(back, speed < 0);
+    }
+  }
+});
+
+test('Ретроградність, панель неба й картка дня: тексти повні, в обох мовах те саме', () => {
+  const full = (value: unknown) => strings(value).forEach((text) => assert.doesNotMatch(text, /[{}]|undefined|NaN|null/, text));
+  for (const { view, date } of [...charts.map(({ chart, date }) => ({ view: natalView(chart), date })), ...days, { view: null, date: '2028-01-30' }]) {
+    const [uk, en] = both((lang) => ({ calendar: retroCalendar(view, date, lang), panel: skyPanel(view, date, lang), card: view && todayCard(view, date, lang) }));
+    full([uk.calendar, uk.panel, uk.card ?? '', en.calendar, en.panel, en.card ?? ''].map((x) => JSON.parse(JSON.stringify(x, (_, v) => v ?? ''))));
+    assert.deepEqual(uk.calendar.items.map((i) => [i.key, i.state?.phase, i.paragraphs.length, i.steps.length]), en.calendar.items.map((i) => [i.key, i.state?.phase, i.paragraphs.length, i.steps.length]));
+    assert.deepEqual(uk.panel.blocks.map((b) => [b.key, b.lines.length]), en.panel.blocks.map((b) => [b.key, b.lines.length]));
+    assert.equal(uk.card?.why.length, en.card?.why.length);
+    for (const { text, links } of [{ text: uk.panel.note, links: uk.panel.links }, { text: en.panel.note, links: en.panel.links }]) links.forEach((link) => assert.ok(text.includes(link.text)));
+  }
+});
+
+test('Ретроградні цикли: кожен день року має ту фазу, що й рух планети', () => {
+  const [from, to] = ['2027-02-01', '2028-02-01'];
+  const cycles = cyclesBetween(from, to, 'UTC');
+  for (let day = from; day < to; day = addDays(day, 3)) {
+    for (const planet of ['mercury', 'mars', 'saturn', 'pluto'] as const) {
+      const own = cycles.filter((c) => c.planet === planet && c.back.day !== day && c.forward.day !== day);
+      const { speed } = position(planet, Date.parse(`${day}T12:00:00Z`));
+      if (own.length === cycles.filter((c) => c.planet === planet).length) assert.equal(own.some((c) => phaseOn(c, day) === 'retro'), speed < 0, `${planet} ${day}`);
     }
   }
 });

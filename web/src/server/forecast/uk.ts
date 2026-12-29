@@ -4,16 +4,19 @@ import core from '../../texts/uk/core.json' with { type: 'json' };
 import month from '../../texts/uk/month.json' with { type: 'json' };
 import notime from '../../texts/uk/notime.json' with { type: 'json' };
 import progressions from '../../texts/uk/progressions.json' with { type: 'json' };
+import retro from '../../texts/uk/retro.json' with { type: 'json' };
+import sky from '../../texts/uk/sky.json' with { type: 'json' };
 import solar from '../../texts/uk/solar.json' with { type: 'json' };
 import solarArt from '../../texts/uk/solar_art.json' with { type: 'json' };
 import more from '../../texts/uk/solar_more.json' with { type: 'json' };
+import today from '../../texts/uk/today.json' with { type: 'json' };
 import transits from '../../texts/uk/transits.json' with { type: 'json' };
 import art from '../../texts/uk/transits_art.json' with { type: 'json' };
 import scenes from '../../texts/uk/transits_scenes.json' with { type: 'json' };
 import steps from '../../texts/uk/transits_steps.json' with { type: 'json' };
 import ties from '../../texts/uk/transits_ties.json' with { type: 'json' };
 import year from '../../texts/uk/year.json' with { type: 'json' };
-import { type AspectKey, cap, fill } from '../../lib/texts.ts';
+import { type AspectKey, type House, cap, fill } from '../../lib/texts.ts';
 import { plural, words } from '../../lib/words.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
@@ -21,6 +24,7 @@ import { joinLast, lowerFirst, lowerKeys, mapValues } from '../reading/map.ts';
 import { advice, dictionary as reading } from '../reading/uk.ts';
 import { monthDictionary } from './month-texts.ts';
 import { progressionDictionary } from './progression-texts.ts';
+import { retroDictionary } from './retro-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 import { yearDictionary } from './year-texts.ts';
 
@@ -152,6 +156,19 @@ export const dictionary = {
     WHY_MAIN_RULE: 'головне — найвагоміша подія місяця: точні дати повільних планет, транзити до Сонця, Місяця, Асцендента, MC і управителя карти{solar} — вище; повторна хвиля — нижче',
     WHY_MAIN_SOLAR: " та зв'язки із солярем",
   },
+  retro: {
+    ...retroDictionary(retro, 'він'),
+    PAGE_NOTE: "Розвороти й межі тіні — точні моменти, які рахує бібліотека, за часом цього комп'ютера.",
+  },
+  sky: {
+    ...sky, TITLE_SKY: 'Небо сьогодні', TITLE_DAY: 'Ваш день', TITLE_MOON: 'Календар Місяця',
+    SUB_SKY: 'Місяць, Сонце й планети', SUB_DAY: 'головний транзит до вашої карти', SUB_DAY_NONE: 'з’явиться, коли побудуєте карту',
+    MOON: 'Місяць {loc}', SUN: 'Сонце {loc}', MOON_IN_HOUSE: 'У вашій карті Місяць сьогодні проходить **{h}-й дім**: {topic}.', MOON_HOUSE: ' · ваш {h}-й дім', SHORT_DAY: '{d}.{m}',
+    RETRO: '℞ **Ретроградні:** {names}. Їхні теми корисно переглядати й доводити до ладу, а не починати з нуля.', RETRO_NONE: '℞ Ретроградних планет сьогодні немає.',
+    DAY: '**{title}** (орбіс {orb}°)', DAY_NONE: "Побудуйте карту — і тут з'явиться найточніший сьогодні транзит до неї.",
+    DAY_QUIET: 'Сьогодні повільні планети неба (Марс…Плутон) не утворюють тісних аспектів до вашої карти — тихий день без яскравих транзитів.',
+  },
+  today: { ...today, WHY_MOON_HOUSE: today.WHY_MOON_HOUSE.replace('{house}', '{nth}') },
   progressions: {
     ...progressionTexts, ...progressionDictionary(progressions, { your: 'ваш', go: 'перейшов', back: 'повернувся' }),
     FULL_TITLE: `${progressions.TITLE} на {day} року`, PROG_MOON: 'прогресивний Місяць', OR: ' або ', ELEMENT_LOC: lowerKeys(progressions.ELEMENT_LOC), HOUSE_TILE: '{h}-й дім',
@@ -225,6 +242,8 @@ export const grammar = {
     const found = new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6)));
     return found.difference(new Set(['показу', 'відпов']));
   },
+  /** «1-й, 2-й і 3-й» */
+  houseRow: (houses: House[]) => joinLast(houses.map((h) => `${h}-й`), ' і '),
   age: (years: number) => `${years} ${plural(years, 'рік', 'роки', 'років')}`,
   daysAfter: (days: number) => fill(progressions.DAYS_AFTER, { days: `${days} ${plural(days, 'день', 'дні', 'днів')}` }),
   counted: (n: number, what: 'transit' | 'period') =>

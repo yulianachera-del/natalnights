@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { position } from '../src/server/ephemeris.ts';
 import {
-  FIRST_YEAR, LAST_YEAR, eclipses, ingresses, phases, retroCycles, retroStats, slowSpans, syzygies,
+  FIRST_YEAR, LAST_YEAR, eclipses, ingresses, nextQuarters, phases, retroCycles, retroStats, slowSpans, syzygies,
 } from '../src/server/events.ts';
 
 const at = (iso: string) => Date.parse(`${iso}Z`);
@@ -28,6 +28,18 @@ test('Фази йдуть по черзі, а молодики й повні ч�
   list.slice(1).forEach((p, i) => assert.equal(p.phase, (list[i]!.phase + 1) % 8));
   const moons = syzygies();
   moons.slice(1).forEach((m, i) => assert.notEqual(m.full, moons[i]!.full));
+});
+
+test('Найближчі фази від будь-якої миті — ті самі, що в таблиці', () => {
+  const main = phases().filter((p) => p.phase % 2 === 0);
+  for (let i = 0; i < 150; i++) {
+    const from = at('2016-01-01T00:00:00') + i * 53.7 * 864e5;
+    const next = main.filter((p) => p.utc > from).slice(0, 4);
+    nextQuarters(from, 4).forEach((p, n) => {
+      assert.equal(p.phase, next[n]!.phase);
+      assert.ok(Math.abs(p.utc - next[n]!.utc) < 1000);
+    });
+  }
 });
 
 test('Повне сонячне затемнення 2 серпня 2027 року на місці', () => {

@@ -6,10 +6,9 @@ import type { Step } from '../reading/types.ts';
 import { natalLinks, strainOf, withBridge } from './links.ts';
 import type { Memory } from './memory.ts';
 import type { Voice } from './say.ts';
-import { type Period, TRANSITING, type Transiting, isActive } from './transits.ts';
+import { type Period, TRANSITING, type Transiting, isActive, isHeavy } from './transits.ts';
 
 /** Гострі планети: з'єднання з ними теж просить обережності. */
-const isHeavy = (planet: Transiting) => planet !== 'jupiter';
 /** Два транзити «діють разом», якщо спільних днів не менше. */
 const MIN_SHARED = 3;
 const MAX_TOGETHER = 2;

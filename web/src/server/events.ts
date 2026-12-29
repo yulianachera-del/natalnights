@@ -92,6 +92,17 @@ export const phases = once((_: void): Phase[] => {
   return out.slice(out.findIndex((p) => p.phase % 2 === 0));      // починаємо з головної фази
 });
 
+/** Найближчі після миті from головні фази: молодики, повні й чверті. */
+export function nextQuarters(from: number, count: number): Omit<Phase, 'minute'>[] {
+  const out: Omit<Phase, 'minute'>[] = [];
+  for (let phase = Math.floor(elongation(from) / 90) * 2; out.length < count;) {
+    phase = (phase + 2) % 8;
+    const last = out.at(-1)?.utc ?? from;
+    out.push({ phase, utc: root((t) => angleDiff(elongation(t), phase * 45), last, last + 9 * DAY_MS) });      // чверть триває до 8,3 доби
+  }
+  return out;
+}
+
 export type EclipseType = 'total' | 'annular' | 'partial' | 'annular-total' | 'penumbral';
 export interface Eclipse { kind: 'solar' | 'lunar'; type: EclipseType; utc: number; longitude: number }
 
@@ -146,6 +157,7 @@ export interface Moment { utc: number; longitude: number }
 export interface RetroCycle { planet: RetroPlanet; pre: Moment; back: Moment; forward: Moment; post: Moment }
 
 const SHADOW_DAYS = 200;                   // тінь найдовша в Плутона, Нептуна й Урана: близько 110–120 днів
+const CYCLE_DAYS = 400;                    // від початку тіні до її кінця
 
 /** Найближча до мити from мить, коли планета в прямому русі проходить градус target (step — у який бік шукати). */
 function directCrossing(planet: RetroPlanet, target: number, from: number, step: number): number | null {
@@ -168,7 +180,7 @@ export function retroCycles(from: number, to: number): RetroCycle[] {
   const day = (utc: number) => Math.floor(utc / DAY_MS) * DAY_MS;
   const out: RetroCycle[] = [];
   for (const planet of RETRO_PLANETS) {
-    const found = stations(planet, from - 400 * DAY_MS, to + SHADOW_DAYS * DAY_MS);
+    const found = stations(planet, from - CYCLE_DAYS * DAY_MS, to + CYCLE_DAYS * DAY_MS);
     found.forEach((back, i) => {
       const forward = found[i + 1];
       if (!back.backward || !forward) return;

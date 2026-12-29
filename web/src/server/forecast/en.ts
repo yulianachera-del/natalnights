@@ -3,15 +3,18 @@ import base from '../../texts/en/base.json' with { type: 'json' };
 import links from '../../texts/en/links.json' with { type: 'json' };
 import month from '../../texts/en/month.json' with { type: 'json' };
 import progressions from '../../texts/en/progressions.json' with { type: 'json' };
+import retro from '../../texts/en/retro.json' with { type: 'json' };
+import sky from '../../texts/en/sky.json' with { type: 'json' };
 import solar from '../../texts/en/solar.json' with { type: 'json' };
 import solarArt from '../../texts/en/solar_art.json' with { type: 'json' };
 import solarMore from '../../texts/en/solar_more.json' with { type: 'json' };
+import today from '../../texts/en/today.json' with { type: 'json' };
 import transits from '../../texts/en/transits.json' with { type: 'json' };
 import scenes from '../../texts/en/transits_scenes.json' with { type: 'json' };
 import steps from '../../texts/en/transits_steps.json' with { type: 'json' };
 import ties from '../../texts/en/transits_ties.json' with { type: 'json' };
 import year from '../../texts/en/year.json' with { type: 'json' };
-import { type AspectKey, cap, fill, texts } from '../../lib/texts.ts';
+import { type AspectKey, type House, cap, fill, texts } from '../../lib/texts.ts';
 import { words } from '../../lib/words.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
@@ -19,6 +22,7 @@ import { dictionary as reading } from '../reading/en.ts';
 import { joinLast, lowerKeys, mapValues } from '../reading/map.ts';
 import { monthDictionary } from './month-texts.ts';
 import { progressionDictionary } from './progression-texts.ts';
+import { retroDictionary } from './retro-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 import { yearDictionary } from './year-texts.ts';
 
@@ -98,6 +102,19 @@ export const dictionary = {
     BOTH_FACT: year.BOTH_FACT.map((text) => text.replace('{point}', '{gen}')), BOTH_PREV: year.BOTH_PREV.replace('{Planet}', '{Planet_gen}'),
     ALSO_ECLIPSE: year.ALSO_ECLIPSE.replace('{type} {kind} eclipse', '{label}'), WHY_COMPUTER_TIME: "{when}, your computer's time", WHY_ECLIPSE: '{kind} eclipse ({type}): {when}, {pos}',
   },
+  retro: {
+    ...retroDictionary(retro, 'it'),
+    PAGE_NOTE: "Stations and shadow dates are the exact moments calculated by the library, in your computer's time zone.",
+  },
+  sky: {
+    ...sky, TITLE_SKY: 'Sky today', TITLE_DAY: 'Your day', TITLE_MOON: 'Moon calendar',
+    SUB_SKY: 'Moon, Sun and planets', SUB_DAY: 'the main transit to your chart', SUB_DAY_NONE: "appears once you've made your chart",
+    MOON: 'Moon {loc}', SUN: 'Sun {loc}', MOON_IN_HOUSE: 'In your chart, today the Moon is passing through the **{h} house**: {topic}.', MOON_HOUSE: ' · your {h} house', SHORT_DAY: '{month} {day}',
+    RETRO: '℞ **Retrograde:** {names}. Their themes are worth reviewing and finishing rather than starting from scratch.', RETRO_NONE: '℞ No planets are retrograde today.',
+    DAY: '**{title}** (orb {orb}°)', DAY_NONE: 'Make your chart, and the closest transit of the day to it will appear here.',
+    DAY_QUIET: 'Today the slow planets (Mars to Pluto) form no close aspects to your chart: a quiet day without vivid transits.',
+  },
+  today,
   progressions: {
     ...progressions, ...progressionDictionary(progressions, { your: 'your', go: 'moved', back: 'moved back' }),
     FULL_TITLE: `${progressions.TITLE} for {day}`, PROG_MOON: 'progressed Moon', OR: ' or ', ELEMENT_LOC: lowerKeys(progressions.ELEMENT_LOC),
@@ -167,6 +184,8 @@ export const grammar = {
   },
   /** Основи слів довших за чотири букви: щоб не повторювати їх у сусідніх реченнях. */
   stems: (text: string) => new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6))),
+  /** «1st, 2nd and 3rd» */
+  houseRow: (houses: House[]) => joinLast(houses.map(nth), ' and '),
   age: (years: number) => `age ${years}`,
   daysAfter: (days: number) => fill(progressions.DAYS_AFTER, { days: days === 1 ? 'one day' : `${days} days` }),
   counted: (n: number, what: 'transit' | 'period') => `${n} ${transits.COUNT[what][n === 1 ? 0 : 1]}`,
