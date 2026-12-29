@@ -1,7 +1,11 @@
-/** Налаштування збірки. Змінні середовища — ті самі, що в сайту на Python, поки він живий поруч. */
+/**
+ * Налаштування збірки зі змінних середовища ZIRNYK_…: їх запам'ятовує astro.config.mjs. Тож сторінка, яку складає сервер,
+ * має ту саму адресу сайту й ті самі календарі в меню, що й готові сторінки, з якими би змінними його не запустили.
+ */
 import { kyivDate } from '../lib/dates.ts';
 
-const env = process.env;
+declare const BUILD_ENV: Record<string, string>;
+const env = typeof BUILD_ENV === 'undefined' ? process.env : BUILD_ENV;       // поза збіркою (тести) — без astro.config
 
 export const PLACEHOLDER_SITE = 'https://zirnyk.example';
 export const SITE_URL = (env.ZIRNYK_SITE_URL ?? PLACEHOLDER_SITE).replace(/\/+$/, '');

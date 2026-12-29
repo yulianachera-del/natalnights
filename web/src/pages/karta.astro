@@ -9,12 +9,16 @@ import '../styles/karta/forecasts.css';
 import '../styles/karta/synastry.css';
 import '../styles/karta/sky.css';
 import Header from '../components/Header.astro';
+import SocialTags from '../components/SocialTags.astro';
 import ThemeScript from '../components/ThemeScript.astro';
 import App from '../karta/App.tsx';
 import { texts } from '../lib/texts.ts';
 import { uiOf } from '../server/karta/ui.ts';
-import { href } from '../server/pages.ts';
+import { ogImage } from '../server/og.ts';
+import { absolute, href } from '../server/pages.ts';
+import { APP_PATH } from '../server/settings.ts';
 import { Content as AboutEn } from '../texts/en/about.md';
+import enSeo from '../texts/en/seo.json';
 import { Content as AboutUk } from '../texts/uk/about.md';
 
 export const prerender = false;
@@ -23,6 +27,10 @@ const lang = searchParams.get('lang') === 'en' ? 'en' : 'uk';
 const t = texts(lang);
 const ui = uiOf(lang);
 const legal = (['privacy', 'terms'] as const).map((kind) => ({ title: t.legal[kind].title, url: href(t, { kind }) }));
+const { title, description } = lang === 'uk' ? t.seo.INDEX : { title: `${t.seo.SITE_NAME} — ${ui.brand.tagline}`, description: enSeo.APP_DESCRIPTION };
+const home = ogImage(t, { kind: 'home' });
+const image = lang === 'uk' ? home : { ...home, alt: title };
+const url = absolute(`${APP_PATH}${lang === 'uk' ? '' : `?lang=${lang}`}`);
 const About = lang === 'uk' ? AboutUk : AboutEn;
 ---
 <!doctype html>
@@ -31,7 +39,9 @@ const About = lang === 'uk' ? AboutUk : AboutEn;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>{`${t.seo.SITE_NAME} — ${ui.brand.tagline}`}</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <SocialTags {t} {title} {description} {url} {image} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <ThemeScript />
     <script src="../scripts/zirnyk.js"></script>

@@ -1,4 +1,4 @@
-/** Прихований браузер на сервері: робить PDF із готової сторінки без скриптів. */
+/** Прихований браузер: робить PDF або знімок із готової сторінки без скриптів. */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -42,14 +42,14 @@ function run(command: string, args: string[]): Promise<void> {
     child.on('exit', (code, signal) => (code === 0 ? resolve() : reject(new Error(`Браузер завершився: ${signal ?? code}. ${errors}`))));
   });
 }
-async function print(html: string): Promise<Buffer> {
+async function render(html: string, flags: string[], result: '--print-to-pdf' | '--screenshot'): Promise<Buffer> {
   const browser = findBrowser();
-  const folder = await mkdtemp(join(tmpdir(), 'natal-pdf-'));
+  const folder = await mkdtemp(join(tmpdir(), 'natal-'));
   try {
-    const [page, pdf] = [join(folder, 'report.html'), join(folder, 'report.pdf')];
+    const [page, file] = [join(folder, 'page.html'), join(folder, result === '--screenshot' ? 'result.png' : 'result.pdf')];
     await writeFile(page, html);
-    await run(browser, [...FLAGS, '--no-pdf-header-footer', `--user-data-dir=${join(folder, 'profile')}`, `--print-to-pdf=${pdf}`, pathToFileURL(page).href]);
-    return await readFile(pdf);
+    await run(browser, [...FLAGS, ...flags, `--user-data-dir=${join(folder, 'profile')}`, `${result}=${file}`, pathToFileURL(page).href]);
+    return await readFile(file);
   } finally {
     await rm(folder, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
   }
@@ -60,7 +60,7 @@ let waiting = 0;
 export async function htmlToPdf(html: string): Promise<Buffer> {
   if (waiting >= MAX_WAITING) throw new Busy('Забагато PDF водночас');
   waiting += 1;
-  const mine = last.then(() => print(html));
+  const mine = last.then(() => render(html, ['--no-pdf-header-footer'], '--print-to-pdf'));
   last = mine.catch(() => {});
   try {
     return await mine;
@@ -68,3 +68,6 @@ export async function htmlToPdf(html: string): Promise<Buffer> {
     waiting -= 1;
   }
 }
+/** Знімок сторінки точно такого розміру, PNG. */
+export const htmlToPng = (html: string, width: number, height: number) =>
+  render(html, ['--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${width},${height}`], '--screenshot');

@@ -1,4 +1,5 @@
 {
+ "APP_DESCRIPTION": "A free birth chart with a careful, gentle reading: your Sun, Moon and Ascendant, the planets in signs and houses, and the houses of your chart. No sign-up.",
  "LANG": "en",
  "HTML_LANG": "en",
  "OG_LOCALE": "en_US",
@@ -1084,8 +1085,8 @@
   "Pluto": "pushing and controlling other people."
  },
  "RETRO_SHADOW_ABOUT": "The shadow is the weeks before and after a retrograde, when the planet travels over the same stretch of the zodiac. Before it, the themes are just appearing; after it, it's time to see them through.",
- "RETRO_GOOD_LABEL": "A good time to:",
- "RETRO_CAREFUL_LABEL": "Be careful with:",
+ "RETRO_GOOD_LABEL": "A good time to",
+ "RETRO_CAREFUL_LABEL": "Be careful with",
  "OG_ALT_SITE": "birth chart with an interpretation in plain English",
  "OG_SITE_LINE": "Build your chart — free, no sign-up",
  "OG_CALC_KICKER": "Calculator",

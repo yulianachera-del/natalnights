@@ -59,8 +59,8 @@ const anchor = (planet: RetroKey) => `rt-${planet.toLowerCase()}`;
         <h3>{heading(planet, own)}</h3>
         {own.map((cycle) => <RetroLine t={t} cycle={cycle} year={year} />)}
         <p>{frequency(planet, own)}</p>
-        <p><b>{R.GOOD_LABEL}</b> {R.GOOD[planet]}</p>
-        <p><b>{R.CAREFUL_LABEL}</b> {R.CAREFUL[planet]}</p>
+        <p><b>{R.GOOD_LABEL}:</b> {R.GOOD[planet]}</p>
+        <p><b>{R.CAREFUL_LABEL}:</b> {R.CAREFUL[planet]}</p>
       </article>
     </section>
   ))}

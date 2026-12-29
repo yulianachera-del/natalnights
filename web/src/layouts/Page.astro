@@ -9,9 +9,10 @@ import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import JsonLd from '../components/JsonLd.astro';
+import SocialTags from '../components/SocialTags.astro';
 import ThemeScript from '../components/ThemeScript.astro';
 import { LANGS, type Texts, texts } from '../lib/texts.ts';
-import { OG_SIZE, ogImage } from '../server/og.ts';
+import { ogImage } from '../server/og.ts';
 import { type Page, absolute, href, pageName, parents } from '../server/pages.ts';
 
 interface Props {
@@ -60,19 +61,7 @@ if (faq.length) blocks.push({
     <link rel="canonical" href={url} />
     {LANGS.map(({ code }) => <link rel="alternate" hreflang={code} href={absolute(href(texts(code), page))} />)}
     <link rel="alternate" hreflang="x-default" href={absolute(href(texts('en'), page))} />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content={t.ogLocale} />
-    <meta property="og:site_name" content={t.seo.SITE_NAME} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={image.url} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content={String(OG_SIZE.width)} />
-    <meta property="og:image:height" content={String(OG_SIZE.height)} />
-    <meta property="og:image:alt" content={image.alt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={image.url} />
+    <SocialTags {t} {title} {description} {url} {image} />
     <ThemeScript />
     <AdScript />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
