@@ -15,7 +15,7 @@ export interface NatalView {
   majors: Aspect[];
   minors: Aspect[];
 }
-export const natalView = (chart: Chart): NatalView =>
+export const natalView = (chart: Pick<Chart, 'points' | 'cusps'>): NatalView =>
   ({ points: chart.points, cusps: chart.cusps, majors: majorAspects(chart), minors: minorAspects(chart) });
 
 export const MODALITIES = ['cardinal', 'fixed', 'mutable'] as const;

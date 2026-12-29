@@ -12,7 +12,7 @@ export interface Aspect {
   orb: number;
   movement: Movement;
 }
-type Orbs = readonly (readonly [AspectKey, angle: number, orb: number])[];
+export type Orbs = readonly (readonly [AspectKey, angle: number, orb: number])[];
 
 /** Аспекти прогнозів: ті самі п'ять кутів, але орб — 3°. */
 export const PREDICTIVE_ORB = 3;
@@ -23,7 +23,7 @@ const MINOR: Orbs = [['semi-sextile', 30, 1.5], ['quintile', 72, 1.5]];
 const OPPOSITE: Partial<Record<ChartKey, ChartKey>> = { ascendant: 'descendant', medium_coeli: 'imum_coeli' };
 
 /** Точка, що рухається: решта карти для аспекту не потрібна. */
-type Moving = Pick<ChartPoint, 'key' | 'longitude' | 'speed'>;
+export type Moving = Pick<ChartPoint, 'key' | 'longitude' | 'speed'>;
 type Points = Partial<Record<ChartKey, Moving>>;
 
 /** Сходиться аспект чи розходиться: порівнюємо відхилення зараз і трохи згодом. */
@@ -44,15 +44,15 @@ function aspectOf(a: Moving, b: Moving, orbs: Orbs, speedA = a.speed, speedB = b
   return { a: a.key, b: b.key, aspect, orb: Math.abs(distance - angle), movement: movement(a, b, angle, speedA, speedB) };
 }
 
-function within(chart: Chart, keys: readonly ChartKey[], orbs: Orbs): Aspect[] {
+function within(chart: Pick<Chart, 'points'>, keys: readonly ChartKey[], orbs: Orbs): Aspect[] {
   return keys.flatMap((a, i) => keys.slice(i + 1).filter((b) => OPPOSITE[a] !== b)
     .flatMap((b) => aspectOf(chart.points[a], chart.points[b], orbs) ?? []));
 }
 /** П'ять основних аспектів між усіма точками карти. */
-export const majorAspects = (chart: Chart): Aspect[] => within(chart, CHART_KEYS, MAJOR);
+export const majorAspects = (chart: Pick<Chart, 'points'>): Aspect[] => within(chart, CHART_KEYS, MAJOR);
 
 /** Квінтилі й напівсекстилі між планетами, Асцендентом і MC (без пари Асцендент–MC), від найточнішого. */
-export const minorAspects = (chart: Chart): Aspect[] => within(chart, [...TEN, 'ascendant', 'medium_coeli'], MINOR)
+export const minorAspects = (chart: Pick<Chart, 'points'>): Aspect[] => within(chart, [...TEN, 'ascendant', 'medium_coeli'], MINOR)
   .filter(({ a, b }) => !(isAngle(a) && isAngle(b))).sort((x, y) => x.orb - y.orb);
 
 /** Аспекти між двома картами; у нерухомої карти (натальної) швидкості вважаємо нульовими. */
