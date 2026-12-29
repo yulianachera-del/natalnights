@@ -2,29 +2,35 @@
 import LanguageMenu from './LanguageMenu.astro';
 import Logo from './Logo.astro';
 import Menu from './Menu.astro';
-import type { Texts } from '../lib/texts.ts';
+import { type Lang, type Texts, texts } from '../lib/texts.ts';
+import type { Ui } from '../server/karta/ui.ts';
 import { type Page, appUrl, calculatorMenu, href, libraryMenu } from '../server/pages.ts';
 
-const { t, page } = Astro.props as { t: Texts; page?: Page };
+/** app — слова застосунку: на його сторінці в шапці є кнопки «Небо сьогодні» й меню. */
+const { t, page, app } = Astro.props as { t: Texts; page?: Page; app?: Ui };
 const path = page ? href(t, page) : '';
+const url = app ? (lang: Lang) => appUrl(texts(lang)) : page && ((lang: Lang) => href(texts(lang), page));
 const { seo, library, labels } = t;
 const themes = [['light', '☀️', labels.light], ['dark', '🌙', labels.dark]] as const;
 ---
 <header class="top">
   <div class="top-in">
-    <a class="brand" href={href(t, { kind: 'home' })}><Logo /><span class="brand-text"><b>{seo.SITE_NAME}</b><small>{seo.TAGLINE}</small></span></a>
+    {app && <button type="button" class="nc-top-button" data-open="sky" title={app.sky.title} aria-label={app.sky.title}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" /></svg></button>}
+    <a class="brand" href={href(t, { kind: 'home' })}><Logo /><span class="brand-text"><b>{seo.SITE_NAME}</b><small>{app?.brand.tagline ?? seo.TAGLINE}</small></span></a>
     <div class="tools">
       <Menu t={t} path={path} icon="calendar" title={seo.MENU_TITLE} short={seo.MENU_SHORT} groups={calculatorMenu(t)}
         all={{ page: { kind: 'home' }, label: seo.MENU_ALL }} panelClass="calc-tiles" />
       <Menu t={t} path={path} icon="book" title={library.MENU_TITLE} short={library.MENU_TITLE} groups={libraryMenu(t)}
         all={{ page: { kind: 'library' }, label: library.MENU_ALL }} class="lib-menu" />
-      <LanguageMenu t={t} page={page} />
+      <LanguageMenu t={t} url={url} />
       <div class="theme" role="group" aria-label={labels.theme}>
         {themes.map(([theme, icon, label]) => (
           <button type="button" data-theme-set={theme} aria-pressed="false" title={label} aria-label={label}>{icon}</button>
         ))}
       </div>
-      <a class="pill app" href={appUrl(t)}>{seo.APP_SHORT}</a>
+      {app
+        ? <button type="button" class="nc-top-button nc-top-menu" data-open="menu" title={app.menu.hint} aria-label={app.menu.hint}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+        : <a class="pill app" href={appUrl(t)}>{seo.APP_SHORT}</a>}
     </div>
   </div>
 </header>

@@ -5,16 +5,9 @@ import { BirthForm } from './BirthForm.tsx';
 import { Help, useCalcLabel } from './Controls.tsx';
 import { useKarta, useUi } from './context.ts';
 import { useTagline } from './Forecasts.tsx';
-import { type CalcKind, type Favorite, type SavedChart, chartLabel, charts, editChart, favorites, settings, shortDate, toggleFavorite } from './saved.ts';
+import { type CalcKind, type Favorite, type SavedChart, chartLabel, charts, editChart, favorites, settings, shortNames, toggleFavorite } from './saved.ts';
 import { type ForecastKind, type Kind, type Step, groupName, kindsOf, stepLabel } from './steps.ts';
 
-/** Ім'я; якщо імена збігаються — ще й дата, якщо й дата — повний підпис. */
-function namesOf(all: SavedChart[], ui: Parameters<typeof chartLabel>[1]): string[] {
-  const names = all.map(({ name }) => name || ui.form.noName);
-  const dated = all.map(({ birth }, i) => `${names[i]} · ${shortDate(birth.date)}`);
-  const isOnly = (list: string[], i: number) => list.filter((x) => x === list[i]).length === 1;
-  return all.map((x, i) => (isOnly(names, i) ? names[i]! : isOnly(dated, i) ? dated[i]! : chartLabel(x, ui)));
-}
 function NamePrompt() {
   const { rail: T } = useUi();
   const { chart } = useKarta();
@@ -71,7 +64,7 @@ export function Rail({ steps, step, seen, onFavorite }: RailProps) {
   const { chart, data, go, route } = useKarta();
   const { houses } = settings.use();
   const others = charts.use();
-  const names = namesOf(others, ui);
+  const names = shortNames(others, ui);
   const tagline = useTagline();
   const [isHidden, hide] = useState(false);
   const [panel, setPanel] = useState<'charts' | 'favorites' | null>(null);

@@ -31,6 +31,9 @@ function load(name: ApiName, key: string) {
   put(key, { loading });
 }
 
+/** Відповідь на клік, а не для екрана. */
+export const ask = <Name extends ApiName>(name: Name, body: object) => post(name, JSON.stringify(body)) as Promise<Answer<Name>>;
+
 export type Reply<T> = { data?: T; failed?: boolean; retry: () => void };
 /** body === null — питати ще нема про що. */
 export function useAnswer<Name extends ApiName>(name: Name, body: object | null): Reply<Answer<Name>> {

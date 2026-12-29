@@ -1,0 +1,42 @@
+---
+/** Застосунок «Моя карта»: сервер віддає каркас і слова, далі сторінкою керує React. */
+import '../styles/theme.css';
+import '../styles/site.css';
+import '../styles/karta/layout.css';
+import '../styles/karta/reading.css';
+import '../styles/karta/forecasts.css';
+import '../styles/karta/synastry.css';
+import '../styles/karta/sky.css';
+import Header from '../components/Header.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import App from '../karta/App.tsx';
+import { texts } from '../lib/texts.ts';
+import { uiOf } from '../server/karta/ui.ts';
+import { href } from '../server/pages.ts';
+import { Content as AboutEn } from '../texts/en/about.md';
+import { Content as AboutUk } from '../texts/uk/about.md';
+
+export const prerender = false;
+const { searchParams, search } = Astro.url;
+const lang = searchParams.get('lang') === 'en' ? 'en' : 'uk';
+const t = texts(lang);
+const ui = uiOf(lang);
+const legal = (['privacy', 'terms'] as const).map((kind) => ({ title: t.legal[kind].title, url: href(t, { kind }) }));
+const About = lang === 'uk' ? AboutUk : AboutEn;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{`${t.seo.SITE_NAME} — ${ui.brand.tagline}`}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ThemeScript />
+    <script src="../scripts/zirnyk.js"></script>
+  </head>
+  <body class="nc-karta">
+    <Header t={t} app={ui} />
+    <App client:load ui={ui} search={search} legal={legal}><About /></App>
+  </body>
+</html>

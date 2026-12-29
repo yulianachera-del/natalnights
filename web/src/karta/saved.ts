@@ -61,6 +61,14 @@ export const shortDate = (date: string) => date.split('-').reverse().join('.');
 export const chartLabel = ({ name, birth }: Pick<SavedChart, 'name' | 'birth'>, { form, noTime }: { form: { noName: string }; noTime: TimeWords }) =>
   `${name || form.noName} · ${shortDate(birth.date)} ${timeText(birth.time, noTime)} · ${birth.place.name}`;
 
+/** Ім'я; якщо імена збігаються — ще й дата, якщо й дата — повний підпис. */
+export function shortNames(all: SavedChart[], ui: Parameters<typeof chartLabel>[1]): string[] {
+  const names = all.map(({ name }) => name || ui.form.noName);
+  const dated = all.map(({ birth }, i) => `${names[i]} · ${shortDate(birth.date)}`);
+  const isOnly = (list: string[], i: number) => list.filter((x) => x === list[i]).length === 1;
+  return all.map((x, i) => (isOnly(names, i) ? names[i]! : isOnly(dated, i) ? dated[i]! : chartLabel(x, ui)));
+}
+
 /** Порядок полів однаковий: дані складає той самий код. */
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const isTwin = (a: SavedChart, b: Omit<SavedChart, 'id'>) => a.name === b.name && same(a.birth, b.birth);

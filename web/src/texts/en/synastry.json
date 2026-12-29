@@ -420,7 +420,7 @@
  "WHY_RULE_COMP": "the composite is built from the midpoints of the two charts",
  "PICK_LABEL": "Compatibility with",
  "PICK_BUTTON": "Calculate compatibility",
- "PICK_HINT": "Choose a person from your saved charts and click “Calculate compatibility.” If they're not on the list, add their details under “Add a person” above.",
+ "PICK_HINT": "Choose a person from your saved charts, and their compatibility with you is calculated right away. If they're not on the list, add their details under “Add a person” above.",
  "PICK_EMPTY": "There are no other saved charts yet. Add the other person's details below — your own chart stays open.",
  "NAME_EDIT_NAME": "Name",
  "NAME_EDIT_NAME_HELP": "This is what the chart is called in lists and headings. It's saved as soon as you change the field.",

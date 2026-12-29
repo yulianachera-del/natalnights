@@ -23,9 +23,11 @@ interface PageProps {
   /** Частка пройденого маршруту, 0…1. */
   progress?: number;
   actions?: ReactNode;
+  /** Малюнок праворуч від заголовка. */
+  side?: ReactNode;
   children: ReactNode;
 }
-export function Page({ kicker, title, lead, progress, actions, children }: PageProps) {
+export function Page({ kicker, title, lead, progress, actions, side, children }: PageProps) {
   const root = useRef<HTMLDivElement>(null);
   const { route } = useKarta();
   const shown = useRef<object>(null);
@@ -44,9 +46,14 @@ export function Page({ kicker, title, lead, progress, actions, children }: PageP
   return (
     <div ref={root}>
       <div className="nc-top"><span className="nc-kicker">{kicker}</span><div className="nc-actions">{actions}</div></div>
-      {progress !== undefined && <div className="nc-progress"><div style={{ width: `${progress * 100}%` }} /></div>}
-      <h1 className="nc-step-title">{title}</h1>
-      {lead && <p className="nc-step-lead">{lead}</p>}
+      <div className="nc-title-row">
+        <div>
+          {progress !== undefined && <div className="nc-progress"><div style={{ width: `${progress * 100}%` }} /></div>}
+          <h1 className="nc-step-title">{title}</h1>
+          {lead && <div className="nc-step-lead">{lead}</div>}
+        </div>
+        {side}
+      </div>
       {children}
     </div>
   );

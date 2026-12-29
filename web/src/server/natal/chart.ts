@@ -57,3 +57,5 @@ export function buildChart(utc: number, lat: number, lng: number, houseSystem: H
 const POLAR_CIRCLE = 66.56;
 /** За полярним колом Плацидуса й Коха не існує — замість них доми Порфирія. */
 export const isPolarFallback = (lat: number, system: HouseSystem) => Math.abs(lat) > POLAR_CIRCLE && 'PK'.includes(system);
+/** Система, за якою справді пораховано доми: O — Порфирій. */
+export const usedSystem = ({ lat, houseSystem }: Pick<Chart, 'lat' | 'houseSystem'>) => (isPolarFallback(lat, houseSystem) ? 'O' : houseSystem);

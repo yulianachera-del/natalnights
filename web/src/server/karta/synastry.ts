@@ -1,4 +1,5 @@
 /** Сумісність для екранів: сторінка прогнозу й дані до її картинок. */
+import { genitive as genitiveOf } from '../../lib/names.ts';
 import type { AspectKey, House } from '../../lib/texts.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { Nature } from '../reading/facts.ts';
@@ -26,8 +27,11 @@ export function synastry(raw: Raw): SynastryPage {
   const { lang, houses } = settingsIn(raw);
   const { steps, forecast: T } = ui(lang);
   const [mine, theirs] = [natalOf(raw.person, houses), natalOf(raw.other, houses)];
-  const { label, name, genitive } = record(raw.who);
-  const who = { label: text(label, 200), ...(text(name) && { name: text(name) }), ...(text(genitive) && { genitive: text(genitive) }) };
+  const { label, name: typed, genitive: whom } = record(raw.who);
+  const name = text(typed);
+  /** Порожнє «Кого?» — свідомий вибір: тоді в текстах лишається «ця людина». */
+  const genitive = whom === undefined ? genitiveOf(name) : text(whom);
+  const who = { label: text(label, 200), ...(name && { name }), ...(genitive && { genitive }) };
   const report = synastryReport(mine.day ?? mine.chart, theirs.day ?? theirs.chart, who, lang);
   const mark = marker(lang, 'synastry');
   const { sections, composite } = report;

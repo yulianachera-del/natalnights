@@ -69,7 +69,7 @@ const TOC_FROM = 3;
 /** Зміст угорі розділу; на телефоні спершу згорнутий. */
 function Contents({ items }: { items: ItemData[] }) {
   const { read: T } = useUi();
-  const { open, route, data: _ } = useKarta();
+  const { open, route } = useKarta();
   const [wide] = useState(() => matchMedia('(min-width: 641px)').matches);
   return (
     <details className="nc-toc" open={wide}>

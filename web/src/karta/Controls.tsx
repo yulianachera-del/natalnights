@@ -26,7 +26,7 @@ export function DayField({ kind, label, help, max }: { kind: Kind; label: string
     if (kind === 'transits' || kind === 'month' || kind === 'retro' || kind === 'year') saveCalc({ chart: chart.id, kind, day: value });
   };
   return (
-    <div className="nc-field">
+    <div className="nc-field nc-day">
       <label htmlFor={id}>{label} <Help>{`${help} ${T.sharedDay}`}</Help></label>
       <input id={id} type="date" value={typed} min={FIRST_DATE} max={max} onChange={(event) => onChange(event.target.value)} />
     </div>

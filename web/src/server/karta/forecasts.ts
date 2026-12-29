@@ -124,16 +124,19 @@ export function progressions(raw: Raw): ForecastPage {
 }
 
 export type MonthDay = Omit<MonthForecast['days'][number], 'events'> & { events: (Item & Pick<ForecastItem, 'planet' | 'point' | 'aspect' | 'nature'> & { kind: string; lunation?: 'new' | 'full'; station?: 'retro' | 'direct' })[] };
-export type MonthPage = Omit<MonthForecast, 'days'> & { days: MonthDay[] };
+export type MonthPage = Omit<MonthForecast, 'days'> & { days: MonthDay[]; slowNote: Piece[] };
 /** Стільки днів до кінця 2099 року треба лишити календареві. */
 const MONTH_ROOM = 60;
 export function month(raw: Raw): MonthPage {
   const { lang, zone, natal: { view }, date } = requestOf(raw, addDays(LAST_DATE, -MONTH_ROOM));
   const mark = marker(lang, 'month');
+  /** У реченні в лапках названо спершу блок, потім його крок. */
+  const { SLOW_NOTE } = voice(lang).f.month;
+  const [block, step] = SLOW_NOTE.match(/[«“].+?[»”]/g) as [string, string];
   const report = monthReport(view, date, lang, zone);
   const seen = new Set<number>();
   return {
-    ...report,
+    ...report, slowNote: marker(lang, 'transits').withBold(SLOW_NOTE, [{ text: block, step: 'transits' }, { text: step, section: 'today' }]),
     days: report.days.map(({ events, ...day }) => ({
       ...day, events: events.map((x) => {
         const { planet, point, aspect, nature, kind, lunation, station } = x;

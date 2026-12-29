@@ -4,10 +4,12 @@ import ukWheel from '../../texts/uk/wheel.json' with { type: 'json' };
 import { HOUSES, type Lang, cap, fill } from '../../lib/text.ts';
 import type { AspectKey } from '../../lib/texts.ts';
 import { norm360 } from '../../lib/zodiac.ts';
-import type { WheelAspect, WheelChart } from '../../wheel/wheel.ts';
+import { fullChart } from '../../wheel/full.ts';
+import { PALETTES } from '../../wheel/themes.ts';
+import { type WheelAspect, type WheelChart, type WheelTheme, wheel } from '../../wheel/wheel.ts';
 import type { Aspect } from '../natal/aspects.ts';
 import { offsetText } from '../natal/birth-time.ts';
-import { CHART_KEYS, type ChartKey, isAngle } from '../natal/chart.ts';
+import { CHART_KEYS, type ChartKey, isAngle, usedSystem } from '../natal/chart.ts';
 import { aspectItems, aspectKey, aspectTitle } from '../reading/aspects.ts';
 import { type NatalView, balanceOf, isMirror } from '../reading/facts.ts';
 import { minorItems } from '../reading/minor.ts';
@@ -18,7 +20,7 @@ import type { MinorItem, Portrait as PortraitData, ReadingItem, ReadingSection }
 import { imageArt, symbolArt } from './art.ts';
 import { marker } from './mark.ts';
 import { coordinates, historyNote, noTimeTexts, oldStyleNote, placeText, ui, zoneText } from './moment.ts';
-import { type Natal, type Raw, natalOf, settingsIn } from './request.ts';
+import { type Natal, type Raw, natalOf, settingsIn, text as textIn } from './request.ts';
 import type { Card, Paragraph, Piece, Portrait, Reading, Section, Target, Wheel } from './view.ts';
 
 export interface AspectRow { a: ChartKey; b: ChartKey; names: [string, string]; aspect: string; orb: string }
@@ -64,6 +66,8 @@ function metaOf(natal: Natal, { date }: Voice, lang: Lang): Meta {
   };
 }
 
+/** Планети й точки, потім кути; десцендент і IC лише повторюють асцендент і MC. */
+const TABLE_KEYS = [...CHART_KEYS.filter((key) => !isAngle(key)), ...CHART_KEYS.filter((key) => isAngle(key) && !isMirror(key))];
 function tablesOf({ view, day }: Natal, { nom, number, short, t: { lines } }: Voice, lang: Lang): Tables {
   const { chart: T } = ui(lang);
   const position = ({ degree, sign }: { degree: number; sign: keyof typeof nom }) => `${degrees(degree)} ${nom[sign]}`;
@@ -75,8 +79,8 @@ function tablesOf({ view, day }: Natal, { nom, number, short, t: { lines } }: Vo
     };
   };
   return {
-    points: CHART_KEYS.flatMap((key) => {
-      const point = isMirror(key) ? undefined : view.points[key];
+    points: TABLE_KEYS.flatMap((key) => {
+      const point = view.points[key];
       if (!point) return [];
       const place = day && key === 'moon' ? [day.charts[0], day.charts[2]].map((chart) => position(chart.points.moon)).join(' – ') : position(point);
       return [{ key, name: (T.names as Partial<Record<ChartKey, string>>)[key] ?? short(key), position: withGlyphs(place + (point.retrograde ? ' ℞' : '')), ...(point.house && { house: point.house }) }];
@@ -183,4 +187,16 @@ export function chartData(raw: Raw): ChartData {
       }),
     }),
   };
+}
+
+/** Файл із повною картою; без часу народження — чисте коло, бо списків домів і кутів немає. */
+export function chartFile(raw: Raw): { svg: string } {
+  const { lang, houses } = settingsIn(raw);
+  const natal = natalOf(raw.person, houses);
+  const { chart, view, date, time, moment, name: place } = natal;
+  const theme = Object.hasOwn(PALETTES, textIn(raw.theme)) ? raw.theme as WheelTheme : 'site';
+  const name = textIn(raw.name) || ui(lang).form.noName;
+  const aspects = wheelAspects([...view.majors, ...view.minors]);
+  if (typeof time !== 'string') return { svg: wheel(wheelChart(view), aspects, { theme, title: name }) };
+  return { svg: fullChart(chart, aspects, { theme, lang, name, place, date, time, offset: offsetText(moment.offset), houseSystem: usedSystem(chart) }) };
 }

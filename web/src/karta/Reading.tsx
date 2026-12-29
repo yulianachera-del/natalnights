@@ -1,6 +1,7 @@
 /** Кроки тлумачення й портрет карти. */
+import { Fragment } from 'react';
 import { fill } from '../lib/text.ts';
-import type { Card as CardData, Paragraph, Portrait as PortraitData, Section as SectionData } from '../server/karta/view.ts';
+import type { Card as CardData, Item as ItemData, Paragraph, Portrait as PortraitData, Section as SectionData } from '../server/karta/view.ts';
 import type { Element } from '../lib/astrology.ts';
 import type { Hemisphere, Modality } from '../server/reading/facts.ts';
 import { useAnswer } from './api.ts';
@@ -14,11 +15,13 @@ import { Art, Link, Pieces } from './text.tsx';
 import { WheelView } from './Wheel.tsx';
 
 const WORDS_PER_MINUTE = 170;
-const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const words = (text: string) => text.match(/[\p{L}\d'’-]+/gu)?.length ?? 0;
 const minutes = (count: number) => Math.max(1, Math.round(count / WORDS_PER_MINUTE));
 const wordsOf = (paragraphs: Paragraph[], short: boolean) => paragraphs.flatMap((x) => sentencesOf(x, short)).reduce((n, { pieces }) => n + words(plain(pieces)), 0);
+const itemWords = ({ title, position, paragraphs, image, steps }: ItemData, short: boolean) =>
+  words(title) + words(plain(position ?? [])) + wordsOf(paragraphs, short) + words(image?.text ?? '') + steps.reduce((n, { label, pieces }) => n + words(label) + words(plain(pieces)), 0);
 const sectionWords = ({ intro, items, minor }: SectionData, short: boolean): number =>
-  words(intro) + items.reduce((n, x) => n + wordsOf(x.paragraphs, short), 0) + (minor ? sectionWords(minor, short) : 0);
+  words(intro) + items.reduce((n, x) => n + itemWords(x, short), 0) + (minor ? sectionWords(minor, short) : 0);
 
 const useProgress = ({ num = 1 }: Step, count: number) => {
   const { steps } = useUi();
@@ -96,7 +99,7 @@ function Portrait({ summary, keywords, bigThreeTitle, bigThree, supports, balanc
       {keywords.length > 0 && (
         <div className="nc-pt-words">
           <div className="nc-pt-label">{T.keywords}</div>
-          <p>{keywords.map((word) => <span key={word}>{word}</span>)}</p>
+          <p>{keywords.map((word, i) => <Fragment key={word}>{i > 0 && <i> · </i>}{word}</Fragment>)}</p>
           <small>{T.keywordsNote}</small>
         </div>
       )}
@@ -115,15 +118,11 @@ export function PortraitPage({ step }: { step: Step }) {
   const { steps, chart: T } = useUi();
   const { data: { reading: { summary, portrait }, wheel }, open } = useKarta();
   return (
-    <>
-      <Page {...useProgress(step, words(portrait.summary))} title={steps.portrait} lead={<Pieces pieces={summary} />}>
-        <div className="nc-pt-top">
-          <div><NoTime /><p><Link to={{ view: 'chart' }}>{steps.toChart}</Link></p></div>
-          <button type="button" className="nc-wheel nc-wheel-small" aria-label={steps.chart} title={steps.chart} onClick={() => open({ view: 'chart' })}><WheelView wheel={wheel} title={T.wheelAlt} /></button>
-        </div>
-        <Today />
-        <Portrait {...portrait} />
-      </Page>
-    </>
+    <Page {...useProgress(step, words(portrait.summary))} title={steps.portrait}
+      lead={<><p>{plain(summary)}</p><NoTime /><Link to={{ view: 'chart' }}>{steps.toChart}</Link></>}
+      side={<button type="button" className="nc-wheel nc-wheel-small" aria-label={steps.chart} title={steps.chart} onClick={() => open({ view: 'chart' })}><WheelView wheel={wheel} title={T.wheelAlt} /></button>}>
+      <Today />
+      <Portrait {...portrait} />
+    </Page>
   );
 }

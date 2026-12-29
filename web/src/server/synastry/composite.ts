@@ -1,6 +1,6 @@
 /** Композит: карта з середніх точок двох карт. */
 import { angleDiff, norm360 } from '../../lib/zodiac.ts';
-import { CHART_KEYS, type Chart, type ChartKey, type ChartPoint, isPolarFallback, zodiac } from '../natal/chart.ts';
+import { CHART_KEYS, type Chart, type ChartKey, type ChartPoint, usedSystem, zodiac } from '../natal/chart.ts';
 import { houseOf, ringDirection } from '../natal/houses.ts';
 import { type NatalView, natalView } from '../reading/facts.ts';
 
@@ -52,11 +52,10 @@ function compositeHouses(first: Chart, second: Chart): Houses {
 }
 
 /** Система, за якою доми справді пораховано: за полярним колом Плацидус і Кох замінює Порфирій. */
-const system = ({ lat, houseSystem }: Chart) => (isPolarFallback(lat, houseSystem) ? 'O' : houseSystem);
 
 /** Доми двох карт за різними системами не усереднити — тоді композиту немає. */
 export function compositeOf(first: Chart, second: Chart): NatalView | null {
-  if (system(first) !== system(second)) return null;
+  if (usedSystem(first) !== usedSystem(second)) return null;
   const { cusps, ascendant, medium_coeli } = compositeHouses(first, second);
   const angles: Partial<Record<ChartKey, number>> = { ascendant, medium_coeli, descendant: norm360(ascendant + 180), imum_coeli: norm360(medium_coeli + 180) };
   const points = Object.fromEntries(CHART_KEYS.map((key): [ChartKey, ChartPoint] => {

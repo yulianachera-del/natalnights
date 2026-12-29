@@ -14,7 +14,7 @@ import { useKarta, useUi } from './context.ts';
 import { Overview, PartPage } from './Forecasts.tsx';
 import { ElementIcon } from './icons.tsx';
 import { Loaded, Notice, Page } from './Page.tsx';
-import { type SavedChart, chartLabel, charts, editChart, saveCalc, saveChart } from './saved.ts';
+import { type SavedChart, charts, editChart, saveCalc, saveChart, shortNames } from './saved.ts';
 import type { Step } from './steps.ts';
 import { Link } from './text.tsx';
 import { NATURE_COLORS } from './Timeline.tsx';
@@ -202,6 +202,7 @@ export function SynastryPage({ step }: { step: Step }) {
   const { steps, synastryPage: T, forecast: F } = ui;
   const { chart, requests, conditions: { other }, change } = useKarta();
   const others = charts.use().filter(({ id }) => id !== chart.id);
+  const names = shortNames(others, ui);
   const picked = others.find(({ id }) => id === other);
   const reply = useAnswer('synastry', requests.synastry);
   const { data } = reply;
@@ -226,7 +227,7 @@ export function SynastryPage({ step }: { step: Step }) {
           <div className="nc-row">
             <div className="nc-field nc-grow"><label htmlFor="other">{T.PICK_LABEL} <Help>{F.synastryPickHelp}</Help></label>
               <select id="other" value={picked?.id ?? ''} onChange={({ target }) => calculate(target.value)}>
-                <option value="" disabled>{T.PICK_LABEL}…</option>{others.map((x) => <option key={x.id} value={x.id}>{chartLabel(x, ui)}</option>)}
+                <option value="" disabled>{T.PICK_LABEL}…</option>{others.map((x, i) => <option key={x.id} value={x.id}>{names[i]}</option>)}
               </select></div>
           </div>
           {picked && <Names key={picked.id} other={picked} />}

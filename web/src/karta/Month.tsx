@@ -8,6 +8,7 @@ import { DayField, SavedCalcs } from './Controls.tsx';
 import { useKarta, useUi } from './context.ts';
 import { Item } from './Item.tsx';
 import { At, Loaded, Page } from './Page.tsx';
+import { Pieces } from './text.tsx';
 import { NATURE_COLORS } from './Timeline.tsx';
 
 /** Стільки днів до кінця 2099 року треба лишити календареві. */
@@ -41,7 +42,7 @@ function Legend({ days }: { days: MonthDay[] }) {
   );
 }
 
-function Calendar({ page: { days, title, dateText, noTime } }: { page: PageData }) {
+function Calendar({ page: { days, title, dateText, noTime, slowNote } }: { page: PageData }) {
   const { monthPage: T, month: M, forecast: { months }, points, signs, lang } = useUi();
   const { route: { item }, requests } = useKarta();
   const today = (requests.today as { date: string }).date;
@@ -70,11 +71,11 @@ function Calendar({ page: { days, title, dateText, noTime } }: { page: PageData 
         </div>
         <section className="nc-md-panel" aria-live="polite">
           <h3 className="nc-md-head">{cap(heading)}</h3>
-          <p className="nc-md-moontext">{moon}</p>
+          {moon && <p className="nc-md-moontext">{moon}</p>}
           {events.length ? events.map((x, i) => <Item key={x.key} item={x} section={title} first={i === 0} />) : <p className="nc-md-quiet">{T.QUIET_DAY}</p>}
         </section>
       </div>
-      <p className="nc-caption">{T.SLOW_NOTE}</p>
+      <p className="nc-caption"><Pieces pieces={slowNote} /></p>
       <p className="nc-caption">{T.ACCURACY}</p>
     </>
   );

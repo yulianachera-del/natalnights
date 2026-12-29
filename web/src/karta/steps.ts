@@ -39,7 +39,7 @@ export function stepsOf(ui: Ui, sections: Pick<Section, 'key' | 'title'>[], part
   ];
 }
 /** «01  Портрет карти». */
-export const stepLabel = ({ num, label }: Step) => (num ? `${String(num).padStart(2, '0')} ${label}` : label);
+export const stepLabel = ({ num, label }: Pick<Step, 'num' | 'label'>) => (num ? `${String(num).padStart(2, '0')} ${label}` : label);
 /** Крок з адреси; «r3» і «transits_2» — адреси старого сайту. Невідомий веде на перший. */
 export function findStep(steps: Step[], view: string): Step {
   const old = /^r(\d)$/.exec(view);

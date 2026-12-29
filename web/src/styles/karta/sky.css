@@ -1,0 +1,81 @@
+/* «Небо сьогодні» й плаваюча зірка «Думка дня». */
+.nc-dome { position: relative; overflow: hidden; margin: .3rem 0 .8rem; padding: 10px 12px; display: flex; align-items: center; gap: 12px; color: #fdf4e1; border: 1px solid #c79a55; border-radius: 18px;
+  outline: 1px solid rgba(199,154,85,.45); outline-offset: 3px; box-shadow: 0 8px 22px rgba(40,24,16,.26), inset 0 0 34px rgba(0,0,0,.35);
+  background: linear-gradient(135deg, #12182b 0%, #24284a 42%, #51324a 76%, #8a4630 100%); }
+[data-theme="dark"] .nc-dome { background: linear-gradient(135deg, #080c14 0%, #131c30 42%, #2c2b3c 74%, #5f4426 100%); }
+.nc-dome-dial { flex: 0 0 106px; width: 106px; }
+.nc-dome-dial .glow { animation: ncGlow 7s ease-in-out infinite; }
+.nc-dome-dial .pulse { animation: ncGlow 4s ease-in-out infinite; }
+.nc-dome-text { min-width: 0; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+.nc-dome-day { font: .64rem var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #f7d690; }
+.nc-dome-date { font-size: 1.22rem; font-weight: 600; line-height: 1.2; }
+.nc-dome-phase { font-size: .88rem; color: #fbe6bb; }
+.nc-dome-signs { display: flex; flex-direction: column; margin-top: .25rem; font-size: .76rem; }
+.nc-dome-signs span { white-space: nowrap; }
+.nc-dome-signs i { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .35rem; }
+.nc-dot-moon { background: #f6eedc; }
+.nc-dot-sun { background: #f4c873; }
+
+.nc-sky-panel { display: flex; flex-direction: column; gap: .6rem; }
+.nc-sky-block { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.nc-sky-block:hover, .nc-sky-block[open] { border-color: var(--soft-line); box-shadow: 0 4px 14px rgba(0,0,0,.09); }
+.nc-sky-block > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .65rem; padding: .6rem .75rem; font-weight: 600; color: var(--ink); }
+.nc-sky-block > summary::-webkit-details-marker { display: none; }
+.nc-sky-block > summary::after { content: "›"; color: var(--accent); font-size: 1.2rem; transition: transform .2s; }
+.nc-sky-block > summary:focus-visible { outline-offset: -2px; }
+.nc-sky-block[open] > summary { border-bottom: 1px solid var(--line); background: var(--soft2); }
+.nc-sky-block[open] > summary::after { transform: rotate(90deg); }
+.nc-sky-ico { flex: 0 0 2.1rem; height: 2.1rem; padding: .42rem; border-radius: 50%; background: var(--soft); border: 1px solid var(--soft-line); fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nc-sky-block[open] .nc-sky-ico { background: var(--accent); border-color: var(--accent); stroke: var(--accent-text); }
+.nc-sky-head { flex: 1; min-width: 0; line-height: 1.25; }
+.nc-sky-sub { display: block; margin-top: .1rem; font-size: .77rem; font-weight: 400; color: var(--muted); }
+.nc-sky-body { padding: .3rem .9rem .7rem; font-size: .93rem; line-height: 1.55; }
+.nc-sky-body p { margin: .45rem 0; }
+.nc-sky-body b { color: var(--ink); }
+.nc-sky-body .nc-sky-note { font-size: .76rem; color: var(--muted); margin-top: .6rem; }
+.nc-sky-moon p + p:not(.nc-sky-note), .nc-sky-retro p + p:not(.nc-sky-note) { border-top: 1px dashed var(--line); padding-top: .45rem; }
+.nc-sky-end { display: flex; align-items: center; gap: .7rem; margin: .5rem 0 0; color: var(--accent); }
+.nc-sky-end::before, .nc-sky-end::after { content: ""; flex: 1; height: 1px; background: var(--soft-line); }
+
+.nc-thought { --glow: color-mix(in srgb, var(--on) 35%, transparent); position: fixed; top: 4.4rem; right: 1.6rem; z-index: 40; }
+.nc-thought > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; user-select: none; }
+.nc-thought > summary::-webkit-details-marker { display: none; }
+.nc-star-wrap { position: relative; width: 58px; height: 58px; animation: ncStarCall 9s ease-in-out 2.2s infinite; }
+.nc-star { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; color: var(--on-text);
+  background: radial-gradient(circle at 32% 28%, #fff 0%, color-mix(in srgb, var(--on) 45%, #fff) 22%, var(--on) 62%, color-mix(in srgb, var(--on) 70%, #5a2a10) 100%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--on) 30%, transparent), 0 0 24px color-mix(in srgb, var(--on) 65%, transparent), 0 0 52px var(--glow), 0 8px 20px rgba(0,0,0,.25); }
+.nc-star-glyph { line-height: 1; text-shadow: 0 0 8px rgba(255,255,255,.9); animation: ncStarBeat 3s ease-in-out infinite; }
+.nc-star-halo { position: absolute; inset: -7px; border-radius: 50%; animation: ncTurn 4.5s linear infinite;
+  background: conic-gradient(transparent 0 18%, color-mix(in srgb, var(--on) 80%, #fff) 28%, transparent 40% 62%, #fff 72%, transparent 84%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
+.nc-star-orbit { position: absolute; inset: -12px; animation: ncTurn 7s linear infinite reverse; }
+.nc-star-orbit i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 9px 2px color-mix(in srgb, var(--on) 75%, #fff); }
+.nc-star-orbit i:nth-child(1) { top: 0; left: calc(50% - 3px); }
+.nc-star-orbit i:nth-child(2) { bottom: 10%; left: 4%; }
+.nc-star-orbit i:nth-child(3) { bottom: 6%; right: 8%; width: 4px; height: 4px; }
+.nc-star-sparks { position: absolute; inset: -18px; }
+.nc-star-sparks i { position: absolute; width: 11px; height: 11px; opacity: 0; background: color-mix(in srgb, var(--on) 55%, #fff); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: ncTwinkle 2.6s ease-in-out infinite; }
+.nc-star-sparks i:nth-child(1) { top: 2px; left: 4px; }
+.nc-star-sparks i:nth-child(2) { top: 10px; right: 0; animation-delay: .7s; }
+.nc-star-sparks i:nth-child(3) { bottom: 6px; right: 6px; animation-delay: 1.3s; }
+.nc-star-sparks i:nth-child(4) { bottom: 0; left: 12px; animation-delay: 1.9s; }
+.nc-star-label { font: .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.nc-thought-spin .nc-star { animation: ncStarSpin 1.6s cubic-bezier(.2,.8,.2,1); }
+.nc-thought[open] .nc-star-wrap, .nc-thought[open] .nc-star-glyph { animation: none; }
+.nc-thought-bubble { position: absolute; top: 86px; right: 0; width: min(310px, 82vw); padding: .9rem 1.05rem; background: var(--drop); color: var(--ink); border: 1px solid var(--accent); border-radius: 16px 4px 16px 16px; box-shadow: 0 12px 32px rgba(0,0,0,.22); animation: ncRise .3s ease-out both; }
+.nc-thought-bubble b { font: .7rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.nc-thought-bubble p { margin: .35rem 0 0; font-size: 1rem; line-height: 1.55; }
+
+@keyframes ncGlow { 50% { opacity: .4; } }
+@keyframes ncTurn { to { transform: rotate(360deg); } }
+@keyframes ncTwinkle { 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+@keyframes ncStarBeat { 30% { transform: rotate(-12deg) scale(1.12); } 60% { transform: rotate(8deg) scale(.96); } }
+@keyframes ncStarSpin { from { transform: rotate(-360deg) scale(.4); opacity: 0; } }
+@keyframes ncStarCall { 0%, 88%, 100% { transform: none; } 92% { transform: translateY(-7px) scale(1.06); } 96% { transform: translateY(2px); } }
+/* на телефоні зірка — у шапці, поряд зі знаком сайту */
+@media (max-width: 640px) {
+  .nc-thought { top: .55rem; right: auto; left: 5.6rem; z-index: 60; }
+  .nc-thought > summary { zoom: .62; }
+  .nc-star-label { display: none; }
+  .nc-thought-bubble { position: fixed; top: 3.7rem; right: .8rem; left: .8rem; width: auto; border-radius: 4px 16px 16px 16px; }
+}

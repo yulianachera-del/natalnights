@@ -1,6 +1,5 @@
 /** «Календар ретроградності»: стан на обрану дату, рік однією смугою й кожен цикл докладно. */
 import { LAST_DATE, addDays } from '../lib/dates.ts';
-import { cap } from '../lib/text.ts';
 import type { RetroPage as PageData } from '../server/karta/forecasts.ts';
 import { useAnswer } from './api.ts';
 import { DayField, SavedCalcs } from './Controls.tsx';
@@ -48,7 +47,7 @@ function Strip({ page: { start, end, items, months } }: { page: PageData }) {
 function Calendar({ page }: { page: PageData }) {
   const { retroPage: T, points } = useUi();
   const { title, dateText, start, items } = page;
-  const now = items.filter(({ state }) => state);
+  const now = PLANETS.flatMap((planet) => items.filter((x) => x.planet === planet && x.state));
   return (
     <div className="nc-rt">
       <h2 className="nc-rt-h">{T.NOW_TITLE}: {dateText}</h2>
@@ -65,8 +64,7 @@ function Calendar({ page }: { page: PageData }) {
         const isPast = !x.state && x.spans.at(-1)!.end < start;
         return (
           <div key={x.key} className={`nc-rt-card ${isPast ? 'nc-rt-dim' : ''}`}>
-            {(x.state || isPast) && <span className={`nc-rt-badge ${isPast ? 'nc-rt-past' : ''}`}>{x.state ? cap(x.state.text) : T.PAST}</span>}
-            <Item item={x} section={title} first><ul className="nc-rt-rows">{x.facts.map((fact, i) => <li key={fact} className={`nc-rt-r${i}`}>{fact}</li>)}</ul></Item>
+            <Item item={{ ...x, heading: [`℞ ${x.title}`], ...((x.state || isPast) && { badge: x.state?.text ?? T.PAST }) }} section={title} first><ul className="nc-rt-rows">{x.facts.map((fact, i) => <li key={fact} className={`nc-rt-r${i}`}>{fact}</li>)}</ul></Item>
           </div>
         );
       })}

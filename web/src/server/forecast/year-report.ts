@@ -328,7 +328,7 @@ export function yearReport(view: NatalView, houseSystem: HouseSystem, date: stri
   const current = data.months[Math.max(open, 0)]!;
   const { from, to, solar, toneHouse, ruler } = data;
   return {
-    title: `${T.TITLE} ${from.slice(0, 4)}–${to.slice(0, 4)}`, period: fill(say.f.solar.PERIOD, { a: say.day(from), b: say.day(to) }), place: place.name, intro: T.INTRO,
+    title: `${T.TITLE} ${from.slice(0, 4)}–${to.slice(0, 4)}`, period: fill(T.PERIOD, { period: fill(say.f.solar.PERIOD, { a: say.day(from), b: say.day(to) }) }), place: place.name, intro: T.INTRO,
     months: data.months.map((month, i) => story.month(month, i === open)), sample: new YearStory(data, date, zone, say, false).month(current, true), start: from, end: to,
     tone: solar && { sign: solar.chart.points.ascendant.sign, house: toneHouse!, ruler: ruler! }, noTime: solar ? '' : T.NO_TIME_NOTE,
   };

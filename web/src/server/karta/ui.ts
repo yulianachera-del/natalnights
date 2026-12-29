@@ -24,7 +24,7 @@ export function uiOf(lang: Lang) {
     ...ui(lang), lang,
     noTime: pick(noTimeTexts(lang), 'CHECKBOX', 'CHECKBOX_HELP', 'RANGE_LABEL', 'RANGE_HELP', 'RANGE_PRESET', 'RANGE_DAY', 'RANGE_CUSTOM', 'RANGE_FROM', 'RANGE_TO', 'RANGE_BAD',
       'HALF_UNKNOWN', 'HALF_HELP', 'UNKNOWN', 'BEFORE', 'AFTER', 'RANGE_VALUE', 'CHART_LEAD'),
-    monthPage: pick(f.month, 'LEAD', 'DAY_LABEL', 'DAY_HELP', 'HINT', 'LEGEND', 'QUIET_DAY', 'SLOW_NOTE', 'ACCURACY', 'WEEKDAYS'),
+    monthPage: pick(f.month, 'LEAD', 'DAY_LABEL', 'DAY_HELP', 'HINT', 'LEGEND', 'QUIET_DAY', 'ACCURACY', 'WEEKDAYS'),
     yearPage: pick(f.year, 'OVERVIEW_LABEL', 'LEAD', 'DAY_LABEL', 'DAY_HELP', 'CITY_LABEL', 'STRIP_HINT', 'PAST_SUMMARY', 'NOW_MARK', 'NO_EVENTS'),
     retroPage: pick(f.retro, 'LEAD', 'OVERVIEW_LABEL', 'DAY_LABEL', 'DAY_HELP', 'TIMELINE_TITLE', 'TODAY_MARK', 'STATIONS', 'CYCLES_TITLE', 'NOW_TITLE', 'GO_HINT', 'NOW_NONE', 'SHADOW_ABOUT', 'PAST', 'LEGEND', 'PAGE_NOTE'),
     progressionsPage: pick(f.progressions, 'OVERVIEW_LABEL', 'LEAD', 'DAY_LABEL', 'DAY_HELP'),

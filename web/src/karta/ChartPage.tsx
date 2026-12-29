@@ -3,8 +3,11 @@ import { type ReactNode, useState } from 'react';
 import type { AspectRow } from '../server/karta/chart.ts';
 import { isText } from '../lib/glyphs.ts';
 import type { ChartKey } from '../server/natal/chart.ts';
+import { ask } from './api.ts';
 import { useKarta, useUi } from './context.ts';
+import { download } from './download.ts';
 import { Page } from './Page.tsx';
+import { settings } from './saved.ts';
 import { Glyph, Pieces } from './text.tsx';
 import { WheelView } from './Wheel.tsx';
 
@@ -25,6 +28,22 @@ function Aspects({ rows }: { rows: AspectRow[] }) {
   );
 }
 
+function SvgButton() {
+  const { chart: T, forecast } = useUi();
+  const { chart: { birth, name } } = useKarta();
+  const { houses, wheel, wheelLang } = settings.use();
+  const [state, setState] = useState<'busy' | 'failed'>();
+  const save = async () => {
+    setState('busy');
+    try {
+      const { svg } = await ask('svg', { lang: wheelLang, houses, theme: wheel, person: birth, name });
+      download(new Blob([svg], { type: 'image/svg+xml' }), 'natal_chart.svg');
+      setState(undefined);
+    } catch { setState('failed'); }
+  };
+  return <button type="button" className="nc-btn" title={T.svgHelp} disabled={state === 'busy'} onClick={() => void save()}>{state === 'failed' ? forecast.again : T.svg}</button>;
+}
+
 export function ChartPage() {
   const { chart: T, steps, noTime } = useUi();
   const { data: { tables, wheel, spots, wheelNote, reading } } = useKarta();
@@ -43,7 +62,7 @@ export function ChartPage() {
     [T.aspects, <><Aspects rows={majors} />{minors.length > 0 && <><h2 className="nc-subhead nc-gap">{minor?.title}</h2><Aspects rows={minors} /></>}</>],
   ];
   return (
-    <Page kicker={steps.chart} title={steps.chart} lead={cusps.length ? T.lead : noTime.CHART_LEAD}>
+    <Page kicker={steps.chart} title={steps.chart} actions={<SvgButton />} lead={cusps.length ? T.lead : noTime.CHART_LEAD}>
       <div className="nc-chart">
         <div>
           <WheelView wheel={wheel} title={T.wheelAlt} spots={spots} />

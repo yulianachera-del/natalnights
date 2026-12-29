@@ -12,11 +12,11 @@ import { Rail } from './Rail.tsx';
 import { PortraitPage, ReadingPage } from './Reading.tsx';
 import { RetroPage } from './Retro.tsx';
 import type { Go, Route } from './route.ts';
-import { type Favorite, type SavedChart, chartLabel, charts, favorites, toggleFavorite } from './saved.ts';
+import { type Favorite, type SavedChart, charts, favorites, shortNames, toggleFavorite } from './saved.ts';
 import type { Source } from './search.ts';
 import { SearchPage } from './SearchPage.tsx';
 import { partsOf, readingSources, sourcesOf, useComputed } from './sources.ts';
-import { type Kind, type Step, findStep, groupName, kindsOf, stepsOf } from './steps.ts';
+import { type Kind, type Step, findStep, groupName, kindsOf, stepLabel, stepsOf } from './steps.ts';
 import { SynastryPage } from './Synastry.tsx';
 import { YearPage } from './Year.tsx';
 
@@ -39,7 +39,7 @@ function Around({ steps, step }: { steps: Step[]; step: Step }) {
   const { go } = useKarta();
   const i = steps.indexOf(step);
   const [previous, next] = [steps[i - 1], steps[i + 1]];
-  const name = ({ group, label }: Step) => (group === step.group || group === 'reading' ? label : groupName(ui, group));
+  const name = ({ group, num, label }: Step) => (group === step.group || group === 'reading' ? stepLabel({ num, label }) : groupName(ui, group));
   const to = ({ view }: Step) => () => go({ view, item: undefined, back: undefined });
   return (
     <nav className="nc-stepnav">
@@ -77,15 +77,18 @@ const kindOf = ({ view }: Favorite) => view.split('.')[0] as Kind;
 function WithData({ chart, data, request, route, go, today, short, setShort, children }: Props & { data: ChartData }) {
   const ui = useUi();
   const [conditions, setConditions] = useState<Conditions>({ day: today, place: undefined, other: '' });
-  const other = charts.use().find(({ id }) => id === conditions.other && id !== chart.id);
+  const others = charts.use().filter(({ id }) => id !== chart.id);
+  const picked = others.findIndex(({ id }) => id === conditions.other);
+  const other = others[picked];
+  const otherName = other && shortNames(others, ui)[picked]!;
   const requests = useMemo<Karta['requests']>(() => {
     const dated = { ...request, date: conditions.day };
     const placed = { ...dated, ...(conditions.place && { place: conditions.place }) };
     return {
       transits: dated, month: dated, retro: dated, progressions: dated, solar: placed, year: placed, today: { ...request, date: today },
-      synastry: other ? { ...request, date: conditions.day, other: other.birth, who: { label: chartLabel(other, ui), name: other.name, ...(other.genitive !== undefined && { genitive: other.genitive }) } } : null,
+      synastry: other ? { ...request, date: conditions.day, other: other.birth, who: { label: otherName, name: other.name, ...(other.genitive !== undefined && { genitive: other.genitive }) } } : null,
     };
-  }, [request, conditions, other, today, ui]);
+  }, [request, conditions, other, otherName, today]);
   const computed = useComputed(requests);
   const steps = stepsOf(ui, data.reading.sections, partsOf(computed));
   const step = findStep(steps, route.view);
