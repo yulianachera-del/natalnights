@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { angleDiff } from '../src/lib/zodiac.ts';
-import type { HouseSystem } from '../src/server/ephemeris.ts';
+import type { HouseSystem } from '../src/lib/person.ts';
 import { type Aspect, majorAspects, minorAspects } from '../src/server/natal/aspects.ts';
 import { birthTime, cleanTimeChoice, offsetText, oldStyleUntil } from '../src/server/natal/birth-time.ts';
 import { type ChartKey, buildChart } from '../src/server/natal/chart.ts';

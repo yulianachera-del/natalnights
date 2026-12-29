@@ -1,7 +1,7 @@
 /** «Рік по місяцях»: головні події кожного місяця разом із темою соляра. */
 import { addDays } from '../../lib/dates.ts';
+import type { HouseSystem } from '../../lib/person.ts';
 import { type AspectKey, type House, type Lang, cap, fill } from '../../lib/texts.ts';
-import type { HouseSystem } from '../ephemeris.ts';
 import { type CorePoint, type NatalView, type Nature, houseOfPoint, natureOf } from '../reading/facts.ts';
 import type { Step } from '../reading/types.ts';
 import { Memory } from './memory.ts';

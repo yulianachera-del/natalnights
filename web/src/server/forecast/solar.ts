@@ -1,7 +1,8 @@
 /** Соляр: карта миті, коли Сонце щороку повертається на своє місце в карті народження. */
+import type { HouseSystem } from '../../lib/person.ts';
 import { DAY_MS } from '../../lib/dates.ts';
 import { angleDiff, norm360 } from '../../lib/zodiac.ts';
-import { type HouseSystem, position } from '../ephemeris.ts';
+import { position } from '../ephemeris.ts';
 import { type Aspect, PREDICTIVE, aspectsBetween } from '../natal/aspects.ts';
 import { type Chart, type ChartKey, buildChart } from '../natal/chart.ts';
 import { CORE, type CorePoint, type NatalView, type Nature, natalView, natureOf } from '../reading/facts.ts';

@@ -1,3 +1,5 @@
+import type { ChartKey } from '../server/natal/chart.ts';
+
 /** Астрологічні знаки. Невидимий U+FE0E просить малювати символ шрифтом, а не кольоровим емодзі. */
 const GLYPHS = {
   Ari: '♈', Tau: '♉', Gem: '♊', Can: '♋', Leo: '♌', Vir: '♍', Lib: '♎', Sco: '♏', Sag: '♐', Cap: '♑', Aqu: '♒', Pis: '♓',
@@ -16,3 +18,9 @@ export const glyph = (name: GlyphName): string => {
 };
 /** AC, MC, DC, IC — літери, а не символи: у плитках вони дрібніші. */
 export const isText = (mark: string) => isLetters(mark);
+
+const CHART_NAMES: Record<string, GlyphName> = {
+  mean_node: 'Mean_North_Lunar_Node', mean_lilith: 'Mean_Lilith', medium_coeli: 'Medium_Coeli', imum_coeli: 'Imum_Coeli',
+};
+/** Значок точки карти: «sun» → ☉, «ascendant» → AC. */
+export const pointGlyph = (key: ChartKey) => glyph(CHART_NAMES[key] ?? ((key[0]!.toUpperCase() + key.slice(1)) as GlyphName));

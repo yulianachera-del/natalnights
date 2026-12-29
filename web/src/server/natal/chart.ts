@@ -1,8 +1,9 @@
 /** Карта: положення точок, куспіди домів і дім кожної точки. */
+import type { HouseSystem } from '../../lib/person.ts';
 import type { House, Sign } from '../../lib/texts.ts';
 import { SIGNS } from '../../lib/texts.ts';
 import { norm360 } from '../../lib/zodiac.ts';
-import { type HouseSystem, type Point, houseCusps, position } from '../ephemeris.ts';
+import { type Point, houseCusps, position } from '../ephemeris.ts';
 import { houseOf } from './houses.ts';
 
 export const TEN = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;

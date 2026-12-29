@@ -32,12 +32,12 @@ function wallClock(utc: number, zone: Zone = 'Europe/Kiev'): number {
 const midnightUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
 export const isoDate = (utc: number) => new Date(utc).toISOString().slice(0, 10);
 
-/** Справжня дата календаря в межах сайту: «2026-02-30» не проходить. */
-export function isSiteDate(date: string): boolean {
-  if (!/^\d{4}-\d\d-\d\d$/.test(date) || date < FIRST_DATE || date > LAST_DATE) return false;
-  const utc = midnightUtc(date);
+/** Справжня дата календаря: «2026-02-30» не проходить. */
+export function isDate(date: string): boolean {
+  const utc = /^\d{4}-\d\d-\d\d$/.test(date) ? midnightUtc(date) : NaN;
   return !Number.isNaN(utc) && isoDate(utc) === date;
 }
+export const isSiteDate = (date: string) => isDate(date) && date >= FIRST_DATE && date <= LAST_DATE;
 
 /** Мить UTC, коли в зоні настала ця година дня. */
 export function momentOf(date: string, hour: number, zone: Zone): number {

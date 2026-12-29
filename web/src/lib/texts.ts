@@ -1,4 +1,5 @@
 /** Тексти сторінок двома мовами. Відмінності між мовами зведено тут і в words.ts: решта коду мови не розрізняє. */
+import { type House, type Lang, SIGNS, type Sign } from './text.ts';
 import enHouseSigns from '../texts/en/library_house_signs.json' with { type: 'json' };
 import enHouses from '../texts/en/library_houses.json' with { type: 'json' };
 import enLegal from '../texts/en/legal.json' with { type: 'json' };
@@ -17,16 +18,7 @@ import ukRetro from '../texts/uk/retro.json' with { type: 'json' };
 import ukSeo from '../texts/uk/seo.json' with { type: 'json' };
 import ukMoons from '../texts/uk/points.json' with { type: 'json' };
 
-export type Lang = 'uk' | 'en';
-export const LANGS = [
-  { code: 'uk', short: 'UA', name: 'Українська' },
-  { code: 'en', short: 'EN', name: 'English' },
-] as const;
-
-export const SIGNS = ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'] as const;
-export type Sign = (typeof SIGNS)[number];
-export const HOUSES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
-export type House = (typeof HOUSES)[number];
+export * from './text.ts';
 export type PlanetKey = keyof typeof ukLibrary.PLANETS;
 export type PointKey = keyof typeof ukPoints.POINTS;
 export type AspectKey = keyof typeof ukLibrary.ASPECTS;
@@ -197,11 +189,3 @@ const en: Texts = {
 
 const TEXTS: Record<Lang, Texts> = { uk, en };
 export const texts = (lang: Lang): Texts => TEXTS[lang];
-
-/** Підставляє значення в шаблон: fill('{name} у {n}-му домі', { name, n }). */
-export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
-}
-
-/** Перша літера велика. */
-export const cap = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);

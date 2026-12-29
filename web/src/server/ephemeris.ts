@@ -1,4 +1,5 @@
 /** Точний розрахунок — Swiss Ephemeris. Лише для сервера: модуль важить 5,4 МБ. */
+import type { HouseSystem } from '../lib/person.ts';
 import initSwe3 from 'swe3wasm';
 import { kyivNoon } from '../lib/dates.ts';
 import type { SkyDay } from '../lib/sky.ts';
@@ -20,10 +21,6 @@ export function position(point: Point, utc: number): { longitude: number; speed:
   if (retflag === swe.ERR) throw new Error(`Swiss Ephemeris, ${point}: ${serr}`);
   return { longitude: xx[0]!, speed: xx[3]! };
 }
-
-/** Системи домів: Плацидус, Кох, рівнодомна, цілі знаки, Регіомонтан, Кампанус. */
-export const HOUSE_SYSTEMS = ['P', 'K', 'A', 'W', 'R', 'C'] as const;
-export type HouseSystem = (typeof HOUSE_SYSTEMS)[number];
 
 /** Куспіди 12 домів, Асцендент і MC. Де система на цій широті не існує, бібліотека дає доми Порфирія. */
 export function houseCusps(utc: number, lat: number, lng: number, system: HouseSystem) {

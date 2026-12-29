@@ -1,7 +1,8 @@
 /** «Рік по місяцях»: усе, що відбувається від дня народження до наступного, і вага кожної події. */
 import { DAY_MS, addDays } from '../../lib/dates.ts';
+import type { HouseSystem } from '../../lib/person.ts';
 import type { House } from '../../lib/texts.ts';
-import { type HouseSystem, eclipsesFrom, position } from '../ephemeris.ts';
+import { eclipsesFrom, position } from '../ephemeris.ts';
 import type { ChartKey, Planet } from '../natal/chart.ts';
 import { localDay } from '../natal/timezones.ts';
 import { type CorePoint, type NatalView, type Nature, arc, houseAt, houseOfPoint, natureOf, signRulers } from '../reading/facts.ts';
