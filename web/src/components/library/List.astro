@@ -1,0 +1,4 @@
+---
+const { items } = Astro.props as { items: string[] };
+---
+<ul class="lib-list">{items.map((item) => <li>{item}</li>)}</ul>

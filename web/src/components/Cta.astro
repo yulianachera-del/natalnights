@@ -1,0 +1,9 @@
+---
+import type { Texts } from '../lib/texts.ts';
+import { appUrl } from '../server/pages.ts';
+const { t } = Astro.props as { t: Texts };
+---
+<aside class="cta">
+  <div><strong>{t.seo.APP_CTA}</strong><p>{t.seo.APP_CTA_NOTE}</p></div>
+  <a class="button" href={appUrl(t)}>{t.seo.APP_CTA} →</a>
+</aside>

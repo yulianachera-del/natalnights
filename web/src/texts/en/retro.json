@@ -1,0 +1,123 @@
+{
+ "TITLE": "Retrograde calendar",
+ "LEAD": "When a planet is retrograde, it seems from Earth to be moving backward. Here are all the retrogrades for the 12 months from the chosen date, with the shadow before and after each one, and the houses of your chart they touch.",
+ "OVERVIEW_LABEL": "12-month calendar",
+ "DAY_LABEL": "From date",
+ "DAY_HELP": "The calendar shows 12 months starting from this day.",
+ "NAME": {
+  "Mercury": "Mercury",
+  "Venus": "Venus",
+  "Mars": "Mars",
+  "Jupiter": "Jupiter",
+  "Saturn": "Saturn",
+  "Uranus": "Uranus",
+  "Neptune": "Neptune",
+  "Pluto": "Pluto"
+ },
+ "GEN": {
+  "Mercury": "Mercury",
+  "Venus": "Venus",
+  "Mars": "Mars",
+  "Jupiter": "Jupiter",
+  "Saturn": "Saturn",
+  "Uranus": "Uranus",
+  "Neptune": "Neptune",
+  "Pluto": "Pluto"
+ },
+ "PRONOUN": {},
+ "RETRO_ADJ": {},
+ "FREQ": {
+  "Mercury": "Happens three or four times a year; this time it lasts {dur}.",
+  "Venus": "Happens about every year and a half; this time it lasts {dur}.",
+  "Mars": "Happens about every two years; this time it lasts {dur}. That makes it more of an event than the yearly retrogrades of Jupiter and Saturn.",
+  "Jupiter": "Turns retrograde every year; this time it lasts {dur}, so it's a backdrop rather than an event.",
+  "Saturn": "Turns retrograde every year; this time it lasts {dur}, so it's a backdrop rather than an event.",
+  "Uranus": "Turns retrograde every year; this time it lasts {dur}. It's a long backdrop that rarely shows up in day-to-day life.",
+  "Neptune": "Turns retrograde every year; this time it lasts {dur}. It's a quiet backdrop, felt more in your mood than in events.",
+  "Pluto": "Turns retrograde every year; this time it lasts {dur}. Shifts in this backdrop show up over months, not days."
+ },
+ "THEMES": {
+  "Mercury": "conversations, paperwork and plans",
+  "Venus": "relationships, money and tastes",
+  "Mars": "energy, desires and arguments",
+  "Jupiter": "study, beliefs and big plans",
+  "Saturn": "duties, boundaries and long-term work",
+  "Uranus": "the wish for change and freedom",
+  "Neptune": "dreams, inspiration and disappointment",
+  "Pluto": "power, control and deep change"
+ },
+ "GOOD": {
+  "Mercury": "reread and correct your writing, pick up postponed conversations, reconnect with old acquaintances.",
+  "Venus": "rethink what you truly value in relationships and spending, return to old passions.",
+  "Mars": "finish what you've started, recharge, and look at where your energy actually goes.",
+  "Jupiter": "complete the studies or plans you already have, and check that the goal is still yours.",
+  "Saturn": "catch up on postponed obligations, review your schedule and your boundaries.",
+  "Uranus": "come back to an old idea for change and calmly refine it.",
+  "Neptune": "rest, create, and take an honest look at what you didn't want to see.",
+  "Pluto": "let go of what has run its course and work through old fears."
+ },
+ "CAREFUL": {
+  "Mercury": "signing anything important without double-checking. Allow extra time for travel and messages.",
+  "Venus": "dramatic changes to your appearance and big beauty purchases. Decisions about relationships will be clearer after the planet turns direct.",
+  "Mars": "launching big new projects and settling arguments by force — it's better to talk your irritation through calmly.",
+  "Jupiter": "taking on more than you can hold.",
+  "Saturn": "cutting corners — a skipped step will come back to remind you.",
+  "Uranus": "breaking off everything at once for the sake of freedom.",
+  "Neptune": "promises that sound too good to be true — check the facts.",
+  "Pluto": "pushing and controlling other people."
+ },
+ "SAME_ADVICE": "What goes well and what to handle with care is the same as in the retrograde from {date}.",
+ "GOOD_LABEL": "A good time to:",
+ "CAREFUL_LABEL": "Be careful with:",
+ "SR_TODAY": "Today {name} stations retrograde. Around a station the planet moves most slowly, so {themes} are felt most strongly.",
+ "SR_SOON": "On {date} {name} stations retrograde. Around a station the planet moves most slowly, so {themes} are felt most strongly.",
+ "SD_TODAY": "Today {name} stations direct. Around a station, things that were stuck may start to move, but it's still too early to rush.",
+ "SD_SOON": "On {date} {name} stations direct. Around a station, things that were stuck may start to move, but it's still too early to rush.",
+ "HOUSE_ONE": "In your chart this is the {h} house: {topic}.",
+ "HOUSE_MANY": "In your chart these are the {houses} houses: {topics}.",
+ "PRE": "The pre-retrograde shadow: {name} is already crossing the degrees it will later travel back over. What comes up in these weeks will most likely come back, so it's better not to rush final decisions.",
+ "POST": "The post-retrograde shadow: {name} is moving forward again but is still crossing the same stretch. It's a time to finish and settle what you've reviewed.",
+ "NOW_HEAD": "Retrograde now",
+ "UNTIL": "{name} — until {date}.",
+ "NONE_NOW": "Right now no planet from Mercury to Saturn is retrograde.",
+ "SIDEBAR_SUB": "from Mercury to Saturn",
+ "MORE": "The other planets, the shadow before and after a retrograde, and the dates for the year are in a separate step: “Retrograde calendar”.",
+ "MORE_NO_CHART": "The other planets, the shadow before and after a retrograde, and the dates for the year are in a separate calendar. It appears in your steps once you've made your chart.",
+ "MORE_LINK": "“Retrograde calendar”",
+ "NOTE": "Days are given in your computer's time zone, from the exact moment of the station calculated by the library. Retrograde motion is apparent: seen from Earth, the planet seems to move backward.",
+ "TIMELINE_TITLE": "12 months on one strip",
+ "LEGEND": [
+  [
+   "pre",
+   "shadow before"
+  ],
+  [
+   "retro",
+   "retrograde motion"
+  ],
+  [
+   "post",
+   "shadow after"
+  ]
+ ],
+ "TODAY_MARK": "chosen date",
+ "STATIONS": "stations",
+ "CYCLES_TITLE": "Each retrograde in detail",
+ "NOW_TITLE": "On the chosen date",
+ "GO_HINT": "Open the description of this cycle.",
+ "NOW_NONE": "On the chosen date no planet is retrograde or in its shadow.",
+ "STATE": {
+  "pre": "in the shadow before retrograde (until {date})",
+  "retro": "retrograde (until {date})",
+  "post": "in the shadow after retrograde (until {date})"
+ },
+ "STATE_FEM": {},
+ "CYCLE_TITLE": "{name}: {sr} — {sd}",
+ "ROW_PRE": "Shadow begins — {date} · {pos}",
+ "ROW_SR": "Stations retrograde — {date}, {time} · {pos}",
+ "ROW_SD": "Stations direct — {date}, {time} · {pos}",
+ "ROW_POST": "Shadow ends — {date} · {pos}",
+ "SHADOW_ABOUT": "The shadow is the weeks before and after a retrograde, when the planet travels over the same stretch of the zodiac. Before it, the themes are just appearing; after it, it's time to see them through.",
+ "PAGE_NOTE": "Stations are the exact moments calculated by the library, in your computer's time zone. Shadow dates come from the library's positions at noon UTC every other day, accurate to the day.",
+ "PAST": "past"
+}

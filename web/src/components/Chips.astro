@@ -1,0 +1,7 @@
+---
+import type { GlyphName } from '../lib/glyphs.ts';
+import Glyph from './Glyph.astro';
+export interface Chip { href: string; glyph?: GlyphName; label: string }
+const { items } = Astro.props as { items: Chip[] };
+---
+<p class="chips lib-chips">{items.map(({ href, glyph, label }) => <a href={href}>{glyph && <><Glyph name={glyph} />{' '}</>}{label}</a>)}</p>

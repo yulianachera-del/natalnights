@@ -32,3 +32,28 @@ export function skyOn(date: string): SkyDay {
     }),
   };
 }
+
+const ECLIPSE_TYPES = [
+  [swe.SE_ECL_TOTAL, 'total'], [swe.SE_ECL_ANNULAR_TOTAL, 'annular-total'], [swe.SE_ECL_ANNULAR, 'annular'],
+  [swe.SE_ECL_PARTIAL, 'partial'], [swe.SE_ECL_PENUMBRAL, 'penumbral'],
+] as const;
+
+/** Затемнення будь-де на Землі між двома митями UTC: вид і мить найбільшої фази. */
+export function eclipsesFrom(from: number, to: number) {
+  const found: { kind: 'solar' | 'lunar'; type: (typeof ECLIPSE_TYPES)[number][1]; utc: number }[] = [];
+  for (const kind of ['solar', 'lunar'] as const) {
+    let utc = from;
+    for (;;) {
+      const julianDay = utc / 864e5 + 2440587.5;
+      const { retflag, tret, serr } = kind === 'solar'
+        ? swe.sol_eclipse_when_glob(julianDay, swe.SEFLG_SWIEPH, 0, false)
+        : swe.lun_eclipse_when(julianDay, swe.SEFLG_SWIEPH, 0, false);
+      if (retflag === swe.ERR) throw new Error(`Swiss Ephemeris, ${kind}: ${serr}`);
+      utc = (tret[0]! - 2440587.5) * 864e5;
+      if (utc >= to) break;
+      found.push({ kind, type: ECLIPSE_TYPES.find(([bit]) => retflag & bit)![1], utc });
+      utc += 864e5;
+    }
+  }
+  return found;
+}

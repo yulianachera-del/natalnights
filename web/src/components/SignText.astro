@@ -1,0 +1,13 @@
+---
+/** Тлумачення одного знака під калькулятором; з цього тексту скрипт складає й відповідь. */
+import { glyph } from '../lib/glyphs.ts';
+import type { Sign } from '../lib/texts.ts';
+interface Props { id: string; sign: Sign; title: string; text: string; class?: string }
+const { id, sign, title, text, class: className = 'lib-entry' } = Astro.props;
+---
+<section class={className} id={id}>
+  <h3><span class="glyph">{glyph(sign)}</span> {title}</h3>
+  <slot />
+  <p class="sign-text">{text}</p>
+  <slot name="after" />
+</section>

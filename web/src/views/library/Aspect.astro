@@ -1,0 +1,35 @@
+---
+import Glyph from '../../components/Glyph.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import Facts from '../../components/library/Facts.astro';
+import List from '../../components/library/List.astro';
+import Pager from '../../components/library/Pager.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { ASPECT_ORDER } from '../../lib/astrology.ts';
+import { type AspectKey, type Texts, fill } from '../../lib/texts.ts';
+import { aspectAngle, aspectFacts } from '../../server/library.ts';
+import { pageName } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'aspect'; aspect: AspectKey } };
+const { aspect } = page;
+const L = t.library;
+const a = L.ASPECTS[aspect];
+const text = (template: string) => fill(template, { name: pageName(t, page), angle: aspectAngle(t, aspect), nick: a.nick });
+---
+<Page t={t} page={page} title={text(L.ASPECT_TITLE)} description={text(L.ASPECT_DESC)} h1={text(L.ASPECT_H1)}>
+  <Back t={t} />
+  <p class="lib-hero"><Glyph name={aspect} /><span><b>{L.ESSENCE}:</b> {a.keywords}</span></p>
+  <p class="lead">{a.essence}</p>
+  <h2>{L.ASPECT_FACTS}</h2>
+  <Facts rows={aspectFacts(t, aspect)} note={`${L.ASPECT_SIGNS_NOTE} ${L.ASPECT_ORB_NOTE}`} />
+  <h2>{L.ASPECT_HOW}</h2>
+  <p>{a.how}</p>
+  <Row label={L.STRONG} text={a.plus} />
+  <Row label={L.WEAK} text={a.minus} />
+  <h2>{L.PLANET_FACTS}</h2>
+  <List items={a.facts} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={ASPECT_ORDER.map((x) => ({ kind: 'aspect', aspect: x }))} index={ASPECT_ORDER.indexOf(aspect)} label={L.GROUP_ASPECTS} />
+</Page>

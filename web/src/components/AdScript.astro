@@ -1,0 +1,13 @@
+---
+/** Скрипт Google AdSense: лише коли задано номер видавця й лише поза вікном застосунку. */
+import { AD_CLIENT } from '../server/settings.ts';
+const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
+---
+{AD_CLIENT && <>
+  <meta name="google-adsense-account" content={AD_CLIENT} />
+  <script is:inline define:vars={{ src }}>
+    let top = false;
+    try { top = window.self === window.top; } catch {}
+    if (top) document.head.append(Object.assign(document.createElement('script'), { async: true, crossOrigin: 'anonymous', src }));
+  </script>
+</>}

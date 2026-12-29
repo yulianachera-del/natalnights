@@ -1,0 +1,15 @@
+---
+/** Тема — до першого малювання, без спалаху іншої; ключ ncTheme спільний із застосунком.
+    У вікні застосунку (iframe) сторінка показується без шапки й підвалу: клас nc-embed. */
+---
+<script is:inline>(function () {
+  var d = document.documentElement, t = null, inside = true;
+  try { t = localStorage.getItem('ncTheme'); } catch (e) {}
+  d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  try { inside = window.self !== window.top; } catch (e) {}
+  if (inside) {
+    d.classList.add('nc-embed');
+    try { d.style.colorScheme = getComputedStyle(parent.document.documentElement).colorScheme || 'normal'; }
+    catch (e) { d.style.colorScheme = 'normal'; }
+  }
+})();</script>

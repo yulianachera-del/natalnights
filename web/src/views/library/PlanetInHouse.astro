@@ -1,0 +1,49 @@
+---
+import Chips from '../../components/Chips.astro';
+import Glyph from '../../components/Glyph.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { PLANET_ORDER } from '../../lib/astrology.ts';
+import { HOUSES, type House, type PlanetKey, type Texts, fill } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
+import { SLOW, fitDescription, housePosition } from '../../server/library.ts';
+import { href } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'planetInHouse'; planet: PlanetKey; house: House } };
+const { planet, house } = page;
+const { library: L, planetHouses: H } = t;
+const w = words(t.lang);
+const name = t.planet[planet];
+const [essence, life, mature, helps] = H.PH[planet][house];
+const values = { planet: name, prep: w.inHouse(planet, house), n: house, nth: w.ordinal(house) };
+const text = (template: string) => fill(template, values);
+
+const [before, after] = H.PH_DESC.split('{essence_short}') as [string, string];
+const sentence = `${essence.split('. ')[0]!.replace(/\.+$/, '')}.`;
+const description = fitDescription(text(before) + sentence + text(after), text(before) + sentence, text(before) + text(after));
+---
+<Page t={t} page={page} title={text(H.PH_TITLE)} description={description} h1={text(H.PH_H1)}>
+  <Back t={t} to={{ kind: 'planet', planet }} anchor={`house-${house}`} />
+  <p class="lib-hero"><Glyph name={planet} /><span class="glyph num">{house}</span><span><b>{L.POSITION}:</b> {housePosition(t, planet, house)}</span></p>
+  <p class="lead">{essence}</p>
+  {SLOW.includes(planet) && <p class="muted">{text(H.SLOW_NOTE)}</p>}
+  <h2>{H.PH_LIFE}</h2>
+  <List items={life} />
+  <h2>{H.PH_MATURE}</h2>
+  <p>{mature}</p>
+  <h2>{H.PH_HELP}</h2>
+  <List items={helps} />
+  <Row label={H.PH_ABOUT_PLANET}><PageLink t={t} to={{ kind: 'planet', planet }} glyph={planet} /></Row>
+  <Row label={H.PH_ABOUT_HOUSE}><PageLink t={t} to={{ kind: 'house', house }} /> — {L.HOUSES[house].spheres}</Row>
+  <h2>{text(H.PH_OTHER_HOUSES)}</h2>
+  <Chips items={HOUSES.filter((n) => n !== house).map((n) => ({ href: href(t, { kind: 'planetInHouse', planet, house: n }), label: String(n) }))} />
+  <h2>{text(H.PH_OTHER_PLANETS)}</h2>
+  <Chips items={PLANET_ORDER.filter((p) => p !== planet).map((p) => ({ href: href(t, { kind: 'planetInHouse', planet: p, house }), glyph: p, label: t.planet[p] }))} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={HOUSES.map((n) => ({ kind: 'planetInHouse', planet, house: n }))} index={house - 1} label={text(H.PH_PAGER)} />
+</Page>

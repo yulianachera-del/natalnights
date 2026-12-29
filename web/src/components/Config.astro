@@ -1,0 +1,6 @@
+---
+/** Дані сторінки для її скрипту (src/scripts/zirnyk.js). */
+import { inlineJson } from '../lib/html.ts';
+const { id, data } = Astro.props as { id: string; data: object };
+---
+<script is:inline type="application/json" id={id} set:html={inlineJson(data)} />

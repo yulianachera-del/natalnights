@@ -1,0 +1,69 @@
+---
+/** Ретроградні періоди року: лише Меркурій (kind: mercury) або всі планети (kind: retro). */
+import Cta from '../components/Cta.astro';
+import RetroLine from '../components/RetroLine.astro';
+import Page from '../layouts/Page.astro';
+import { RETRO_ORDER } from '../lib/astrology.ts';
+import { DAY_MS, clock } from '../lib/dates.ts';
+import { glyph } from '../lib/glyphs.ts';
+import { type RetroKey, type Texts, cap, fill } from '../lib/texts.ts';
+import { words } from '../lib/words.ts';
+import { type RetroCycle, retroCycles } from '../server/events.ts';
+import { href, pageName } from '../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'mercury' | 'retro'; year: number } };
+const { year } = page;
+const { seo, retro: R } = t;
+const w = words(t.lang);
+const mercuryOnly = page.kind === 'mercury';
+const spec = mercuryOnly ? seo.RETRO_MERCURY : seo.RETRO_ALL;
+const other = { kind: mercuryOnly ? 'retro' : 'mercury', year } as const;
+
+const cycles = retroCycles(Date.UTC(year, 0, 1), Date.UTC(year + 1, 0, 1));
+const planets = (mercuryOnly ? (['Mercury'] as RetroKey[]) : RETRO_ORDER)
+  .map((planet) => ({ planet, own: cycles.filter((c) => c.planet === planet.toLowerCase()) }))
+  .filter(({ own }) => own.length);
+/** Періоди, у які планета справді йшла назад цього року, а не лише була в тіні. */
+const backThisYear = planets.flatMap(({ own }) => own)
+  .filter((c) => clock(c.back.utc, t.zone).year <= year && clock(c.forward.utc, t.zone).year >= year).length;
+const count = seo.RETRO_COUNT[backThisYear] ?? String(backThisYear);
+const text = (template: string) => fill(template, { year, count_word: count, count_cap: cap(count) });
+
+const daysBack = (c: RetroCycle) => Math.floor(c.forward.utc / DAY_MS) - Math.floor(c.back.utc / DAY_MS);
+/** «3 тижні» і «4 тижні» → «3 або 4 тижні». */
+function durations(own: RetroCycle[]): string {
+  const all = [...new Set(own.map((c) => w.duration(daysBack(c))))];
+  const split = all.map((d) => d.split(' ') as [string, string]);
+  const sameWord = split.every(([, word]) => word === split[0]![1]);
+  return sameWord ? `${split.map(([n]) => n).join(seo.RETRO_OR)} ${split[0]![1]}` : all.join(seo.RETRO_OR);
+}
+/** «Цього разу» — лише коли період один. */
+const frequency = (planet: RetroKey, own: RetroCycle[]) =>
+  fill(own.length > 1 ? R.FREQ[planet].replace(seo.RETRO_THIS_TIME, seo.RETRO_EACH_TIME) : R.FREQ[planet], { dur: durations(own) });
+const heading = (planet: RetroKey, own: RetroCycle[]) =>
+  fill(planet === 'Venus' ? seo.RETRO_PLANET_TITLE_FEM : seo.RETRO_PLANET_TITLE, { name: R.NAME[planet], count: w.periods(own.length) });
+const anchor = (planet: RetroKey) => `rt-${planet.toLowerCase()}`;
+---
+<Page t={t} page={page} title={text(spec.title)} description={text(spec.description)} h1={text(spec.h1)} faq={spec.faq.map(([q, a]) => [text(q!), text(a!)])}>
+  <p class="lead">{text(spec.lead)}</p>
+  {!mercuryOnly && (
+    <nav class="chips rt-jump" aria-label={seo.RETRO_JUMP}>
+      {planets.map(({ planet }) => <a href={`#${anchor(planet)}`}><span class="glyph">{glyph(planet)}</span> {R.NAME[planet]}</a>)}
+    </nav>
+  )}
+  <p class="small">{R.SHADOW_ABOUT}</p>
+  {planets.map(({ planet, own }) => (
+    <section id={anchor(planet)} class="rt-sec">
+      {!mercuryOnly && <h2><span class="glyph">{glyph(planet)}</span> {R.NAME[planet]}</h2>}
+      <article class="cycle">
+        <h3>{heading(planet, own)}</h3>
+        {own.map((cycle) => <RetroLine t={t} cycle={cycle} year={year} />)}
+        <p>{frequency(planet, own)}</p>
+        <p><b>{R.GOOD_LABEL}</b> {R.GOOD[planet]}</p>
+        <p><b>{R.CAREFUL_LABEL}</b> {R.CAREFUL[planet]}</p>
+      </article>
+    </section>
+  ))}
+  <p class="chips"><a href={href(t, other)}>{pageName(t, other)}</a></p>
+  <Cta t={t} />
+</Page>

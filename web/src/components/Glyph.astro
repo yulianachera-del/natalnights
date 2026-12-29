@@ -1,0 +1,6 @@
+---
+/** Знак планети, зодіаку чи аспекту; для читача екрана поруч завжди є назва. */
+import { type GlyphName, glyph } from '../lib/glyphs.ts';
+const { name } = Astro.props as { name: GlyphName };
+---
+<span class="glyph" aria-hidden="true">{glyph(name)}</span>

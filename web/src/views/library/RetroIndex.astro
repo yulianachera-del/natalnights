@@ -1,0 +1,47 @@
+---
+import Back from '../../components/library/Back.astro';
+import Card from '../../components/library/Card.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Page from '../../layouts/Page.astro';
+import { RETRO_ORDER } from '../../lib/astrology.ts';
+import { type Texts, fill } from '../../lib/texts.ts';
+import { RETRO_STATS_YEARS } from '../../server/events.ts';
+import { retroFacts } from '../../server/library.ts';
+import { href } from '../../server/pages.ts';
+import { MENU_YEAR } from '../../server/settings.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'retroIndex' } };
+const L = t.library;
+const [a, b] = RETRO_STATS_YEARS;
+const [beforeLink, afterLink] = L.RETRO_CALENDAR.split('{link}');
+---
+<Page t={t} page={page} title={L.RETRO_TITLE} description={L.RETRO_DESC} h1={L.RETRO_H1}>
+  <Back t={t} />
+  <p class="lead">{L.RETRO_LEAD}</p>
+  {L.RETRO_SECTIONS.map(([title, text]) => <><h2>{title}</h2><p>{text}</p></>)}
+  <h2>{L.RETRO_TABLE_TITLE}</h2>
+  <div class="table-wrap">
+    <table class="lib-table">
+      <thead><tr>{[L.RETRO_COL_PLANET, L.RETRO_COL_EVERY, L.RETRO_COL_LONG, L.RETRO_COL_SHARE].map((name) => <th>{name}</th>)}</tr></thead>
+      <tbody>
+        {RETRO_ORDER.map((planet) => (
+          <tr>
+            <th scope="row"><PageLink t={t} to={{ kind: 'retroPlanet', planet }} glyph={planet} label={t.planet[planet]} /></th>
+            {retroFacts(t, planet).map(([label, value]) => <td data-label={label}>{value}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small lib-facts-note">{fill(L.RETRO_TABLE_NOTE, { a, b })}</p>
+  <p>{beforeLink}<a href={href(t, { kind: 'retro', year: MENU_YEAR })}>{L.RETRO_CALENDAR_LINK}</a>{afterLink}</p>
+  <h2>{L.RETRO_HISTORY_TITLE}</h2>
+  <List items={L.RETRO_HISTORY} />
+  <h2 id="planety">{L.RETRO_ARTICLES}</h2>
+  <div class="cards lib-cards">
+    {RETRO_ORDER.map((planet) => <Card t={t} to={{ kind: 'retroPlanet', planet }} glyph={planet} text={L.RETRO_PLANETS[planet].nick} />)}
+  </div>
+  <ChartNote t={t} />
+</Page>

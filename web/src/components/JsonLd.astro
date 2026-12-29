@@ -1,0 +1,8 @@
+---
+/** Структуровані дані schema.org для пошуковиків. */
+import { inlineJson } from '../lib/html.ts';
+const { blocks } = Astro.props as { blocks: object[] };
+---
+{blocks.map((block) => (
+  <script is:inline type="application/ld+json" set:html={inlineJson({ '@context': 'https://schema.org', ...block })} />
+))}

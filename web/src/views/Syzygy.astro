@@ -1,0 +1,66 @@
+---
+/** Найближчі молодик і повня (браузер шукає в /data/syzygies.js) і тлумачення для всіх знаків. */
+import Config from '../components/Config.astro';
+import Cta from '../components/Cta.astro';
+import SignTabs from '../components/SignTabs.astro';
+import SignText from '../components/SignText.astro';
+import Page from '../layouts/Page.astro';
+import { opposite } from '../lib/astrology.ts';
+import { bySign, signConfig } from '../lib/sign-config.ts';
+import { SIGNS, type Sign, type Texts, fill } from '../lib/texts.ts';
+import { words } from '../lib/words.ts';
+import { ECLIPSE_KINDS } from '../server/events.ts';
+import { href, pageName } from '../server/pages.ts';
+import { CALENDAR_YEARS } from '../server/settings.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'syzygy' } };
+const s = t.seo.SYZYGY;
+const M = t.moons;
+const { smooth } = words(t.lang);
+const loc = t.sign.loc;
+const name = (template: string, sign: Sign) => smooth(fill(template, { loc: loc[sign] }));
+const calendars = CALENDAR_YEARS.map((year) => ({ kind: 'moonCalendar', year }) as const);
+
+const moons = [
+  {
+    id: 'new', icon: '🌑', title: s.new_title, item: s.new_item, table: M.NEW_MOON,
+    text: (sign: Sign) => `${fill(M.NEW_FACT, { loc: loc[sign] })} ${M.NEW_MOON[sign][0]}`,
+  },
+  {
+    id: 'full', icon: '🌕', title: s.full_title, item: s.full_item, table: M.FULL_MOON,
+    text: (sign: Sign) => `${fill(M.FULL_FACT, { loc: loc[sign], opp: loc[opposite(sign)] })} ${M.FULL_LEAD}${M.FULL_MOON[sign][0]}`,
+  },
+];
+const { next_new, next_full, today_new, today_full, new_item, full_item, line, eclipse, eclipse_link, step, list_new, list_full } = s;
+const config = {
+  ...signConfig(t), tz: t.lang === 'uk' ? t.zone : null, gen: t.sign.gen,
+  labels: { next_new, next_full, today_new, today_full, new_item, full_item, line, eclipse, eclipse_link, step, list_new, list_full },
+  names: { new: bySign((sign) => name(new_item, sign)), full: bySign((sign) => name(full_item, sign)) },
+  eclipses: ['', ...ECLIPSE_KINDS.map((kind) => t.seo.ECLIPSE_TYPE[kind])],
+  ecl_urls: Object.fromEntries(CALENDAR_YEARS.map((year) => [year, href(t, { kind: 'eclipses', year })])),
+};
+---
+<Page t={t} page={page} title={s.title} description={s.description} h1={s.h1} faq={s.faq as [string, string][]} data={['syzygies']}>
+  <p class="lead">{s.lead}</p>
+  <div class="today syz" data-syz><noscript><p>{s.noscript}</p></noscript></div>
+  <section>
+    <h2>{s.list_title}</h2>
+    <ul class="next" data-syz-list></ul>
+    <p class="small">{s.zone_note}</p>
+    <p class="chips">{[{ kind: 'today' } as const, ...calendars].map((p) => <a href={href(t, p)}>{pageName(t, p)}</a>)}</p>
+  </section>
+  <Config id="zs-config" data={config} />
+  {moons.map(({ id, icon, title, item, table, text }) => (
+    <section class="signs">
+      <h2>{icon} {title}</h2>
+      <SignTabs t={t} label={title} prefix={id}>
+        {SIGNS.map((sign) => (
+          <SignText id={`${id}-${sign}`} sign={sign} title={name(item, sign)} text={smooth(text(sign))}>
+            <p slot="after" class="sign-step"><b>{step}</b> {table[sign][1]}</p>
+          </SignText>
+        ))}
+      </SignTabs>
+    </section>
+  ))}
+  <Cta t={t} />
+</Page>

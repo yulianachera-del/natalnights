@@ -1,0 +1,21 @@
+---
+/** Дім у знаку: опис, особливість, управитель і посилання на окрему статтю. */
+import { rulers } from '../../lib/astrology.ts';
+import { type House, type Sign, type Texts, cap, fill } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
+import { href } from '../../server/pages.ts';
+import Row from './Row.astro';
+interface Props { t: Texts; id: string; house: House; sign: Sign }
+const { t, id, house, sign } = Astro.props;
+const L = t.library;
+const entry = L.HOUSE_IN_SIGN[house][sign];
+const [ruler, traditional] = rulers(sign);
+const more = fill(t.houseSigns.HS_MORE, { n: house, nth: words(t.lang).ordinal(house), loc: t.sign.loc[sign] });
+---
+<section class="lib-entry" id={id}>
+  <h3><slot name="title" /></h3>
+  <p>{entry.text}</p>
+  <Row label={L.FEATURE} text={entry.feature} />
+  <p class="lib-row muted">{fill(L.HOUSE_RULER_LINE, { planet: t.planet[ruler] })}{traditional && ` ${cap(fill(L.RULER_TRAD, { planet: t.planet[traditional] }))}.`}</p>
+  <p class="lib-more"><a href={href(t, { kind: 'houseInSign', house, sign })}>{more} →</a></p>
+</section>

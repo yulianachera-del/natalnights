@@ -1,0 +1,40 @@
+---
+import Glyph from '../../components/Glyph.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import Facts from '../../components/library/Facts.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { RETRO_ORDER } from '../../lib/astrology.ts';
+import { type RetroKey, type Texts, fill } from '../../lib/texts.ts';
+import { RETRO_STATS_YEARS } from '../../server/events.ts';
+import { retroFacts } from '../../server/library.ts';
+import { retroAdjective } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'retroPlanet'; planet: RetroKey } };
+const { planet } = page;
+const L = t.library;
+const r = L.RETRO_PLANETS[planet];
+const name = t.planet[planet];
+const text = (template: string) => fill(template, { adj: retroAdjective(t, planet), name, nick: r.nick });
+const [a, b] = RETRO_STATS_YEARS;
+---
+<Page t={t} page={page} title={text(L.RETRO_PLANET_TITLE)} description={text(L.RETRO_PLANET_DESC)} h1={text(L.RETRO_PLANET_H1)} crumb={name}>
+  <Back t={t} to={{ kind: 'retroIndex' }} />
+  <p class="lib-hero"><Glyph name={planet} /><span><b>{L.ESSENCE}:</b> {r.keywords}</span></p>
+  <p class="lead">{r.essence}</p>
+  <Row label={L.RETRO_ABOUT_PLANET}><PageLink t={t} to={{ kind: 'planet', planet }} glyph={planet} /></Row>
+  <h2>{L.RETRO_FACTS}</h2>
+  <Facts rows={retroFacts(t, planet)} note={fill(L.RETRO_TABLE_NOTE, { a, b })} />
+  <h2>{L.RETRO_HOW}</h2>
+  <p>{r.how}</p>
+  <Row label={L.STRONG} text={r.plus} />
+  <Row label={L.WEAK} text={r.minus} />
+  <h2>{L.PLANET_FACTS}</h2>
+  <List items={r.facts} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={RETRO_ORDER.map((x) => ({ kind: 'retroPlanet', planet: x }))} index={RETRO_ORDER.indexOf(planet)} label={L.GROUP_RETRO} />
+</Page>

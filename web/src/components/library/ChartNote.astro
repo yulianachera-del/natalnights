@@ -1,0 +1,7 @@
+---
+import type { Texts } from '../../lib/texts.ts';
+import Cta from '../Cta.astro';
+const { t } = Astro.props as { t: Texts };
+---
+<p class="note-box lib-note">{t.library.CHART_NOTE}</p>
+<Cta t={t} />

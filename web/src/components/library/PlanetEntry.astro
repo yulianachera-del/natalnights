@@ -1,0 +1,17 @@
+---
+/** Планета в знаку чи домі: положення, опис, сильні й слабкі сторони. Заголовок — у слоті title. */
+import type { Position, Texts } from '../../lib/texts.ts';
+import Row from './Row.astro';
+interface Props { t: Texts; id: string; entry: Position; position: string; years?: string }
+const { t, id, entry, position, years } = Astro.props;
+const L = t.library;
+---
+<section class="lib-entry" id={id}>
+  <h3><slot name="title" /></h3>
+  <Row label={L.POSITION} text={position} />
+  <Row label={L.YEARS} text={years} />
+  <p>{entry.how}</p>
+  <Row label={L.STRONG} text={entry.plus} />
+  <Row label={L.WEAK} text={entry.minus} />
+  <slot name="more" />
+</section>

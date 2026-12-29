@@ -1,0 +1,15 @@
+---
+/** Вигляд Місяця із Землі за кутом від Сонця: 0 — молодик, 180 — повня. */
+interface Props { angle: number; size?: number }
+const { angle, size = 28 } = Astro.props;
+const c = size / 2;
+const r = c - 1;
+const k = Math.cos((angle * Math.PI) / 180);
+const waxing = angle % 360 < 180;
+const n = (x: number) => x.toFixed(2);
+// освітлений край — півколо, межа світла — половина еліпса
+const outer = waxing ? 1 : 0;
+const inner = waxing === k > 0 ? 0 : 1;
+const lit = `M${c},${n(c - r)} A${n(r)},${n(r)} 0 0 ${outer} ${c},${n(c + r)} A${n(Math.abs(k) * r)},${n(r)} 0 0 ${inner} ${c},${n(c - r)}Z`;
+---
+<svg class="mc-disc" viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true"><circle class="mc-dark" cx={c} cy={c} r={n(r)}></circle>{k <= 0.999 && <path class="mc-lit" d={lit}></path>}</svg>

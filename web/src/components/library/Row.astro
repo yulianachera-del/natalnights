@@ -1,0 +1,6 @@
+---
+/** Рядок «Назва: значення»; порожнє значення не показується. */
+interface Props { label: string; text?: string }
+const { label, text } = Astro.props;
+---
+{(text || Astro.slots.has('default')) && <p class="lib-row"><b>{label}:</b> {text}<slot /></p>}

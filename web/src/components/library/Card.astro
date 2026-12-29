@@ -1,0 +1,9 @@
+---
+import type { GlyphName } from '../../lib/glyphs.ts';
+import type { Texts } from '../../lib/texts.ts';
+import { type Page, href, pageName } from '../../server/pages.ts';
+import Glyph from '../Glyph.astro';
+interface Props { t: Texts; to: Page; glyph?: GlyphName; name?: string; text: string }
+const { t, to, glyph, name = pageName(t, to), text } = Astro.props;
+---
+<a class="card lib-card" href={href(t, to)}><b>{glyph && <><Glyph name={glyph} />{' '}</>}{name}</b><span>{text}</span></a>

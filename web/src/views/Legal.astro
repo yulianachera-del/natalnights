@@ -1,0 +1,12 @@
+---
+import Page from '../layouts/Page.astro';
+import { legalMarkup } from '../lib/html.ts';
+import type { Texts } from '../lib/texts.ts';
+import { AD_CLIENT } from '../server/settings.ts';
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'privacy' | 'terms' } };
+const { title, description } = t.legal[page.kind];
+const text = t.legal[AD_CLIENT ? 'ads' : 'plain'][page.kind];
+---
+<Page t={t} page={page} title={title} description={description} h1={title}>
+  <section class="legal" set:html={legalMarkup(text)} />
+</Page>

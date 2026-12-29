@@ -1,0 +1,33 @@
+---
+/** Фаза й знак Місяця на цю хвилину: малює браузер за /data/moon.js і /data/lunations.js. */
+import Config from '../components/Config.astro';
+import Cta from '../components/Cta.astro';
+import Page from '../layouts/Page.astro';
+import { signConfig } from '../lib/sign-config.ts';
+import type { Texts } from '../lib/texts.ts';
+import { href, pageName } from '../server/pages.ts';
+import { CALENDAR_YEARS } from '../server/settings.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'today' } };
+const s = t.seo.TODAY;
+const { until, now, phase, sign, mood_label, orbit_aria, orbit_earth, orbit_sun, orbit_now, orbit_today } = s;
+const config = {
+  ...signConfig(t), tz: t.lang === 'uk' ? t.zone : null, phases: t.phases, icons: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'],
+  phase_mood: t.phaseMood, moon_mood: t.moonMood,
+  labels: { until, now, phase, sign, mood_label, orbit_aria, orbit_earth, orbit_sun, orbit_now, orbit_today },
+};
+const calendars = CALENDAR_YEARS.map((year) => ({ kind: 'moonCalendar', year }) as const);
+---
+<Page t={t} page={page} title={s.title} description={s.description} h1={s.h1} faq={s.faq as [string, string][]} data={['moon', 'lunations']}>
+  <p class="lead">{s.lead}</p>
+  <div class="today" data-today><noscript><p>{s.noscript}</p></noscript></div>
+  <section>
+    <h2>{s.next_title}</h2>
+    <div class="lph" data-orbit></div>
+    <ul class="next" data-next></ul>
+    <p class="small">{s.orbit_note} {s.zone_note}</p>
+    <p class="chips">{calendars.map((c) => <a href={href(t, c)}>{pageName(t, c)}</a>)}</p>
+  </section>
+  <Config id="zt-config" data={config} />
+  <Cta t={t} />
+</Page>

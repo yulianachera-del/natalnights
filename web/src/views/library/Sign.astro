@@ -1,0 +1,59 @@
+---
+import Glyph from '../../components/Glyph.astro';
+import Tabs from '../../components/Tabs.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import HouseEntry from '../../components/library/HouseEntry.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import PlanetEntry from '../../components/library/PlanetEntry.astro';
+import Page from '../../layouts/Page.astro';
+import { PLANET_ORDER, opposite, rulers } from '../../lib/astrology.ts';
+import { HOUSES, SIGNS, type Sign, type Texts, fill } from '../../lib/texts.ts';
+import { signPosition, yearsInSign } from '../../server/library.ts';
+import { href } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'sign'; sign: Sign } };
+const { sign } = page;
+const L = t.library;
+const s = L.SIGNS[sign];
+const [ruler, traditional] = rulers(sign);
+const loc = t.sign.loc[sign];
+const text = (template: string) => fill(template, { name: t.sign.nom[sign], dates: s.dates, keywords: s.keywords, loc });
+---
+<Page t={t} page={page} title={text(L.SIGN_TITLE)} description={text(L.SIGN_DESC)} h1={text(L.SIGN_H1)}>
+  <Back t={t} />
+  <p class="lib-hero"><Glyph name={sign} /><span><b>{L.ESSENCE}:</b> {s.keywords}</span></p>
+  <p class="lead">{s.essence}</p>
+  <h2>{L.SIGN_FACTS}</h2>
+  <dl class="lib-facts">
+    <div><dt>{L.DATES}</dt><dd>{s.dates}</dd></div>
+    <div><dt>{L.ELEMENT}</dt><dd>{L.ELEMENTS[s.element as keyof typeof L.ELEMENTS]}</dd></div>
+    <div><dt>{L.CROSS}</dt><dd>{L.CROSSES[s.cross as keyof typeof L.CROSSES]}</dd></div>
+    <div><dt>{L.RULER}</dt><dd><PageLink t={t} to={{ kind: 'planet', planet: ruler }} />{traditional && <> ({fill(L.RULER_TRAD, { planet: '' })}<PageLink t={t} to={{ kind: 'planet', planet: traditional }} />)</>}</dd></div>
+    <div><dt>{L.OPPOSITE}</dt><dd><PageLink t={t} to={{ kind: 'sign', sign: opposite(sign) }} glyph={opposite(sign)} /></dd></div>
+  </dl>
+  <p class="small lib-facts-note">{L.DATES}: {L.DATES_NOTE}; <a href={href(t, { kind: 'calc', body: 'Sun' })}>{L.DATES_LINK}</a>.</p>
+  <h2>{L.MYTH_TITLE}</h2>
+  <List items={s.myth} />
+  <h2 id="planets">{text(L.PLANETS_IN_SIGN)}</h2>
+  <Tabs label={text(L.PLANETS_IN_SIGN)} chips={PLANET_ORDER.map((p) => ({ href: `#planet-${p}`, glyph: p, label: t.planet[p] }))}>
+    {PLANET_ORDER.map((planet) => (
+      <PlanetEntry t={t} id={`planet-${planet}`} entry={L.PLANET_IN_SIGN[planet][sign]} position={signPosition(t, planet, sign)} years={yearsInSign(t, planet, sign)}>
+        <Fragment slot="title"><Glyph name={planet} /> <PageLink t={t} to={{ kind: 'planet', planet }} /> {loc}</Fragment>
+      </PlanetEntry>
+    ))}
+  </Tabs>
+  <h2 id="houses">{text(L.HOUSES_IN_SIGN)}</h2>
+  <p class="muted">{L.HOUSE_RULER_NOTE}</p>
+  <Tabs label={text(L.HOUSES_IN_SIGN)} chips={HOUSES.map((n) => ({ href: `#house-${n}`, label: String(n) }))}>
+    {HOUSES.map((house) => (
+      <HouseEntry t={t} id={`house-${house}`} house={house} sign={sign}>
+        <Fragment slot="title"><PageLink t={t} to={{ kind: 'house', house }} /> {loc}</Fragment>
+      </HouseEntry>
+    ))}
+  </Tabs>
+  <ChartNote t={t} />
+  <Pager t={t} pages={SIGNS.map((x) => ({ kind: 'sign', sign: x }))} index={SIGNS.indexOf(sign)} label={L.GROUP_SIGNS} />
+</Page>

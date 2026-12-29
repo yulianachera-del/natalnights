@@ -1,0 +1,65 @@
+---
+import Glyph from '../../components/Glyph.astro';
+import Tabs from '../../components/Tabs.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import PlanetEntry from '../../components/library/PlanetEntry.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { DIGNITIES, PLANET_ORDER, RETRO_ORDER, dignity, hasDignities, rulers } from '../../lib/astrology.ts';
+import { HOUSES, type PlanetKey, type RetroKey, SIGNS, type Texts, fill } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
+import { SLOW, housePosition, signPosition, yearsInSign } from '../../server/library.ts';
+import { href, retroAdjective } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'planet'; planet: PlanetKey } };
+const { planet } = page;
+const { library: L, planetHouses: H, labels } = t;
+const w = words(t.lang);
+const p = L.PLANETS[planet];
+const name = t.planet[planet];
+const text = (template: string) => fill(template, { name, planet: name, influence: p.influence });
+const ruled = SIGNS.filter((sign) => rulers(sign).includes(planet));
+const retro = RETRO_ORDER.find((x) => x === planet) as RetroKey | undefined;
+---
+<Page t={t} page={page} title={text(L.PLANET_TITLE)} description={text(L.PLANET_DESC)} h1={text(L.PLANET_H1)}>
+  <Back t={t} />
+  <p class="lib-hero"><Glyph name={planet} /><span><b>{L.PLANET_INFLUENCE}:</b> {p.influence}</span></p>
+  <p class="lead">{p.about}</p>
+  <Row label={L.PLANET_RULES}>{ruled.map((sign, i) => <>{i > 0 && ', '}<PageLink t={t} to={{ kind: 'sign', sign }} glyph={sign} />{rulers(sign)[0] !== planet && <> <small>({labels.traditionally})</small></>}</>)}</Row>
+  {retro && <Row label={L.RETRO_MORE}><PageLink t={t} to={{ kind: 'retroPlanet', planet: retro }} label={fill(L.RETRO_PLANET_LINK, { adj: retroAdjective(t, retro), name })} /></Row>}
+  {hasDignities(planet) && <>
+    <h2>{L.PLANET_DIGNITY}</h2>
+    <ul class="lib-list">
+      {DIGNITIES.map((d) => <li><b>{labels.dignity[d]}:</b> {SIGNS.filter((sign) => dignity(planet, sign) === d).map((sign, i) => <>{i > 0 && ', '}<a href={`#sign-${sign}`}>{t.sign.nom[sign]}</a></>)}</li>)}
+    </ul>
+  </>}
+  <h2>{L.PLANET_FACTS}</h2>
+  <List items={p.facts} />
+  <h2 id="signs">{text(L.PLANET_SIGNS)}</h2>
+  <Tabs label={text(L.PLANET_SIGNS)} chips={SIGNS.map((sign) => ({ href: `#sign-${sign}`, glyph: sign, label: t.sign.nom[sign] }))}>
+    {SLOW.includes(planet) && <p slot="note" class="muted lib-years-note">{L.YEARS_NOTE}</p>}
+    {SIGNS.map((sign) => (
+      <PlanetEntry t={t} id={`sign-${sign}`} entry={L.PLANET_IN_SIGN[planet][sign]} position={signPosition(t, planet, sign)} years={yearsInSign(t, planet, sign)}>
+        <Fragment slot="title"><Glyph name={sign} /> {`${name} ${t.sign.loc[sign]}`}</Fragment>
+      </PlanetEntry>
+    ))}
+  </Tabs>
+  <h2 id="houses">{text(L.PLANET_HOUSES)}</h2>
+  <Tabs label={text(L.PLANET_HOUSES)} chips={HOUSES.map((n) => ({ href: `#house-${n}`, label: String(n) }))}>
+    {HOUSES.map((house) => {
+      const values = { planet: name, prep: w.inHouse(planet, house), n: house, nth: w.ordinal(house) };
+      return (
+        <PlanetEntry t={t} id={`house-${house}`} entry={L.PLANET_IN_HOUSE[planet][house]} position={housePosition(t, planet, house)}>
+          <Fragment slot="title">{`${name} ${values.prep} `}<a href={href(t, { kind: 'house', house })}>{fill(labels.houseLink, values)}</a></Fragment>
+          <p slot="more" class="lib-more"><a href={href(t, { kind: 'planetInHouse', planet, house })}>{fill(H.PH_MORE, values)} →</a></p>
+        </PlanetEntry>
+      );
+    })}
+  </Tabs>
+  <ChartNote t={t} />
+  <Pager t={t} pages={PLANET_ORDER.map((x) => ({ kind: 'planet', planet: x }))} index={PLANET_ORDER.indexOf(planet)} label={L.GROUP_PLANETS} />
+</Page>

@@ -1,0 +1,19 @@
+---
+/** Перемикач мов веде на ту саму сторінку іншою мовою; без page (404) іншої мови не пропонує. */
+import { LANGS, type Texts, texts } from '../lib/texts.ts';
+import { type Page, href } from '../server/pages.ts';
+const { t, page } = Astro.props as { t: Texts; page?: Page };
+const languages = LANGS.filter(({ code }) => page || code === t.lang);
+const now = LANGS.find(({ code }) => code === t.lang)!.short;
+---
+<details class="calc-menu lang-menu">
+  <summary class="pill" title={t.labels.language} aria-label={`${t.labels.language}: ${now}`}>
+    <span class="lang-now">{now}</span><span class="chev" aria-hidden="true"></span>
+  </summary>
+  <nav class="calc-panel lang-panel" aria-label={t.labels.language}>
+    {languages.map(({ code, short, name }) => (
+      <a href={href(texts(code), page ?? { kind: 'home' })} lang={code} hreflang={code}
+        aria-current={code === t.lang ? 'true' : undefined} data-lang-set={code === t.lang ? undefined : code}><b class="lang-code">{short}</b> {name}</a>
+    ))}
+  </nav>
+</details>

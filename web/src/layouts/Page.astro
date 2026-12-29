@@ -1,0 +1,98 @@
+---
+/** Каркас сторінки сайту: метадані, шапка, крихти, заголовок, запитання й підвал. */
+import '../styles/theme.css';
+import '../styles/site.css';
+import Ad from '../components/Ad.astro';
+import AdScript from '../components/AdScript.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import JsonLd from '../components/JsonLd.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import { LANGS, type Texts, texts } from '../lib/texts.ts';
+import { OG_SIZE, ogImage } from '../server/og.ts';
+import { type Page, absolute, href, pageName, parents } from '../server/pages.ts';
+
+interface Props {
+  t: Texts;
+  page: Page;
+  title: string;
+  description: string;
+  h1: string;
+  /** Назва в крихтах, якщо вона не та, що в меню. */
+  crumb?: string;
+  faq?: [string, string][];
+  /** Сторінка-інструмент: описуємо її пошуковику як застосунок із цією назвою. */
+  app?: string;
+  ld?: object[];
+  /** Дані для скрипту сторінки: файли з /data. */
+  data?: string[];
+}
+const { t, page, title, description, h1, crumb = pageName(t, page), faq = [], app, ld = [], data = [] } = Astro.props;
+const isHome = page.kind === 'home';
+const url = absolute(href(t, page));
+const image = ogImage(t, page);
+const trail = isHome ? [] : [{ kind: 'home' } as const, ...parents(page)].map((p) => ({ name: pageName(t, p), path: href(t, p) }));
+
+const blocks: object[] = [...ld];
+if (app) blocks.push({
+  '@type': 'WebApplication', name: app, url, description, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any',
+  inLanguage: t.lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: t.currency },
+});
+if (!isHome) blocks.unshift({
+  '@type': 'BreadcrumbList',
+  itemListElement: [...trail, { name: crumb, path: href(t, page) }].map(({ name, path }, i) => (
+    { '@type': 'ListItem', position: i + 1, name, item: absolute(path) })),
+});
+if (faq.length) blocks.push({
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+});
+---
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{isHome ? title : `${title} | ${t.seo.SITE_NAME}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {LANGS.map(({ code }) => <link rel="alternate" hreflang={code} href={absolute(href(texts(code), page))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(href(texts('en'), page))} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:site_name" content={t.seo.SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image.url} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_SIZE.height)} />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image.url} />
+    <ThemeScript />
+    <AdScript />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/IBMPlex-sans-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <JsonLd blocks={blocks} />
+    {data.map((name) => <script is:inline src={`/data/${name}.js`} defer></script>)}
+    <script src="../scripts/zirnyk.js"></script>
+  </head>
+  <body>
+    <Header t={t} page={page} />
+    <main>
+      {!isHome && (
+        <nav class="crumbs" aria-label={t.labels.breadcrumbs}>
+          {trail.map(({ name, path }) => <><a href={path}>{name}</a><span aria-hidden="true">›</span></>)}<span>{crumb}</span>
+        </nav>
+      )}
+      <h1>{h1}</h1>
+      <slot />
+      <Faq t={t} items={faq} />
+      <Ad label={t.labels.ad} />
+    </main>
+    <Footer t={t} />
+  </body>
+</html>

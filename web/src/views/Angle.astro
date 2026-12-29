@@ -1,0 +1,57 @@
+---
+/** Асцендент, MC чи десцендент: дата, час і місто → кут рахує браузер (angles у src/scripts/zirnyk.js). */
+import Config from '../components/Config.astro';
+import Cta from '../components/Cta.astro';
+import SignTabs from '../components/SignTabs.astro';
+import SignText from '../components/SignText.astro';
+import Page from '../layouts/Page.astro';
+import { signConfig } from '../lib/sign-config.ts';
+import { SIGNS, type Texts, fill } from '../lib/texts.ts';
+import { FIRST_YEAR, LAST_YEAR } from '../server/events.ts';
+import { href } from '../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'angle'; index: number } };
+const { seo } = t;
+const a = seo.ANGLES[page.index]!;
+const { ic } = a;
+const POINT = { Asc: 'Ascendant', MC: 'Medium_Coeli', Dsc: 'Descendant' } as const;
+const article = href(t, { kind: 'point', point: POINT[a.key] });
+const icArticle = href(t, { kind: 'point', point: 'Imum_Coeli' });
+const signTexts = t.signTexts[{ Asc: 'ASC_IN', MC: 'MC_IN', Dsc: 'DSC_IN' }[a.key]]!;
+const config = {
+  ...signConfig(t), key: a.key, point: a.point, first: FIRST_YEAR, last: LAST_YEAR, msg: seo.ANGLE_JS, countries: t.countries,
+  others: seo.ANGLES.flatMap((b, index) => (b === a ? [] : [{ key: b.key, point: b.point, url: href(t, { kind: 'angle', index }) }])),
+  more_url: article, more_text: a.more,
+  ic: ic ? { lead: ic.lead, result: ic.result, more: ic.more, point: 'IC', url: icArticle } : null,
+};
+---
+<Page t={t} page={page} title={a.title} description={a.description} h1={a.h1} app={a.h1} faq={a.faq} data={['cities']}>
+  <p class="lead">{a.lead}</p>
+  <form class="calc angle" data-angle novalidate>
+    <label>{seo.FORM_DATE}<input type="date" name="date" required min={`${FIRST_YEAR}-01-01`} max={`${LAST_YEAR}-12-31`} /></label>
+    <label>{seo.ANGLE_FORM_TIME} <small>({seo.ANGLE_FORM_TIME_HINT})</small><input type="time" name="time" required /></label>
+    <label class="city">{seo.ANGLE_FORM_CITY} <small>({seo.ANGLE_FORM_CITY_HINT})</small><input type="text" name="city" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="za-list" /></label>
+    <button type="submit">{seo.FORM_BUTTON}</button>
+    <ul class="city-list" id="za-list" role="listbox" hidden></ul>
+  </form>
+  <div class="result" data-result aria-live="polite"></div>
+  <p class="privacy">{seo.ANGLE_PRIVACY}</p>
+  <Config id="za-config" data={config} />
+  <section><h2>{a.how_title}</h2><p>{a.how}</p><p><a href={article}>{a.more}</a></p></section>
+  {ic && <section id="ic"><h2>{ic.title}</h2><p>{ic.lead}</p><p><a href={icArticle}>{ic.more}</a></p></section>}
+  <Cta t={t} />
+  <section class="signs">
+    <h2>{a.list_title}</h2>
+    <SignTabs t={t} label={a.list_title} prefix="sign">
+      {SIGNS.map((sign) => <SignText id={`sign-${sign}`} sign={sign} title={fill(a.item, { loc: t.sign.loc[sign] })} text={signTexts[sign]} />)}
+    </SignTabs>
+  </section>
+  {ic && (
+    <section class="signs" id="ic-signs">
+      <h2>{ic.list_title}</h2>
+      <SignTabs t={t} label={ic.list_title} prefix="ic">
+        {SIGNS.map((sign) => <SignText id={`ic-${sign}`} sign={sign} title={fill(ic.result, { loc: t.sign.loc[sign] })} text={t.signTexts.IC_IN![sign]} />)}
+      </SignTabs>
+    </section>
+  )}
+</Page>

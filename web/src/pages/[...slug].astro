@@ -1,0 +1,38 @@
+---
+/** Усі сторінки сайту обома мовами: перелік і адреси — у server/pages.ts, вигляд кожного виду — у views. */
+import { type Lang, texts } from '../lib/texts.ts';
+import { type Page, allPages, slug } from '../server/pages.ts';
+import Angle from '../views/Angle.astro';
+import Calculator from '../views/Calculator.astro';
+import Eclipses from '../views/Eclipses.astro';
+import Home from '../views/Home.astro';
+import Legal from '../views/Legal.astro';
+import MoonCalendar from '../views/MoonCalendar.astro';
+import MoonToday from '../views/MoonToday.astro';
+import Retro from '../views/Retro.astro';
+import Syzygy from '../views/Syzygy.astro';
+import Aspect from '../views/library/Aspect.astro';
+import House from '../views/library/House.astro';
+import HouseInSign from '../views/library/HouseInSign.astro';
+import LibraryIndex from '../views/library/Index.astro';
+import Planet from '../views/library/Planet.astro';
+import PlanetInHouse from '../views/library/PlanetInHouse.astro';
+import Point from '../views/library/Point.astro';
+import RetroIndex from '../views/library/RetroIndex.astro';
+import RetroPlanet from '../views/library/RetroPlanet.astro';
+import Sign from '../views/library/Sign.astro';
+
+export const getStaticPaths = () => allPages().map(({ lang, page }) => (
+  { params: { slug: slug(texts(lang), page) || undefined }, props: { lang, page } }));
+
+const VIEWS = {
+  home: Home, calc: Calculator, angle: Angle, today: MoonToday, syzygy: Syzygy, moonCalendar: MoonCalendar, mercury: Retro,
+  retro: Retro, eclipses: Eclipses, privacy: Legal, terms: Legal, library: LibraryIndex, sign: Sign, planet: Planet, house: House,
+  planetInHouse: PlanetInHouse, houseInSign: HouseInSign, point: Point, aspect: Aspect, retroIndex: RetroIndex,
+  retroPlanet: RetroPlanet,
+} satisfies Record<Page['kind'], unknown>;
+
+const { lang, page } = Astro.props as { lang: Lang; page: Page };
+const View = VIEWS[page.kind];
+---
+<View t={texts(lang)} page={page} />

@@ -1,0 +1,42 @@
+---
+/** Точка карти: вузли, кути, Хірон, Ліліт. */
+import Chips from '../../components/Chips.astro';
+import Glyph from '../../components/Glyph.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import List from '../../components/library/List.astro';
+import Pager from '../../components/library/Pager.astro';
+import Page from '../../layouts/Page.astro';
+import { POINT_ORDER } from '../../lib/astrology.ts';
+import { inlineMarkup } from '../../lib/html.ts';
+import { type PointKey, type Texts, fill } from '../../lib/texts.ts';
+import { fitDescription } from '../../server/library.ts';
+import { href, pageName } from '../../server/pages.ts';
+import { MENU_YEAR } from '../../server/settings.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'point'; point: PointKey } };
+const { point } = page;
+const P = t.points;
+const p = P.POINTS[point];
+const name = pageName(t, page);
+const sentence = `${p.lead.split('. ')[0]!.replace(/\.+$/, '')}.`;
+const pages = POINT_ORDER.map((x) => ({ kind: 'point', point: x }) as const);
+/** У текстах адреси калькуляторів — як на сайті, а «zatemnennya» — затемнення цього року. */
+const link = (target: string) => (target === 'zatemnennya' ? href(t, { kind: 'eclipses', year: MENU_YEAR }) : `/${target}/`);
+---
+<Page t={t} page={page} title={fill(P.TITLE, { name })} description={fitDescription(`${sentence} ${P.DESC_TAIL}`, sentence)} h1={name}>
+  <Back t={t} />
+  <p class="lib-hero"><Glyph name={point} /><span><b>{P.KEYWORDS}:</b> {p.keywords}</span></p>
+  <p class="lead">{p.lead}</p>
+  {p.sections.map(([title, blocks]) => <>
+    <h2>{title}</h2>
+    {blocks.map((block) => (typeof block === 'string' ? <p>{block}</p> : <List items={block} />))}
+  </>)}
+  <h2>{P.CHART}</h2>
+  <ul class="lib-list">{p.chart.map((item) => <li set:html={inlineMarkup(item, link)} />)}</ul>
+  <p class="small muted">{P.SOURCES_NOTE}</p>
+  <h2>{P.OTHER}</h2>
+  <Chips items={pages.filter((x) => x.point !== point).map((x) => ({ href: href(t, x), glyph: x.point, label: pageName(t, x) }))} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={pages} index={POINT_ORDER.indexOf(point)} label={P.GROUP} />
+</Page>

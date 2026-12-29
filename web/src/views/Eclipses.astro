@@ -1,0 +1,33 @@
+---
+import Cta from '../components/Cta.astro';
+import EclipseFigure from '../components/EclipseFigure.astro';
+import Page from '../layouts/Page.astro';
+import { clock } from '../lib/dates.ts';
+import { SIGNS, type Texts, fill } from '../lib/texts.ts';
+import { words } from '../lib/words.ts';
+import { eclipses } from '../server/events.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'eclipses'; year: number } };
+const { year } = page;
+const { seo } = t;
+const e = seo.ECLIPSES;
+const found = eclipses().map((x) => ({ ...x, at: clock(x.utc, t.zone) })).filter(({ at }) => at.year === year);
+const solar = found.filter(({ kind }) => kind === 'solar').length;
+const text = (template: string) => fill(template, { year, solar, lunar: found.length - solar, total: found.length });
+---
+<Page t={t} page={page} title={text(e.title)} description={text(e.description)} h1={text(e.h1)} faq={e.faq.map(([q, a]) => [text(q!), text(a!)])}>
+  <p class="lead">{text(e.lead)}</p>
+  {found.map(({ kind, type, at, longitude }, i) => (
+    <article class="cycle ecl">
+      <div class="ecl-text">
+        <h3>{kind === 'solar' ? '🌑' : '🌕'} {seo.ECLIPSE_TYPE[`${kind}:${type}`]}</h3>
+        <p>{fill(seo.ECLIPSE_LINE, {
+          date: words(t.lang).day(at, year), time: at.time, sign: t.sign.nom[SIGNS[Math.floor(longitude / 30)]!], deg: Math.floor(longitude % 30),
+        })}</p>
+      </div>
+      <EclipseFigure t={t} kind={kind} type={type} id={i} />
+    </article>
+  ))}
+  <p>{e.near_note}</p>
+  <Cta t={t} />
+</Page>

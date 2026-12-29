@@ -1,0 +1,7 @@
+---
+/** Плитки дванадцяти знаків над їхніми текстами: #<prefix>-<знак>. */
+import { SIGNS, type Texts } from '../lib/texts.ts';
+import Tabs from './Tabs.astro';
+const { t, label, prefix } = Astro.props as { t: Texts; label: string; prefix: string };
+---
+<Tabs label={label} chips={SIGNS.map((sign) => ({ href: `#${prefix}-${sign}`, glyph: sign, label: t.sign.nom[sign] }))}><slot /></Tabs>

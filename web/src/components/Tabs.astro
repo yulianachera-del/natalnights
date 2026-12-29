@@ -1,0 +1,6 @@
+---
+/** Плитки над текстами: скрипт лишає видимим один розділ, без нього видно всі підряд. */
+import Chips, { type Chip } from './Chips.astro';
+const { label, chips } = Astro.props as { label: string; chips: Chip[] };
+---
+<div class="lib-tabs" data-lib-tabs aria-label={label}><Chips items={chips} /><slot name="note" /><slot /></div>

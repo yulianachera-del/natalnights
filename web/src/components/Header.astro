@@ -1,0 +1,30 @@
+---
+import LanguageMenu from './LanguageMenu.astro';
+import Logo from './Logo.astro';
+import Menu from './Menu.astro';
+import type { Texts } from '../lib/texts.ts';
+import { type Page, appUrl, calculatorMenu, href, libraryMenu } from '../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page?: Page };
+const path = page ? href(t, page) : '';
+const { seo, library, labels } = t;
+const themes = [['light', '☀️', labels.light], ['dark', '🌙', labels.dark]] as const;
+---
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href={href(t, { kind: 'home' })}><Logo /><span class="brand-text"><b>{seo.SITE_NAME}</b><small>{seo.TAGLINE}</small></span></a>
+    <div class="tools">
+      <Menu t={t} path={path} icon="calendar" title={seo.MENU_TITLE} short={seo.MENU_SHORT} groups={calculatorMenu(t)}
+        all={{ page: { kind: 'home' }, label: seo.MENU_ALL }} panelClass="calc-tiles" />
+      <Menu t={t} path={path} icon="book" title={library.MENU_TITLE} short={library.MENU_TITLE} groups={libraryMenu(t)}
+        all={{ page: { kind: 'library' }, label: library.MENU_ALL }} class="lib-menu" />
+      <LanguageMenu t={t} page={page} />
+      <div class="theme" role="group" aria-label={labels.theme}>
+        {themes.map(([theme, icon, label]) => (
+          <button type="button" data-theme-set={theme} aria-pressed="false" title={label} aria-label={label}>{icon}</button>
+        ))}
+      </div>
+      <a class="pill app" href={appUrl(t)}>{seo.APP_SHORT}</a>
+    </div>
+  </div>
+</header>

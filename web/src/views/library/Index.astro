@@ -1,0 +1,55 @@
+---
+import Cta from '../../components/Cta.astro';
+import Card from '../../components/library/Card.astro';
+import Page from '../../layouts/Page.astro';
+import { ASPECT_ORDER, PLANET_ORDER, POINT_ORDER, RETRO_ORDER } from '../../lib/astrology.ts';
+import type { GlyphName } from '../../lib/glyphs.ts';
+import { HOUSES, SIGNS, type Texts } from '../../lib/texts.ts';
+import { aspectAngle } from '../../server/library.ts';
+import type { Page as PageRef } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'library' } };
+const { library: L, points: P } = t;
+interface Item { to: PageRef; glyph?: GlyphName; name?: string; text: string }
+const groups: { id: string; title: string; lead: string; items: Item[] }[] = [
+  {
+    id: L.ANCHOR_SIGNS, title: L.GROUP_SIGNS, lead: L.GROUP_SIGNS_LEAD,
+    items: SIGNS.map((sign) => ({ to: { kind: 'sign', sign }, glyph: sign, text: L.SIGNS[sign].dates })),
+  },
+  {
+    id: L.ANCHOR_PLANETS, title: L.GROUP_PLANETS, lead: L.GROUP_PLANETS_LEAD,
+    items: PLANET_ORDER.map((planet) => ({ to: { kind: 'planet', planet }, glyph: planet, text: L.PLANETS[planet].influence.split(',')[0]! })),
+  },
+  {
+    id: P.ANCHOR, title: P.GROUP, lead: P.GROUP_LEAD,
+    items: POINT_ORDER.map((point) => ({ to: { kind: 'point', point }, glyph: point, text: P.POINTS[point].nick })),
+  },
+  {
+    id: L.ANCHOR_HOUSES, title: L.GROUP_HOUSES, lead: L.GROUP_HOUSES_LEAD,
+    items: HOUSES.map((house) => ({ to: { kind: 'house', house }, text: L.HOUSES[house].nick })),
+  },
+  {
+    id: L.ANCHOR_ASPECTS, title: L.GROUP_ASPECTS, lead: L.GROUP_ASPECTS_LEAD,
+    items: ASPECT_ORDER.map((aspect) => (
+      { to: { kind: 'aspect', aspect }, glyph: aspect, text: `${aspectAngle(t, aspect)} · ${L.ASPECTS[aspect].nick}` })),
+  },
+  {
+    id: L.ANCHOR_RETRO, title: L.GROUP_RETRO, lead: L.GROUP_RETRO_LEAD,
+    items: [
+      { to: { kind: 'retroIndex' }, glyph: 'retro', name: L.RETRO_MENU_ALL, text: L.RETRO_LEAD.split('.')[0]! },
+      ...RETRO_ORDER.map((planet): Item => ({ to: { kind: 'retroPlanet', planet }, glyph: planet, text: L.RETRO_PLANETS[planet].nick })),
+    ],
+  },
+];
+---
+<Page t={t} page={page} title={L.TITLE} description={L.DESCRIPTION} h1={L.H1}>
+  <p class="lead">{L.LEAD}</p>
+  {groups.map(({ id, title, lead, items }) => (
+    <section id={id}>
+      <h2>{title}</h2>
+      <p>{lead}</p>
+      <div class="cards lib-cards">{items.map((item) => <Card t={t} {...item} />)}</div>
+    </section>
+  ))}
+  <Cta t={t} />
+</Page>

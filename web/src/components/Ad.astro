@@ -1,0 +1,15 @@
+---
+/** Рекламний блок унизу сторінки; у вікні застосунку прихований і не запитується. */
+import { AD_CLIENT, AD_SLOT } from '../server/settings.ts';
+const { label } = Astro.props as { label: string };
+---
+{AD_SLOT && (
+  <aside class="ad-slot" aria-label={label}>
+    <p class="ad-label">{label}</p>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={AD_CLIENT} data-ad-slot={AD_SLOT} data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+    <script is:inline>
+      if (!document.documentElement.classList.contains('nc-embed')) (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+)}

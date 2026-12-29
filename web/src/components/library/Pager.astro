@@ -1,0 +1,15 @@
+---
+/** «Попередній — бібліотека — наступний» по колу. */
+import type { Texts } from '../../lib/texts.ts';
+import { type Page, href, pageName } from '../../server/pages.ts';
+interface Props { t: Texts; pages: Page[]; index: number; label: string }
+const { t, pages, index, label } = Astro.props;
+const { PREV, NEXT, NAV_BACK } = t.library;
+const prev = pages.at(index - 1)!;
+const next = pages[(index + 1) % pages.length]!;
+---
+<nav class="lib-pager" aria-label={label}>
+  <a class="prev" href={href(t, prev)}><small>{PREV}</small>{pageName(t, prev)}</a>
+  <a class="up" href={href(t, { kind: 'library' })}>{NAV_BACK}</a>
+  <a class="next" href={href(t, next)}><small>{NEXT}</small>{pageName(t, next)}</a>
+</nav>

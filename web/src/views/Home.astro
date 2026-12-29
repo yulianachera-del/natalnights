@@ -1,0 +1,39 @@
+---
+import Cta from '../components/Cta.astro';
+import Page from '../layouts/Page.astro';
+import type { Texts } from '../lib/texts.ts';
+import { CALCULATORS, MENU_CALENDARS, type Page as PageRef, absolute, href, pageName, slug } from '../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: PageRef };
+const { INDEX, CARD_BLURB, SITE_NAME } = t.seo;
+const L = t.library;
+const card = (ref: PageRef) => {
+  const key = slug(t, ref).replace(/-\d{4}$/, '');
+  return { url: href(t, ref), name: pageName(t, ref), text: CARD_BLURB[key]! };
+};
+const library = { kind: 'library' } as const;
+const groups = [
+  { title: INDEX.calcs_title, cards: CALCULATORS.map(card) },
+  { title: INDEX.cals_title, cards: MENU_CALENDARS.map(card) },
+  {
+    title: L.TITLE,
+    cards: [
+      { url: href(t, library), name: L.GROUP_ALL, text: `${L.LEAD.split(':')[0]}.` },
+      { url: href(t, library, L.ANCHOR_SIGNS), name: L.GROUP_SIGNS, text: L.GROUP_SIGNS_LEAD },
+      { url: href(t, library, L.ANCHOR_PLANETS), name: L.GROUP_PLANETS, text: L.GROUP_PLANETS_LEAD },
+      { url: href(t, library, L.ANCHOR_HOUSES), name: L.GROUP_HOUSES, text: L.GROUP_HOUSES_LEAD },
+    ],
+  },
+];
+const site = { '@type': 'WebSite', name: SITE_NAME, url: absolute(href(t, page)), inLanguage: t.lang, description: INDEX.description };
+---
+<Page t={t} page={page} title={INDEX.title} description={INDEX.description} h1={INDEX.h1} ld={[site]} app={SITE_NAME}>
+  <p class="lead">{INDEX.lead}</p>
+  <Cta t={t} />
+  {groups.map(({ title, cards }) => (
+    <section>
+      <h2>{title}</h2>
+      <div class="cards">{cards.map(({ url, name, text }) => <a class="card" href={url}><b>{name}</b><span>{text}</span></a>)}</div>
+    </section>
+  ))}
+</Page>

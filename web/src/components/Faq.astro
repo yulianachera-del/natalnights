@@ -1,0 +1,12 @@
+---
+import type { Texts } from '../lib/texts.ts';
+const { t, items } = Astro.props as { t: Texts; items: [string, string][] };
+---
+{items.length > 0 && (
+  <section class="faq">
+    <h2>{t.labels.faq}</h2>
+    {items.map(([question, answer]) => (
+      <details class="faq-item"><summary><h3>{question}</h3></summary><p>{answer}</p></details>
+    ))}
+  </section>
+)}

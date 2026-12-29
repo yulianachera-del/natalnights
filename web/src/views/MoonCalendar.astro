@@ -1,0 +1,59 @@
+---
+import Cta from '../components/Cta.astro';
+import MoonDisc from '../components/MoonDisc.astro';
+import Page from '../layouts/Page.astro';
+import { glyph } from '../lib/glyphs.ts';
+import { type Texts, fill } from '../lib/texts.ts';
+import { words } from '../lib/words.ts';
+import { moonCalendar } from '../server/moon-calendar.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'moonCalendar'; year: number } };
+const { year } = page;
+const m = t.seo.MOONCAL;
+const w = words(t.lang);
+const ICONS = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+
+const months = moonCalendar(year, t.zone);
+const withDecember = months.length > 12;
+const main = months.flatMap((month) => month.days.flatMap((day) => day.events.map((event) => (
+  { ...event, year: month.year, month: month.month, day: day.day })))).filter(({ phase }) => phase % 4 === 0);
+const count = (phase: number) => main.filter((e) => e.phase === phase && e.year === year).length;
+const values = { year, prev: year - 1, full_count: count(4), new_count: count(0) };
+const text = (template: string) => fill(template, values);
+const monthName = (month: number) => t.seo.MONTHS_NOM[month - 1]!;
+const anchor = (y: number, month: number) => `m${y}-${String(month).padStart(2, '0')}`;
+---
+<Page t={t} page={page} title={text(m.title)} description={text(m.description)} h1={text(m.h1)} faq={m.faq.map(([q, a]) => [text(q!), text(a!)])}>
+  <p class="lead">{text(m.lead)}{withDecember && ` ${text(m.lead_dec)}`}</p>
+  <p class="chips">{months.map(({ year: y, month }) => <a href={`#${anchor(y, month)}`}>{monthName(month)}{y !== year && ` ${y}`}</a>)}</p>
+  <p class="mc-legend small"><MoonDisc angle={180} size={18} /> {m.legend}</p>
+  <section>
+    <h2>{text(withDecember ? m.summary_title_dec : m.summary_title)}</h2>
+    <ul class="cols">
+      {main.map((e) => <li>{ICONS[e.phase]} {t.phases[e.phase]} — {w.day(e, year)}, {e.time}, {t.sign.loc[e.sign]}</li>)}
+    </ul>
+  </section>
+  {months.map(({ year: y, month, days }) => (
+    <section class="month" id={anchor(y, month)}>
+      <h2>{monthName(month)} {y}</h2>
+      <ol class="mc-grid">
+        {t.seo.WEEKDAYS.map((name) => <li class="mc-wd" aria-hidden="true">{name}</li>)}
+        {days.map((d) => (
+          <li class:list={['mc-day', d.events.map((e) => `mc-k${e.phase}`), d.weekday > 4 && 'mc-we']} data-date={d.date}
+            style={d.day === 1 ? `grid-column-start:${d.weekday + 1}` : undefined}>
+            <span class="mc-num">{d.day}<span class="sr-only"> {t.months[month - 1]}, {t.seo.WEEKDAYS[d.weekday]}</span></span>
+            <MoonDisc angle={d.angle} />
+            <span class="mc-sign"><span class="glyph">{glyph(d.sign)}</span> <span class="mc-sname">{t.sign.nom[d.sign]}</span></span>
+            {d.changes.map(({ sign, time }) => (
+              <span class="mc-to">{fill(m.from_time, { time, sign: '' })}<span class="glyph">{glyph(sign)}</span> <span class="mc-sname">{t.sign.nom[sign]}</span></span>
+            ))}
+            {d.events.map(({ phase, time }) => (
+              <span class={`mc-ev mc-k${phase}`}><span class="mc-ev-name">{t.phases[phase]}</span> <span class="mc-time">{time}</span></span>
+            ))}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <Cta t={t} />
+</Page>

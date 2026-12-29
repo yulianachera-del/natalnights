@@ -1,0 +1,10 @@
+---
+/** Посилання на сторінку бібліотеки: знак і назва. */
+import type { GlyphName } from '../../lib/glyphs.ts';
+import type { Texts } from '../../lib/texts.ts';
+import { type Page, href, pageName } from '../../server/pages.ts';
+import Glyph from '../Glyph.astro';
+interface Props { t: Texts; to: Page; glyph?: GlyphName; label?: string }
+const { t, to, glyph, label = pageName(t, to) } = Astro.props;
+---
+<a href={href(t, to)}>{glyph && <><Glyph name={glyph} />{' '}</>}{label}</a>

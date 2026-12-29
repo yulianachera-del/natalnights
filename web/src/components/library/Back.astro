@@ -1,0 +1,7 @@
+---
+import type { Texts } from '../../lib/texts.ts';
+import { type Page, href, pageName } from '../../server/pages.ts';
+interface Props { t: Texts; to?: Page; anchor?: string }
+const { t, to = { kind: 'library' }, anchor } = Astro.props;
+---
+<p class="lib-back"><a href={href(t, to, anchor)}>← {to.kind === 'library' ? t.library.NAV_BACK : pageName(t, to)}</a></p>

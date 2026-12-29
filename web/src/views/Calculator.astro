@@ -1,0 +1,69 @@
+---
+/** Калькулятор знака: дата, час і пояс → у якому знаку було тіло (рахує браузер за /data/<тіло>.js). */
+import Config from '../components/Config.astro';
+import Cta from '../components/Cta.astro';
+import SignText from '../components/SignText.astro';
+import Page from '../layouts/Page.astro';
+import { opposite } from '../lib/astrology.ts';
+import { glyph } from '../lib/glyphs.ts';
+import { signConfig, bySign } from '../lib/sign-config.ts';
+import { type CalcKey, type PlanetKey, type PointKey, SIGNS, type Texts, fill } from '../lib/texts.ts';
+import { calculatorFacts, sunDates } from '../server/calculators.ts';
+import { FIRST_YEAR, LAST_YEAR } from '../server/events.ts';
+import { href } from '../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'calc'; body: CalcKey } };
+const { body } = page;
+const { seo } = t;
+const c = seo.CALCS[body];
+const facts = calculatorFacts(t, body);
+const description = fill(c.description, facts);
+const signTexts = t.signTexts[seo.SIGN_TEXT_KEY[body]]!;
+const faq = c.faq.map(([q, a]): [string, string] => [fill(q, facts), fill(a, facts)]);
+
+/** «Докладніше» під відповіддю: стаття про планету чи точку; у «Знаку зодіаку» — про сам знак. */
+const article = body === 'Sun' ? ''
+  : body in t.points.POINTS ? href(t, { kind: 'point', point: body as PointKey })
+  : href(t, { kind: 'planet', planet: body as PlanetKey });
+const config = {
+  ...signConfig(t), body, planet: c.planet, first: FIRST_YEAR, last: LAST_YEAR, msg: seo.JS, change: seo.CHANGE[body],
+  south: c.south ?? '', more_url: article,
+  more_sign: body === 'Sun' ? bySign((sign) => href(t, { kind: 'sign', sign })) : {},
+};
+const dates = body === 'Sun' ? sunDates(t) : null;
+---
+<Page t={t} page={page} title={c.title} description={description} h1={c.h1} app={c.h1} faq={faq} data={[body.toLowerCase()]}>
+  <p class="lead">{fill(c.lead, facts)}</p>
+  <form class="calc" data-calc data-local-zone={t.pickLocalZone ? '' : undefined} novalidate>
+    <label>{seo.FORM_DATE}<input type="date" name="date" required min={`${FIRST_YEAR}-01-01`} max={`${LAST_YEAR}-12-31`} /></label>
+    <label>{seo.FORM_TIME} <small>({seo.FORM_TIME_HINT})</small><input type="time" name="time" /></label>
+    <label>{seo.FORM_ZONE}<select name="zone">{seo.ZONES.map(([zone, name]) => <option value={zone}>{name}</option>)}</select></label>
+    <button type="submit">{seo.FORM_BUTTON}</button>
+  </form>
+  <div class="result" data-result aria-live="polite"></div>
+  <p class="privacy">{seo.CALC_PRIVACY}</p>
+  <Config id="zc-config" data={config} />
+  <Cta t={t} />
+  {dates && (
+    <section>
+      <h2>{fill(c.dates_title!, { year: dates.year })}</h2>
+      <table class="data">
+        <thead><tr>{(c.dates_head ?? ['Знак', 'Сонце входить', 'Сонце виходить']).map((name) => <th>{name}</th>)}</tr></thead>
+        <tbody>
+          {dates.rows.map(({ sign, from, to }) => (
+            <tr><td><span class="glyph">{glyph(sign)}</span> {t.sign.nom[sign]}</td><td>{from}</td><td>{to}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="small">{c.dates_note}</p>
+    </section>
+  )}
+  <section class="signs">
+    <h2>{c.list_title}</h2>
+    {SIGNS.map((sign) => (
+      <SignText id={`sign-${sign}`} class="sign" sign={sign} title={fill(seo.SIGN_ITEM, { planet: c.planet, loc: t.sign.loc[sign] })} text={signTexts[sign]}>
+        {c.south && <p class="small sign-south">{fill(c.south, { loc: t.sign.loc[opposite(sign)] })}</p>}
+      </SignText>
+    ))}
+  </section>
+</Page>

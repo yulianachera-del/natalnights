@@ -1,0 +1,6 @@
+---
+/** Таблиця коротких фактів: назва — значення. */
+const { rows, note } = Astro.props as { rows: [string, string][]; note: string };
+---
+<dl class="lib-facts asp">{rows.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+<p class="small lib-facts-note">{note}</p>

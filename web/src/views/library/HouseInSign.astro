@@ -1,0 +1,48 @@
+---
+import Chips from '../../components/Chips.astro';
+import Glyph from '../../components/Glyph.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import List from '../../components/library/List.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { rulers } from '../../lib/astrology.ts';
+import { HOUSES, type House, SIGNS, type Sign, type Texts, fill } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
+import { fitDescription } from '../../server/library.ts';
+import { href } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'houseInSign'; house: House; sign: Sign } };
+const { house, sign } = page;
+const { library: L, houseSigns: S } = t;
+const [essence, life, helps] = S.HS[house][sign];
+const [ruler, traditional] = rulers(sign);
+const myth = S.MYTH[`${house}:${sign}`];
+const values = { n: house, nth: words(t.lang).ordinal(house), loc: t.sign.loc[sign], sign: t.sign.nom[sign] };
+const text = (template: string) => fill(template, values);
+
+const [before, after] = S.HS_DESC.split('{essence_short}') as [string, string];
+const sentence = essence.split(/(?<=[.!?]|[.!?][”»"]) /)[0]!;       // кінець речення буває й перед лапкою
+const description = fitDescription(
+  text(before) + sentence + text(after), text(before) + sentence, (text(before) + text(after)).replaceAll('  ', ' '));
+---
+<Page t={t} page={page} title={text(S.HS_TITLE)} description={description} h1={text(S.HS_H1)}>
+  <Back t={t} to={{ kind: 'house', house }} anchor={`sign-${sign}`} />
+  <p class="lib-hero"><span class="glyph num">{house}</span><Glyph name={sign} /><span><b>{S.HS_RULER}:</b> <PageLink t={t} to={{ kind: 'planet', planet: ruler }} glyph={ruler} />{traditional && <> ({S.HS_RULER_TRAD} <PageLink t={t} to={{ kind: 'planet', planet: traditional }} />)</>}</span></p>
+  <p class="lead">{essence}</p>
+  <h2>{S.HS_LIFE}</h2>
+  <List items={life} />
+  {myth && <><h2>{S.HS_TRADITION}</h2><p>{myth}</p></>}
+  <h2>{S.HS_HELP}</h2>
+  <List items={helps} />
+  <Row label={S.HS_ABOUT_HOUSE}><PageLink t={t} to={{ kind: 'house', house }} /> — {L.HOUSES[house].spheres}</Row>
+  <Row label={S.HS_ABOUT_SIGN}><PageLink t={t} to={{ kind: 'sign', sign }} glyph={sign} /></Row>
+  <h2>{text(S.HS_OTHER_SIGNS)}</h2>
+  <Chips items={SIGNS.filter((s) => s !== sign).map((s) => ({ href: href(t, { kind: 'houseInSign', house, sign: s }), glyph: s, label: t.sign.nom[s] }))} />
+  <h2>{text(S.HS_OTHER_HOUSES)}</h2>
+  <Chips items={HOUSES.filter((n) => n !== house).map((n) => ({ href: href(t, { kind: 'houseInSign', house: n, sign }), label: String(n) }))} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={SIGNS.map((s) => ({ kind: 'houseInSign', house, sign: s }))} index={SIGNS.indexOf(sign)} label={text(S.HS_PAGER)} />
+</Page>

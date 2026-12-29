@@ -1,0 +1,34 @@
+---
+/** Один ретроградний період — пряма шкала: відрізки й позначки стоять пропорційно часу. */
+import { clock } from '../lib/dates.ts';
+import { type Texts, fill } from '../lib/texts.ts';
+import { words } from '../lib/words.ts';
+import type { RetroCycle } from '../server/events.ts';
+
+const { t, cycle, year } = Astro.props as { t: Texts; cycle: RetroCycle; year: number };
+const { seo } = t;
+const w = words(t.lang);
+const [start, end] = [cycle.pre.utc, cycle.post.utc];
+const x = (utc: number) => `${(((utc - start) / (end - start)) * 100).toFixed(2)}%`;
+const day = (utc: number) => w.day(clock(utc, t.zone), year);
+const marks = [
+  { id: 'pre', name: seo.RETRO_ROW_PRE, symbol: '', at: cycle.pre, when: day(cycle.pre.utc) },
+  { id: 'sr', name: seo.RETRO_ROW_SR, symbol: '℞', at: cycle.back, when: `${day(cycle.back.utc)}, ${clock(cycle.back.utc, t.zone).time}` },
+  { id: 'sd', name: seo.RETRO_ROW_SD, symbol: 'D', at: cycle.forward, when: `${day(cycle.forward.utc)}, ${clock(cycle.forward.utc, t.zone).time}` },
+  { id: 'post', name: seo.RETRO_ROW_POST, symbol: '', at: cycle.post, when: day(cycle.post.utc) },
+];
+---
+<div class="rt-period">
+  <p class="rt-span">{fill(seo.RETRO_PERIOD, { sr: day(cycle.back.utc), sd: day(cycle.forward.utc) })}</p>
+  <div class="rt-line" style={`--a:${x(cycle.back.utc)};--b:${x(cycle.forward.utc)}`}>
+    <div class="rt-track" aria-hidden="true"><i class="rt-shadow"></i><i class="rt-retro"></i></div>
+    <ol class="rt-marks">
+      {marks.map(({ id, name, symbol, at, when }) => (
+        <li class={`rt-mark rt-${id}`} style={`--x:${x(at.utc)}`}>
+          <span class="rt-dot"></span>
+          <span class="rt-lab"><span class="rt-name">{symbol && <><span class="rt-sym" aria-hidden="true">{symbol}</span>{' '}</>}{name}</span><span class="rt-when">{when}</span><span class="rt-deg">{w.place(at.longitude)}</span></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

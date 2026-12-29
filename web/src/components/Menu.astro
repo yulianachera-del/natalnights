@@ -1,0 +1,44 @@
+---
+/** Випадний список у шапці: калькулятори з календарями або бібліотека — групами плиток. */
+import { isText } from '../lib/glyphs.ts';
+import type { Texts } from '../lib/texts.ts';
+import { type MenuGroup, type Page, href, mark } from '../server/pages.ts';
+
+interface Props {
+  t: Texts; path: string; icon: 'calendar' | 'book'; title: string; short: string; groups: MenuGroup[];
+  all: { page: Page; label: string }; class?: string; panelClass?: string;
+}
+const { t, path, icon, title, short, groups, all, class: className, panelClass } = Astro.props;
+const current = (page: Page) => (href(t, page) === path ? 'page' : undefined);
+---
+<details class:list={['calc-menu', className]}>
+  <summary class="pill" title={title}>
+    <svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      {icon === 'calendar' ? <>
+        <rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="12" cy="14.5" r="2.2" fill="currentColor" />
+      </> : <>
+        <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M12 6.5v13" stroke="currentColor" stroke-width="1.8" />
+      </>}
+    </svg>
+    <span class="word">{title}</span><span class="short">{short}</span><span class="chev" aria-hidden="true"></span>
+  </summary>
+  <nav class:list={['calc-panel', 'lib-panel', panelClass]} aria-label={title}>
+    {groups.map((group) => <>
+      <p class="group">{group.title}</p>
+      <div class:list={['lib-grid', group.class]}>
+        {group.items.map(({ page, label }) => {
+          const { mark: sign, tone } = mark(page);
+          return (
+            <a class={`lib-tile t-${tone}`} href={href(t, page)} aria-current={current(page)}>
+              <span class:list={['lib-mark', isText(sign) && 'lib-mark-text']} aria-hidden="true">{sign}</span><span class="lib-name">{label}</span>
+            </a>
+          );
+        })}
+      </div>
+    </>)}
+    <a class="all" href={href(t, all.page)} aria-current={current(all.page)}>{all.label}</a>
+  </nav>
+</details>

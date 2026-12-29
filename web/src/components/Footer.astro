@@ -1,0 +1,31 @@
+---
+import { type Texts, fill } from '../lib/texts.ts';
+import { FIRST_YEAR, LAST_YEAR } from '../server/events.ts';
+import { CALCULATORS, FOOTER_CALENDARS, type Page, href, pageName } from '../server/pages.ts';
+import { SOURCE_URL } from '../server/settings.ts';
+
+const { t } = Astro.props as { t: Texts };
+const { seo, library: L, legal } = t;
+const links = (pages: Page[]) => pages.map((page) => [href(t, page), pageName(t, page)] as const);
+const library = { kind: 'library' } as const;
+const groups = [
+  links(CALCULATORS),
+  links(FOOTER_CALENDARS),
+  [
+    [href(t, library), L.GROUP_ALL], [href(t, library, L.ANCHOR_SIGNS), L.GROUP_SIGNS],
+    [href(t, library, L.ANCHOR_PLANETS), L.GROUP_PLANETS], [href(t, library, L.ANCHOR_HOUSES), L.GROUP_HOUSES],
+  ] as const,
+];
+---
+<footer class="foot">
+  <div class="foot-links">
+    {groups.map((items, i) => (
+      <div>
+        <h2>{seo.FOOTER_GROUPS[i]}</h2>
+        <ul>{items.map(([url, name]) => <li><a href={url}>{name}</a></li>)}</ul>
+      </div>
+    ))}
+  </div>
+  <p class="note">{fill(seo.SOURCE_NOTE, { first: FIRST_YEAR, last: LAST_YEAR })} <a href={SOURCE_URL}>{seo.SOURCE_LINK}</a> · AGPL-3.0</p>
+  <p class="note foot-legal"><a href={href(t, { kind: 'privacy' })}>{legal.privacy.title}</a> · <a href={href(t, { kind: 'terms' })}>{legal.terms.title}</a></p>
+</footer>

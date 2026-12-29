@@ -1,0 +1,2743 @@
+{
+ "TITLE": "Astrology Library",
+ "MENU_TITLE": "Library",
+ "MENU_ALL": "The whole library",
+ "H1": "Astrology Library",
+ "DESCRIPTION": "A plain-English astrology reference: the zodiac signs, the 12 houses, planets in signs and houses, aspects and retrograde planets. Short, interesting, no filler.",
+ "LEAD": "A short guide to what a birth chart is made of: twelve zodiac signs, twelve houses, ten planets, the aspects between them and retrograde planets. For each one you'll find the essence in a few words, some interesting facts and how they combine with one another.",
+ "GROUP_SIGNS": "Zodiac signs",
+ "GROUP_PLANETS": "Planets",
+ "GROUP_HOUSES": "Houses",
+ "GROUP_SIGNS_LEAD": "Twelve 30° slices of the sky. A sign describes style: how everything placed in it shows up.",
+ "GROUP_PLANETS_LEAD": "The Sun, the Moon and eight planets. A planet shows what is at work: the mind, feelings, will, growth.",
+ "GROUP_HOUSES_LEAD": "Twelve areas of life. A house shows where it all happens: in money, work, relationships.",
+ "NAV_BACK": "Library",
+ "PREV": "Previous",
+ "NEXT": "Next",
+ "SLUG": "en/library",
+ "ANCHOR_SIGNS": "signs",
+ "ANCHOR_PLANETS": "planets",
+ "ANCHOR_HOUSES": "houses",
+ "SIGN_SLUG": "signs",
+ "PLANET_SLUG": "planets",
+ "HOUSE_DIR": "houses",
+ "SIGN_TITLE": "{name} Zodiac Sign: Traits, Myths and Planets",
+ "SIGN_H1": "{name}, the zodiac sign",
+ "SIGN_DESC": "{name} ({dates}): {keywords}. The sign in brief, its myths and constellation, planets and houses in {name}.",
+ "PLANET_TITLE": "{name} in Astrology: Meaning in the Signs and Houses",
+ "PLANET_H1": "{name} in astrology",
+ "PLANET_DESC": "{name} in the birth chart: {influence}. How the planet shows up in every sign and house.",
+ "HOUSE_TITLE": "The {nth} House in Astrology: {nick}",
+ "HOUSE_H1": "The {name}: {nick}",
+ "HOUSE_DESC": "The {name} of the birth chart: {spheres}. How the house works in each zodiac sign.",
+ "HOUSE_FOOT": "Houses",
+ "GROUP_ALL": "The whole library",
+ "SIGN_FACTS": "The sign at a glance",
+ "DATES": "Sun in the sign",
+ "DATES_NOTE": "approximate; the exact boundary shifts from year to year",
+ "DATES_LINK": "exact calculator",
+ "DATES_CALC": "en/zodiac-sign-calculator",
+ "ELEMENT": "Element",
+ "CROSS": "Modality",
+ "RULER": "Ruler",
+ "RULER_TRAD": "traditional ruler: {planet}",
+ "RULER_TRAD_SHORT": "traditional:",
+ "OPPOSITE": "Opposite sign",
+ "ESSENCE": "Keywords",
+ "MYTH_TITLE": "Myths and history",
+ "PLANETS_IN_SIGN": "Planets {loc}",
+ "HOUSES_IN_SIGN": "Houses {loc}",
+ "PLANET_ABOUT": "What it stands for",
+ "PLANET_INFLUENCE": "What it governs",
+ "PLANET_RULES": "Rules",
+ "PLANET_DIGNITY": "Where it's strongest and weakest",
+ "PLANET_FACTS": "Good to know",
+ "PLANET_SIGNS": "{planet} in the zodiac signs",
+ "PLANET_HOUSES": "{planet} in the houses",
+ "HOUSE_SPHERES": "Areas of life",
+ "HOUSE_TYPE": "Type of house",
+ "HOUSE_NATURAL": "Natural sign and ruler",
+ "HOUSE_SIGNS": "The {house} in the zodiac signs",
+ "POSITION": "Placement",
+ "STRONG": "Strengths",
+ "WEAK": "Weaknesses",
+ "TRADITIONALLY": "traditional",
+ "YEARS": "Years",
+ "YEARS_NOW": "now, from {a} to {b}",
+ "YEARS_NEXT": "next: {a}–{b}",
+ "YEARS_LAST": "last time: {a}–{b}",
+ "YEARS_NOTE": "The years come from astronomical tables: for each sign, the planet's stay there that's closest to today. The span runs from the first entry to the final exit — at the start and end, retrograde motion can briefly carry the planet back into the neighboring sign.",
+ "FEATURE": "In particular",
+ "HOUSE_RULER_LINE": "The house ruler is {planet}.",
+ "HOUSE_RULER_NOTE": "The sign on the cusp describes the style of a house, and the planet that rules that sign becomes the house ruler. The house where the ruler sits shows where the energy of this house flows.",
+ "SOON": "Texts on {what} are on the way.",
+ "SOON_PLANETS": "the other planets",
+ "SOON_HOUSES": "the other houses",
+ "SOON_IN_SIGNS": "{name} in the signs",
+ "SOON_IN_HOUSES": "{name} in the houses",
+ "IN_HOUSE_LINE": "in the {nth} house",
+ "HOUSE_LOC_LINK": "{nth} house",
+ "CHART_NOTE": "In a real chart all of this works together: sign, house and the links to other planets. Build your own chart to read about your placement, not just a general description.",
+ "DIGNITY_NAME": {
+  "обитель": "domicile — its own sign, where the planet acts freely and naturally",
+  "екзальтація": "exaltation — the planet is honored here, and its best qualities are amplified",
+  "вигнання": "detriment — the sign opposite its own, where the planet is ill at ease and has to make an effort",
+  "падіння": "fall — the sign opposite its exaltation, where the planet's strengths come out with more difficulty"
+ },
+ "DIGNITY_LABEL": {
+  "обитель": "Domicile",
+  "екзальтація": "Exaltation",
+  "вигнання": "Detriment",
+  "падіння": "Fall"
+ },
+ "HOUSE_KIND": {
+  "angular": "angular — planets here are at their strongest and most visible",
+  "succedent": "succedent — it consolidates and builds on what the angular house began",
+  "cadent": "cadent — it prepares change and works through learning, exchange and rethinking"
+ },
+ "JOY_LINE": "the planet's joy — by tradition, this is where it feels most at home",
+ "NATURAL_LINE": "the planet's natural house — in the zodiac it corresponds to its sign, {sign}",
+ "ELEMENTS": {
+  "fire": "fire",
+  "earth": "earth",
+  "air": "air",
+  "water": "water"
+ },
+ "CROSSES": {
+  "cardinal": "cardinal: to begin",
+  "fixed": "fixed: to sustain",
+  "mutable": "mutable: to adapt"
+ },
+ "SIGNS": {
+  "Ari": {
+   "slug": "aries",
+   "dates": "March 21 – April 20",
+   "element": "fire",
+   "cross": "cardinal",
+   "keywords": "beginnings, courage, action, “me first”",
+   "essence": "The first sign of the zodiac, the spark that gets everything going. Aries acts directly and fast, loves a challenge and isn't afraid to go first. The weak spot is impatience: starting is easy, finishing is harder.",
+   "myth": [
+    "Aries is the ram with the golden fleece that carried Phrixus and Helle, children of the Boeotian king Athamas, away from their cruel stepmother. Helle fell from its back into the sea, and the strait was named the Hellespont — today's Dardanelles.",
+    "The ram's golden fleece was hung in Colchis, and it was this fleece that Jason and the Argonauts set out to find.",
+    "When the ancient Greeks mapped the zodiac, the spring equinox point lay in the constellation of Aries. That's why the zodiac still starts with Aries, even though precession has since moved the point into Pisces."
+   ]
+  },
+  "Tau": {
+   "slug": "taurus",
+   "dates": "April 21 – May 20",
+   "element": "earth",
+   "cross": "fixed",
+   "keywords": "stability, the body, taste, reliability",
+   "essence": "Earth at its most generous: Taurus values what can be felt — food, touch, beauty, abundance. It's slow but has stamina and stays loyal. The weak spot is stubbornness and a fear of change.",
+   "myth": [
+    "Zeus turned himself into a white bull to carry off the Phoenician princess Europa to Crete. The continent is named after her.",
+    "The constellation of Taurus holds two star clusters, the Pleiades and the Hyades, and the red star Aldebaran is known as “the eye of the bull”.",
+    "It's also home to the Crab Nebula, the remains of a supernova that Chinese astronomers recorded in 1054."
+   ]
+  },
+  "Gem": {
+   "slug": "gemini",
+   "dates": "May 21 – June 21",
+   "element": "air",
+   "cross": "mutable",
+   "keywords": "curiosity, words, flexibility, connections",
+   "essence": "The mind in motion: Gemini gathers news, ideas and acquaintances and moves easily from one to the next. Witty, quick and young at heart. The weak spot is scattered attention.",
+   "myth": [
+    "The Twins are Castor and Pollux, sons of Leda. Pollux was the immortal son of Zeus, and when Castor was killed he shared his immortality with his brother: since then they take turns living on Olympus and in the underworld.",
+    "The Dioscuri were seen as protectors of sailors; St. Elmo's fire on a ship's mast was taken as their sign.",
+    "The two brightest stars of the constellation are still called Castor and Pollux. In 1930 Pluto was discovered in Gemini."
+   ]
+  },
+  "Can": {
+   "slug": "cancer",
+   "dates": "June 22 – July 22",
+   "element": "water",
+   "cross": "cardinal",
+   "keywords": "home, care, memory, protection",
+   "essence": "The sign of home and roots: Cancer hides a sensitive soul under its shell and looks after the people it considers its own. It remembers well and feels deeply. The weak spot is touchiness and withdrawal.",
+   "myth": [
+    "When Heracles fought the Lernaean Hydra, Hera sent a giant crab to bite his foot. Heracles crushed it, and Hera placed the crab in the sky in gratitude.",
+    "Cancer is the faintest constellation of the zodiac, but it holds a lovely open star cluster, the Beehive (Praesepe).",
+    "The Tropic of Cancer got its name because in ancient Greek times the Sun stood in Cancer on the day of the summer solstice."
+   ]
+  },
+  "Leo": {
+   "slug": "leo",
+   "dates": "July 23 – August 22",
+   "element": "fire",
+   "cross": "fixed",
+   "keywords": "heart, creativity, generosity, dignity",
+   "essence": "The sign of the Sun: Leo shines, warms and wants that light to be noticed. Generous, creative and loyal to its own. The weak spot is pride and a painful reaction to criticism.",
+   "myth": [
+    "No weapon could pierce the Nemean lion, so Heracles strangled it with his bare hands — the first of his twelve labors. From then on he wore its hide as armor.",
+    "The constellation's brightest star is Regulus, Latin for “little king”. It lies almost on the ecliptic, so the Moon often passes in front of it.",
+    "Every November the Leonid meteor shower seems to fly out of the constellation of Leo."
+   ]
+  },
+  "Vir": {
+   "slug": "virgo",
+   "dates": "August 23 – September 22",
+   "element": "earth",
+   "cross": "mutable",
+   "keywords": "order, usefulness, precision, care",
+   "essence": "The craftsperson's sign: Virgo notices details, improves things and helps in practical ways. Attentive, modest and hardworking. The weak spot is being overly critical — of itself most of all.",
+   "myth": [
+    "Virgo is linked to Astraea, goddess of justice, the last of the gods to leave the earth when people grew wicked — or to Demeter and Persephone, goddesses of the harvest.",
+    "Its brightest star is Spica, Latin for “ear of grain”. By comparing its position with older records, Hipparchus discovered precession around 130 BC.",
+    "Virgo is the largest constellation of the zodiac and the second largest in the whole sky."
+   ]
+  },
+  "Lib": {
+   "slug": "libra",
+   "dates": "September 23 – October 22",
+   "element": "air",
+   "cross": "cardinal",
+   "keywords": "balance, partnership, beauty, fairness",
+   "essence": "The sign of the pair and of harmony: Libra looks for balance, beauty and fairness in relationships. Tactful, friendly and blessed with good taste. The weak spot is indecision and wanting to please everyone.",
+   "myth": [
+    "Libra is the only zodiac sign that shows an object rather than a living being.",
+    "The Greeks saw the claws of the Scorpion here; the Romans brought back the image of the scales, already known to the Babylonians. The star names still “remember” the claws: Zubenelgenubi means “the southern claw”.",
+    "In ancient Greek times the Sun stood here at the autumn equinox, when day and night are equal — hence the image of scales in balance."
+   ]
+  },
+  "Sco": {
+   "slug": "scorpio",
+   "dates": "October 23 – November 21",
+   "element": "water",
+   "cross": "fixed",
+   "keywords": "depth, passion, power, rebirth",
+   "essence": "The deepest of the water signs: Scorpio looks for the core of things, real intimacy and the kind of strength that has come through a crisis. Watchful and devoted. The weak spot is jealousy, suspicion and going to extremes.",
+   "myth": [
+    "The hunter Orion boasted that he would kill every animal on earth, so Gaia, goddess of the earth, sent a scorpion that stung him. The two were placed on opposite sides of the sky: when Scorpius rises, Orion sets.",
+    "The red star Antares got its name, “rival of Ares” — that is, of Mars — from its color. It's a supergiant hundreds of times larger than the Sun.",
+    "In medieval tradition the higher symbol of Scorpio is the eagle. It belongs to the four fixed signs together with the lion, the bull and the man (Aquarius)."
+   ]
+  },
+  "Sag": {
+   "slug": "sagittarius",
+   "dates": "November 22 – December 21",
+   "element": "fire",
+   "cross": "mutable",
+   "keywords": "freedom, meaning, travel, faith",
+   "essence": "The traveler's and philosopher's sign: Sagittarius aims beyond the horizon — at new countries, knowledge and meaning. Optimistic, frank and generous. The weak spot is overconfidence and impatience with limits.",
+   "myth": [
+    "Sagittarius is a centaur with a bow. It's often linked to the wise Chiron, teacher of Achilles and Asclepius, and in another version to Crotus, son of Pan, credited with inventing archery.",
+    "The center of our galaxy, with its supermassive black hole, lies in the direction of Sagittarius.",
+    "The brightest stars of Sagittarius form a shape known in English as “the Teapot”."
+   ]
+  },
+  "Cap": {
+   "slug": "capricorn",
+   "dates": "December 22 – January 19",
+   "element": "earth",
+   "cross": "cardinal",
+   "keywords": "goals, responsibility, endurance, experience",
+   "essence": "The sign of the summit: Capricorn builds for the long term, step by step, and values results that have stood the test of time. Serious, disciplined and dependable. The weak spot is coldness and being too demanding of itself.",
+   "myth": [
+    "Capricorn is the sea-goat: the head and forelegs of a goat with the tail of a fish. In the Greek myth, the god Pan leapt into the Nile to escape the monster Typhon and turned half into a fish.",
+    "Another version links it to the goat Amalthea, who nursed the infant Zeus; her horn became the horn of plenty.",
+    "The Tropic of Capricorn got its name because in ancient Greek times the Sun stood in this constellation at the winter solstice. The goat-fish itself is even older — it was known in Babylon."
+   ]
+  },
+  "Aqu": {
+   "slug": "aquarius",
+   "dates": "January 20 – February 18",
+   "element": "air",
+   "cross": "fixed",
+   "keywords": "freedom, ideas, friendship, the future",
+   "essence": "The reformer's sign: Aquarius thinks beyond the rules and cares about the common cause. Independent, friendly and original. The weak spot is detachment and stubbornness about its convictions.",
+   "myth": [
+    "Aquarius is Ganymede, the most beautiful youth of Troy. Zeus's eagle carried him off to Olympus, where he became cupbearer to the gods.",
+    "The constellation lies in the “watery” part of the sky next to Pisces, Cetus and Piscis Austrinus — in Babylon this region was linked to rains and floods.",
+    "The “Age of Aquarius” is the time when precession will carry the spring equinox point from Pisces into Aquarius. Astronomers and astrologers disagree about exactly when."
+   ]
+  },
+  "Pis": {
+   "slug": "pisces",
+   "dates": "February 19 – March 20",
+   "element": "water",
+   "cross": "mutable",
+   "keywords": "compassion, imagination, intuition, oneness",
+   "essence": "The last sign of the circle: Pisces feels everything and everyone and lives through imagination and dreams. Sensitive, creative and big-hearted. The weak spot is blurred boundaries and escaping from reality.",
+   "myth": [
+    "Fleeing Typhon, Aphrodite and her son Eros turned into fish and tied themselves together with a cord so as not to lose each other. The star at the knot of that cord is called Alrescha, “the cord”.",
+    "The spring equinox point — the start of the tropical zodiac, 0° Aries — now lies in the constellation of Pisces.",
+    "The fish was one of the earliest Christian symbols, and the last two thousand years are often called the “Age of Pisces”."
+   ]
+  }
+ },
+ "PLANETS": {
+  "Sun": {
+   "slug": "sun",
+   "about": "The center of the chart: vitality, will and the conscious self — who a person wants to become and how they shine for others.",
+   "influence": "self-esteem, creativity, leadership, father and authority figures, vitality",
+   "facts": [
+    "Over a year the Sun travels the whole zodiac, spending about a month in each sign. That's why the Sun sign is simply called your “zodiac sign”.",
+    "In myth it's Helios, who drives his fiery chariot across the sky every day, and Apollo, god of light and the arts.",
+    "In astrology the Sun and the Moon are called the luminaries rather than planets, but in a chart they work alongside all the others."
+   ]
+  },
+  "Moon": {
+   "slug": "moon",
+   "about": "Feelings, needs and habits: instinctive reactions and everything that makes a person feel safe and at home.",
+   "influence": "emotions and mood, home and care, mother, well-being, memory and habits",
+   "facts": [
+    "The fastest body in the chart: the Moon goes around the zodiac in 27.3 days — about two and a half days in each sign. That's why the birth time matters for the Moon sign.",
+    "An average of 29.5 days passes from one new Moon to the next — calendars have been built on this rhythm since ancient times.",
+    "In myth it's Selene and Artemis. In many cultures the Moon is tied to motherhood and the passing of time."
+   ]
+  },
+  "Mercury": {
+   "slug": "mercury",
+   "about": "Mind and language: how a person thinks, speaks, learns, negotiates and exchanges information.",
+   "influence": "thinking, speech and writing, learning, trade, short trips, brothers and sisters",
+   "facts": [
+    "In the sky Mercury never strays more than 28° from the Sun, so it's always in the same sign as the Sun or a neighboring one.",
+    "About three times a year Mercury turns retrograde: seen from Earth, it seems to move backward.",
+    "Named after Mercury, the Greek Hermes — messenger of the gods and patron of trade, travelers and words."
+   ]
+  },
+  "Venus": {
+   "slug": "venus",
+   "about": "Love, beauty and values: what a person enjoys, whom and what they choose, and how they take pleasure.",
+   "influence": "love and attraction, taste and art, money and comfort, friendship, harmony in relationships",
+   "facts": [
+    "The brightest planet in the sky, the “morning star” or “evening star”. It never strays more than 47° from the Sun.",
+    "Over eight years, the points where Venus catches up with the Sun trace an almost perfect five-pointed star in the sky.",
+    "Named after the Roman goddess of love, the Greek Aphrodite."
+   ]
+  },
+  "Mars": {
+   "slug": "mars",
+   "about": "The energy of action: how a person wants, fights, defends themselves and gets what they're after.",
+   "influence": "will and drive, passion, sport and physical strength, conflict, courage, anger",
+   "facts": [
+    "Mars gets its red color from iron oxide on its surface. It goes around the zodiac in about two years.",
+    "Its moons are Phobos and Deimos, “Fear” and “Dread”, like the sons of the god of war.",
+    "Named after the Roman god of war, the Greek Ares."
+   ]
+  },
+  "Jupiter": {
+   "slug": "jupiter",
+   "about": "Growth and meaning: where a person expands, believes, learns and gets lucky.",
+   "influence": "opportunity and luck, education, travel, worldview and faith, generosity, the law",
+   "facts": [
+    "The largest planet in the Solar System. It goes around the zodiac in about 12 years — a sign a year.",
+    "Ancient Chinese astronomers called Jupiter the “Year Star” and counted years by it.",
+    "Named after Jupiter, the Greek Zeus, king of the gods."
+   ]
+  },
+  "Saturn": {
+   "slug": "saturn",
+   "about": "Structure and time: limits, duties, discipline and what a person builds to last.",
+   "influence": "responsibility, fears and limits, a long career, authority, maturity",
+   "facts": [
+    "The farthest planet visible to the naked eye; until 1781 it was thought to mark the edge of the Solar System.",
+    "Saturn takes about 29.5 years to go around the zodiac. Astrologers see its return to its birth position — at about 29 and 58 — as milestones of growing up.",
+    "Named after the Roman Saturn, the Greek Cronus; the Romans held the Saturnalia festival in his honor."
+   ]
+  },
+  "Uranus": {
+   "slug": "uranus",
+   "about": "Freedom and surprises: where a person wants to be different, breaks the familiar and invents the new.",
+   "influence": "independence, sudden change, technology, new ideas, rebellion, communities",
+   "facts": [
+    "The first planet discovered with a telescope: William Herschel spotted it in 1781.",
+    "It goes around the zodiac in 84 years — about seven years in each sign, so its sign describes a generation more than a person.",
+    "It rotates as if lying on its side: its axis is tilted by almost 98°."
+   ]
+  },
+  "Neptune": {
+   "slug": "neptune",
+   "about": "Dreams and dissolving: imagination, compassion, faith — and the fog it's easy to get lost in.",
+   "influence": "intuition, art and music, spirituality, ideals, illusions and addictions",
+   "facts": [
+    "Discovered “with the tip of a pen”: in 1846 Urbain Le Verrier calculated where the planet had to be, and Johann Galle found it almost exactly there.",
+    "Neptune spends about 14 years in a sign and takes 165 years to go around the whole zodiac.",
+    "Named after the Roman god of the sea, the Greek Poseidon."
+   ]
+  },
+  "Pluto": {
+   "slug": "pluto",
+   "about": "Power and deep change: what in a person dies and is reborn, and where they come up against power.",
+   "influence": "crises and rebirth, power and control, hidden things, psychology, shared resources",
+   "facts": [
+    "Discovered in 1930 by Clyde Tombaugh. In 2006 astronomers reclassified it as a dwarf planet, but in astrology it remains a full point in the chart.",
+    "Its orbit is elongated, so Pluto spends anywhere from 11 to more than 30 years in a sign; the whole circle takes about 248 years.",
+    "The name was suggested by Venetia Burney, an eleven-year-old schoolgirl from Oxford — after the god of the underworld."
+   ]
+  }
+ },
+ "PLANET_ORDER": [
+  "Sun",
+  "Moon",
+  "Mercury",
+  "Venus",
+  "Mars",
+  "Jupiter",
+  "Saturn",
+  "Uranus",
+  "Neptune",
+  "Pluto"
+ ],
+ "RULERS": {
+  "Ari": "Mars",
+  "Tau": "Venus",
+  "Gem": "Mercury",
+  "Can": "Moon",
+  "Leo": "Sun",
+  "Vir": "Mercury",
+  "Lib": "Venus",
+  "Sco": "Pluto",
+  "Sag": "Jupiter",
+  "Cap": "Saturn",
+  "Aqu": "Uranus",
+  "Pis": "Neptune"
+ },
+ "RULERS_TRAD": {
+  "Sco": "Mars",
+  "Aqu": "Saturn",
+  "Pis": "Jupiter"
+ },
+ "JOY": {
+  "Mercury": 1,
+  "Moon": 3,
+  "Venus": 5,
+  "Mars": 6,
+  "Sun": 9,
+  "Jupiter": 11,
+  "Saturn": 12
+ },
+ "HOUSES": {
+  "1": {
+   "nick": "Self and Beginnings",
+   "spheres": "personality, body and appearance, temperament, first impressions, new ventures",
+   "text": "The house that begins at the Ascendant. It shows how a person steps into the world: their manner, physical energy and what others notice first."
+  },
+  "2": {
+   "nick": "The Treasury",
+   "spheres": "money and income, possessions, talents, self-worth",
+   "text": "The house of personal resources: what a person has, can do and values. It describes their attitude to money and their sense of their own worth."
+  },
+  "3": {
+   "nick": "The Messenger",
+   "spheres": "communication, learning, brothers and sisters, neighbors, short trips",
+   "text": "The house of the near world: conversations, messages, school and everyday routes. It shows how a person thinks out loud and trades information."
+  },
+  "4": {
+   "nick": "Roots",
+   "spheres": "home and family, parents, origins, property, inner foundation",
+   "text": "The lowest point of the chart, beginning at the IC. This is family history, the home a person grew up in and the place where they feel safe."
+  },
+  "5": {
+   "nick": "The Stage",
+   "spheres": "creativity, romance, children, hobbies, play and risk",
+   "text": "The house of joy and self-expression: everything done for pleasure, from romance to creative projects."
+  },
+  "6": {
+   "nick": "The Workshop",
+   "spheres": "daily work, duties, routine, health, pets",
+   "text": "The house of everyday life: how an ordinary day is organized, how a person works, looks after their body and keeps things in order."
+  },
+  "7": {
+   "nick": "The Mirror",
+   "spheres": "marriage and partnership, business alliances, contracts, open rivals",
+   "text": "The house that begins at the Descendant — the house of “you”. It shows whom a person chooses to have by their side and what they learn in one-to-one relationships."
+  },
+  "8": {
+   "nick": "The Depths",
+   "spheres": "shared money, loans and inheritance, intimacy, crises, deep change",
+   "text": "The house of what a person shares with others and what changes them from within: trust, risk, loss and renewal."
+  },
+  "9": {
+   "nick": "The Horizon",
+   "spheres": "travel, higher education, worldview, faith, foreign countries, books and teachers",
+   "text": "The house of expansion: everything that takes a person beyond the familiar — long journeys, big ideas and the search for meaning."
+  },
+  "10": {
+   "nick": "The Summit",
+   "spheres": "career, calling, status, reputation, bosses",
+   "text": "The house that begins at the MC, the highest point of the chart. It shows a person's goals, their public role and how they're seen by the world."
+  },
+  "11": {
+   "nick": "The Circle",
+   "spheres": "friends, like-minded people, communities, hopes and plans for the future",
+   "text": "The house of “we”: friends, teams and goals that reach beyond one's own life."
+  },
+  "12": {
+   "nick": "Behind the Scenes",
+   "spheres": "the unconscious, solitude, hidden things, service, retreat from the world",
+   "text": "The last house of the circle — endings and quiet. It holds what works unseen: fears, dreams, intuition and the need to be alone."
+  }
+ },
+ "ORDINAL": {
+  "1": "1st",
+  "2": "2nd",
+  "3": "3rd",
+  "4": "4th",
+  "5": "5th",
+  "6": "6th",
+  "7": "7th",
+  "8": "8th",
+  "9": "9th",
+  "10": "10th",
+  "11": "11th",
+  "12": "12th"
+ },
+ "HOUSE_NAME": "{nth} house",
+ "HOUSE_SLUG": "house-{n}",
+ "PLANET_NAME": {
+  "Sun": "Sun",
+  "Moon": "Moon",
+  "Mercury": "Mercury",
+  "Venus": "Venus",
+  "Mars": "Mars",
+  "Jupiter": "Jupiter",
+  "Saturn": "Saturn",
+  "Uranus": "Uranus",
+  "Neptune": "Neptune",
+  "Pluto": "Pluto"
+ },
+ "PLANET_THE": {
+  "Sun": "the Sun",
+  "Moon": "the Moon"
+ },
+ "SIGN_NAME": {
+  "Ari": "Aries",
+  "Tau": "Taurus",
+  "Gem": "Gemini",
+  "Can": "Cancer",
+  "Leo": "Leo",
+  "Vir": "Virgo",
+  "Lib": "Libra",
+  "Sco": "Scorpio",
+  "Sag": "Sagittarius",
+  "Cap": "Capricorn",
+  "Aqu": "Aquarius",
+  "Pis": "Pisces"
+ },
+ "SIGN_LOC": {
+  "Ari": "in Aries",
+  "Tau": "in Taurus",
+  "Gem": "in Gemini",
+  "Can": "in Cancer",
+  "Leo": "in Leo",
+  "Vir": "in Virgo",
+  "Lib": "in Libra",
+  "Sco": "in Scorpio",
+  "Sag": "in Sagittarius",
+  "Cap": "in Capricorn",
+  "Aqu": "in Aquarius",
+  "Pis": "in Pisces"
+ },
+ "ASPECT_NAME": {
+  "conjunction": "conjunction",
+  "sextile": "sextile",
+  "square": "square",
+  "trine": "trine",
+  "opposition": "opposition",
+  "semi-sextile": "semi-sextile",
+  "quintile": "quintile",
+  "quincunx": "quincunx"
+ },
+ "DECIMAL": ".",
+ "PLANET_IN_SIGN": {
+  "Sun": {
+   "Ari": {
+    "how": "Vitality goes into action and being first: this person feels most alive when starting something new and overcoming obstacles.",
+    "plus": "courage, initiative, quick decisions, sincerity",
+    "minus": "impatience, a quick temper, things dropped halfway"
+   },
+   "Tau": {
+    "how": "Strength unfolds slowly and reliably: through the body, working with one's hands and building lasting comfort.",
+    "plus": "stamina, practicality, loyalty, a taste for life's pleasures",
+    "minus": "stubbornness, slowness to change, attachment to the familiar"
+   },
+   "Gem": {
+    "how": "The Sun shines through curiosity and words: this person grows by learning, talking and connecting different ideas.",
+    "plus": "quick wits, flexibility, humor, an easy way with people",
+    "minus": "scattered energy, superficiality, inconsistency"
+   },
+   "Can": {
+    "how": "Self-expression comes through care and feeling: home, family and a sense of safety become the foundation.",
+    "plus": "sensitivity, caring, a good memory, intuition",
+    "minus": "touchiness, withdrawal, being ruled by mood"
+   },
+   "Leo": {
+    "how": "The Sun in its own sign: a warm, generous force that needs creativity and recognition.",
+    "plus": "confidence, big-heartedness, creativity, leadership",
+    "minus": "pride, a need for applause, taking criticism hard"
+   },
+   "Vir": {
+    "how": "Strength shows in useful work: this person shines when putting things in order, improving them and helping.",
+    "plus": "attentiveness, hard work, an analytical mind, modesty",
+    "minus": "being overly critical, anxiety, perfectionism"
+   },
+   "Lib": {
+    "how": "The self looks for itself through others: personal wishes are often checked against other people's, and the strength lies in finding agreement.",
+    "plus": "diplomacy, a sense of fairness, good taste, teamwork",
+    "minus": "indecision, depending on others' opinions, avoiding conflict"
+   },
+   "Sco": {
+    "how": "Vitality is focused and deep: this person wants the heart of things, real closeness and power over their own fate.",
+    "plus": "willpower, insight, endurance, the ability to come back stronger after a crisis",
+    "minus": "jealousy, suspicion, a tendency to go to extremes"
+   },
+   "Sag": {
+    "how": "The Sun shines through the search for meaning: travel, learning and a broad outlook give energy.",
+    "plus": "optimism, generosity, frankness, a love of freedom",
+    "minus": "overconfidence, tactlessness, promising more than they can deliver"
+   },
+   "Cap": {
+    "how": "Strength unfolds with the years: through responsibility, discipline and reaching goals step by step.",
+    "plus": "endurance, organization, practicality, reliability",
+    "minus": "reserve bordering on coldness, pessimism, being too hard on themselves"
+   },
+   "Aqu": {
+    "how": "The personal self comes through in ideas and communities, and its strength lies in being unlike others.",
+    "plus": "originality, independence, friendliness, progressive views",
+    "minus": "detachment, stubborn convictions, rebelling for the sake of it"
+   },
+   "Pis": {
+    "how": "The Sun shines softly and diffusely: this person lives through imagination, compassion and a sense of connection to something larger.",
+    "plus": "empathy, creative imagination, intuition, kindness",
+    "minus": "blurred boundaries, escaping reality, being easily swayed"
+   }
+  },
+  "Moon": {
+   "Ari": {
+    "how": "Feelings flare up fast and pass just as fast: action calms this person down more easily than a long talk.",
+    "plus": "sincere feelings, quick recovery, courage in defending their own",
+    "minus": "emotional impatience, sudden outbursts, finding it hard to wait"
+   },
+   "Tau": {
+    "how": "Emotional balance rests on stability: good food, comfort and a predictable rhythm bring calm back quickly.",
+    "plus": "emotional steadiness, loyalty, the ability to enjoy simple things",
+    "minus": "resistance to change, attachment to things and habits, slow to let go of a grudge"
+   },
+   "Gem": {
+    "how": "Feelings pass through words: this person needs to talk things through to understand what they feel.",
+    "plus": "ease in conversation, humor, adapting quickly to the new",
+    "minus": "restlessness, explaining feelings instead of feeling them, an anxious buzz of thoughts"
+   },
+   "Can": {
+    "how": "The Moon in its own sign: deep sensitivity, a strong emotional memory and a natural gift for caring.",
+    "plus": "caring, intuition, devotion to family and loved ones",
+    "minus": "vulnerability, clinging to the past, mood swings"
+   },
+   "Leo": {
+    "how": "Feelings are bright and generous: this person needs to feel appreciated and to share their warmth.",
+    "plus": "warm-heartedness, generosity, a knack for cheering people up",
+    "minus": "a need for praise, easily wounded pride, drama in feelings"
+   },
+   "Vir": {
+    "how": "Calm comes through order and useful work: this person shows care through deeds rather than words.",
+    "plus": "practical care, attention to health and daily life, reliability",
+    "minus": "anxiety, self-criticism, finding it hard to relax"
+   },
+   "Lib": {
+    "how": "Emotional balance depends on harmony nearby: this person keenly senses tension between people and wants to smooth it over.",
+    "plus": "tact, sensitivity to others, a love of beauty and comfort",
+    "minus": "avoiding quarrels at any cost, a mood that depends on others"
+   },
+   "Sco": {
+    "how": "Feelings run deep and strong but stay hidden: this person is slow to trust but attaches for the long haul.",
+    "plus": "emotional depth, devotion, the strength to get through a crisis",
+    "minus": "jealousy, distrust, holding on to hurt for a long time"
+   },
+   "Sag": {
+    "how": "Space, new experiences and faith in the best lift the mood: routine feels cramped.",
+    "plus": "optimism, lightness, a sense of humor, a generous spirit",
+    "minus": "restlessness, avoiding difficult conversations, promising more than they can give"
+   },
+   "Cap": {
+    "how": "Feelings are held in check: this person learns early to rely on themselves, and control and a clear plan make them feel safe.",
+    "plus": "self-control, responsibility, dependability in hard times",
+    "minus": "emotional reserve, difficulty asking for help, being strict with themselves"
+   },
+   "Aqu": {
+    "how": "Feelings need freedom: this person finds it easier to be close when there's space and friendly equality.",
+    "plus": "friendliness, open-mindedness, respect for others' freedom",
+    "minus": "detachment, difficulty talking about feelings, sudden changes of mood"
+   },
+   "Pis": {
+    "how": "Feelings have no edges: this person soaks up other people's moods and lives through imagination, dreams and compassion.",
+    "plus": "compassion, imagination, fine intuition, gentleness",
+    "minus": "absorbing others' emotions, running from problems, unclear boundaries"
+   }
+  },
+  "Mercury": {
+   "Ari": {
+    "how": "Thinking is fast and direct: this person decides on the spot and says what they think.",
+    "plus": "quick wits, decisive conclusions, honest words",
+    "minus": "jumping to conclusions, bluntness, impatience with long explanations"
+   },
+   "Tau": {
+    "how": "The mind is unhurried but thorough: what this person learns stays learned, and their thinking is practical.",
+    "plus": "a practical mind, a good memory, calm speech",
+    "minus": "fixed opinions, slow to accept new ideas"
+   },
+   "Gem": {
+    "how": "Mercury in its own sign: a lively, curious mind that easily connects facts, ideas and people.",
+    "plus": "quick thinking, eloquence, an ease with learning and languages",
+    "minus": "scattered attention, shallow knowledge, talkativeness"
+   },
+   "Can": {
+    "how": "Thinking is tied to feelings and memory: this person remembers best what touched them.",
+    "plus": "a vivid memory, attention to the other person's mood, an intuitive mind",
+    "minus": "subjectivity, taking words personally, thoughts colored by mood"
+   },
+   "Leo": {
+    "how": "Speech is vivid and persuasive: this person speaks from the heart and likes to be listened to.",
+    "plus": "persuasiveness, a creative delivery, confident speech",
+    "minus": "being categorical, difficulty admitting mistakes, wanting to be the center of the conversation"
+   },
+   "Vir": {
+    "how": "Mercury in its own sign and exalted: a precise, analytical mind that sees details and puts things in order.",
+    "plus": "analytical skill, precision, the ability to explain complex things simply",
+    "minus": "nitpicking, criticism, anxious thoughts"
+   },
+   "Lib": {
+    "how": "The mind seeks balance: this person weighs all the pros and cons and can hear both sides.",
+    "plus": "diplomacy, skill at negotiating, graceful words",
+    "minus": "indecision, long hesitation, agreeing against their own opinion"
+   },
+   "Sco": {
+    "how": "Thinking is penetrating: this person looks for hidden motives and gets to the bottom of things.",
+    "plus": "insight, a researcher's mind, the ability to keep secrets",
+    "minus": "suspicion, a sharp tongue, difficulty letting go of a thought"
+   },
+   "Sag": {
+    "how": "The mind thinks big: this person is drawn to grand ideas, meaning and distant horizons.",
+    "plus": "broad views, inspiration, sincere words",
+    "minus": "inattention to detail, a preachy tone, hasty promises"
+   },
+   "Cap": {
+    "how": "Thinking is practical and strategic: this person thinks ahead and keeps to the point.",
+    "plus": "organized thinking, realism, planning skills",
+    "minus": "pessimistic conclusions, dry speech, distrust of new ideas"
+   },
+   "Aqu": {
+    "how": "The mind is original and independent: this person sees new solutions and easily thinks outside the box.",
+    "plus": "inventiveness, objectivity, an interest in science and technology",
+    "minus": "stubbornness in arguments, cold logic where warmth is needed"
+   },
+   "Pis": {
+    "how": "Thinking is imaginative and intuitive: this person senses the answer before they can explain it.",
+    "plus": "imagination, a poetic streak, sensitivity to subtext",
+    "minus": "absent-mindedness, getting details mixed up, difficulty putting things clearly"
+   }
+  },
+  "Venus": {
+   "Ari": {
+    "how": "Love strikes at first sight: this person courts openly and doesn't like to wait.",
+    "plus": "passion, sincerity, courage in love",
+    "minus": "impulsiveness in relationships, quickly losing interest, focusing on their own wants"
+   },
+   "Tau": {
+    "how": "Venus in its own sign: sensual, loyal and calm, it values touch, beauty and dependability.",
+    "plus": "loyalty, sensuality, good taste, a gift for creating comfort and plenty",
+    "minus": "possessiveness, lazing in comfort, attachment to things"
+   },
+   "Gem": {
+    "how": "Attraction is born in conversation: this person is drawn to wit, humor and lightness.",
+    "plus": "easy flirting, curiosity about people, wit",
+    "minus": "fickleness, shallow feelings, boredom with routine"
+   },
+   "Can": {
+    "how": "Love means care and home: this person feels close through looking after each other and a shared nest.",
+    "plus": "tenderness, caring, loyalty to loved ones",
+    "minus": "overprotectiveness, touchiness, fear that loved ones will leave"
+   },
+   "Leo": {
+    "how": "Feelings are bright and generous: this person loves grand gestures, romance and a partner's admiration.",
+    "plus": "generosity, romance, warmth, loyalty in love",
+    "minus": "a need for admiration, jealousy over attention, overspending on beautiful things"
+   },
+   "Vir": {
+    "how": "Love shows in small acts of care: this person proves their feelings with deeds rather than words.",
+    "plus": "attentiveness, care in the little things, modesty",
+    "minus": "criticizing a partner, holding back tenderness, doubting their own attractiveness"
+   },
+   "Lib": {
+    "how": "Venus in its own sign: graceful and tactful, made for partnership and harmony.",
+    "plus": "charm, tact, an eye for beauty, a gift for being a couple",
+    "minus": "needing approval, avoiding conflict, indecision when choosing"
+   },
+   "Sco": {
+    "how": "Feelings are deep and passionate: this person wants complete intimacy and can't stand half-measures.",
+    "plus": "passion, devotion, deep intimacy",
+    "minus": "jealousy, possessiveness, a tendency to control in love"
+   },
+   "Sag": {
+    "how": "Love is an adventure: this person is drawn to freedom, travel and shared ideas.",
+    "plus": "openness, optimism in love, a love of shared adventures",
+    "minus": "fear of being tied down, fickleness, making promises lightly"
+   },
+   "Cap": {
+    "how": "Feelings are serious and time-tested: this person chooses reliability and builds relationships to last.",
+    "plus": "loyalty, responsibility, steadiness in relationships",
+    "minus": "holding back feelings, pragmatism in love, fear of rejection"
+   },
+   "Aqu": {
+    "how": "Love starts as friendship: equality, freedom and shared views matter to this person.",
+    "plus": "friendly warmth, originality, respect for a partner's freedom",
+    "minus": "emotional distance, unpredictability, difficulty with closeness"
+   },
+   "Pis": {
+    "how": "Venus exalted: love is unconditional, romantic and compassionate.",
+    "plus": "tenderness, compassion, romance, the ability to forgive",
+    "minus": "idealizing a partner, self-sacrifice, difficulty seeing a person as they really are"
+   }
+  },
+  "Mars": {
+   "Ari": {
+    "how": "Mars in its own sign: energy is direct, fast and bold — this person makes the first move.",
+    "plus": "decisiveness, courage, quick reactions, initiative",
+    "minus": "a hot temper, impatience, taking risks without thinking"
+   },
+   "Tau": {
+    "how": "Energy is unhurried but enduring: this person takes a while to get going but doesn't stop halfway.",
+    "plus": "stamina, persistence, practical effort",
+    "minus": "stubbornness, a slow start, anger that builds up for a long time"
+   },
+   "Gem": {
+    "how": "Energy goes into words and movement: this person fights with arguments and juggles many things at once.",
+    "plus": "agility, a sharp mind in debate, multitasking",
+    "minus": "spreading themselves thin, arguing for the sake of it, nervousness"
+   },
+   "Can": {
+    "how": "Energy is tied to feelings: this person is at their most determined when protecting their own.",
+    "plus": "protecting loved ones, persistence in caring, acting on instinct",
+    "minus": "indirect aggression, sulking instead of talking openly, acting on mood"
+   },
+   "Leo": {
+    "how": "Energy is proud and creative: this person acts on a grand scale and wants the effort to be noticed.",
+    "plus": "bravery, leadership, creative drive, generous effort",
+    "minus": "pride in conflict, a need to win, showy courage"
+   },
+   "Vir": {
+    "how": "Energy is precise and methodical: this person works carefully, step by step, and gets things right.",
+    "plus": "hard work, precision, a knack for improving things",
+    "minus": "petty criticism, overwork, irritation at mess"
+   },
+   "Lib": {
+    "how": "Energy goes into partnership: this person acts together with others and fights for fairness.",
+    "plus": "diplomatic resolve, a sense of fairness, working well as a pair",
+    "minus": "indecision, hidden anger, actions that depend on others' opinions"
+   },
+   "Sco": {
+    "how": "Mars in its traditional own sign: energy is focused, deep and unbreakable.",
+    "plus": "willpower, endurance, resolve in a crisis",
+    "minus": "vindictiveness, extremes, hidden struggles for control"
+   },
+   "Sag": {
+    "how": "Energy aims at a goal beyond the horizon: this person acts with enthusiasm and faith.",
+    "plus": "enthusiasm, bravery, a love of movement and sport",
+    "minus": "carelessness, impatience with limits, dropping things once interest fades"
+   },
+   "Cap": {
+    "how": "Mars exalted: energy is disciplined, enduring and focused on results.",
+    "plus": "discipline, ambition, efficiency, staying power in long projects",
+    "minus": "harshness, workaholism, coldness in pursuit of a goal"
+   },
+   "Aqu": {
+    "how": "Energy goes into ideas and shared causes: this person acts independently and fights for change.",
+    "plus": "inventiveness, independence, boldness with new ideas",
+    "minus": "rebelliousness, stubbornness, sudden inconsistent moves"
+   },
+   "Pis": {
+    "how": "Energy is soft and changeable: this person acts on inspiration and is strongest when helping others.",
+    "plus": "compassionate strength, creative energy, flexibility",
+    "minus": "passivity, dodging conflict, a scattered will"
+   }
+  },
+  "Jupiter": {
+   "Ari": {
+    "how": "Growth comes through bold beginnings: this person gets lucky when they act first.",
+    "plus": "enterprise, self-belief, bravery",
+    "minus": "overconfidence, rushed risks"
+   },
+   "Tau": {
+    "how": "Growth is unhurried and tangible: wealth builds up through patience and practical decisions.",
+    "plus": "a knack for making things grow, generosity, a love of comfort",
+    "minus": "overindulgence, greed for things"
+   },
+   "Gem": {
+    "how": "Growth through knowledge and connections: this person expands by learning, writing and talking.",
+    "plus": "curiosity, a wide circle of contacts, a talent for learning",
+    "minus": "scattered knowledge, lots of plans without depth"
+   },
+   "Can": {
+    "how": "Jupiter exalted: a generous heart, care and strong family support.",
+    "plus": "kindness, hospitality, generous care",
+    "minus": "overprotectiveness, clinging to the past and the familiar"
+   },
+   "Leo": {
+    "how": "Growth through creativity and generosity: this person inspires others and knows how to enjoy life.",
+    "plus": "big-heartedness, zest for life, creative flair",
+    "minus": "arrogance, extravagance, a craving for recognition"
+   },
+   "Vir": {
+    "how": "Growth through useful work: this person expands by improving things and helping.",
+    "plus": "practical wisdom, conscientiousness, a knack for making things better",
+    "minus": "excessive fussiness, worrying over trifles, selling themselves short"
+   },
+   "Lib": {
+    "how": "Growth through partnership: this person is lucky in alliances, collaboration and matters of fairness.",
+    "plus": "fairness, a gift for finding allies, generosity in working together",
+    "minus": "depending on partners, indecision over big choices"
+   },
+   "Sco": {
+    "how": "Growth through depth: this person expands by exploring what's hidden and going through crises.",
+    "plus": "insight, the power to recover, a knack for handling shared resources",
+    "minus": "extremes, a hunger for power, a gambling streak in risky ventures"
+   },
+   "Sag": {
+    "how": "Jupiter in its own sign: faith, optimism and a thirst to know the world.",
+    "plus": "wisdom, optimism, a love of travel and learning",
+    "minus": "excessive optimism, preachiness, a restless soul"
+   },
+   "Cap": {
+    "how": "Growth is slow and well earned: luck comes through discipline, experience and responsibility.",
+    "plus": "staying power, building for the long term, a sober view of opportunities",
+    "minus": "pessimism, too much caution, stinginess with joy"
+   },
+   "Aqu": {
+    "how": "Growth through ideas and community: this person expands by working toward a shared future.",
+    "plus": "humanity, progressive thinking, a wide circle of kindred spirits",
+    "minus": "idealism without practice, distance from those closest"
+   },
+   "Pis": {
+    "how": "Jupiter in its traditional own sign: generous compassion, faith and spiritual depth.",
+    "plus": "compassion, generosity, intuitive wisdom",
+    "minus": "naivety, avoiding reality, difficulty saying “no”"
+   }
+  },
+  "Saturn": {
+   "Ari": {
+    "how": "A lesson in independence: this person learns to act decisively, but without haste or anger.",
+    "plus": "self-discipline, staying power in a fight, responsible initiative",
+    "minus": "a held-back will, fear of starting, irritation at limits"
+   },
+   "Tau": {
+    "how": "A lesson about values and money: this person builds wealth slowly and reliably.",
+    "plus": "patience, practicality, thrift",
+    "minus": "fear of scarcity, stinginess, resistance to changing the familiar"
+   },
+   "Gem": {
+    "how": "A lesson in thinking and speech: this person learns to think deeply and speak responsibly.",
+    "plus": "a serious mind, precision, logic",
+    "minus": "doubting their own knowledge, awkwardness in conversation"
+   },
+   "Can": {
+    "how": "A lesson about emotional security: this person learns to be a support for themselves and their loved ones.",
+    "plus": "responsibility for family, endurance, dependability",
+    "minus": "emotional reserve, fear of depending on others, coolness in feelings"
+   },
+   "Leo": {
+    "how": "A lesson in self-expression: this person learns to be seen without fear of being judged.",
+    "plus": "creative discipline, dignity, responsible leadership",
+    "minus": "shyness, fear of criticism, holding back joy"
+   },
+   "Vir": {
+    "how": "A lesson in work and order: this person reaches mastery through conscientiousness.",
+    "plus": "conscientiousness, thoroughness, craftsmanship",
+    "minus": "perfectionism, health worries, self-criticism"
+   },
+   "Lib": {
+    "how": "Saturn exalted: fairness, mature relationships and honest agreements.",
+    "plus": "fairness, responsibility in partnership, diplomacy",
+    "minus": "fear of being alone, caution about closeness, formality in relationships"
+   },
+   "Sco": {
+    "how": "A lesson in trust and control: this person learns to get through crises and to let go.",
+    "plus": "resilience, depth, strength of character",
+    "minus": "distrust, a need to control, fear of loss"
+   },
+   "Sag": {
+    "how": "A lesson about faith and meaning: this person builds their own worldview through experience.",
+    "plus": "mature convictions, responsibility in learning, the wisdom of experience",
+    "minus": "dogmatism, skepticism, fear of widening their horizons"
+   },
+   "Cap": {
+    "how": "Saturn in its own sign: endurance, ambition and the ability to build for the long term.",
+    "plus": "organization, stamina, ambition, authority",
+    "minus": "rigidity, coldness, demanding too much"
+   },
+   "Aqu": {
+    "how": "Saturn in its traditional own sign: discipline with new ideas and responsibility toward the community.",
+    "plus": "systems thinking, commitment to a shared cause, independence",
+    "minus": "detachment, stubbornness, cold rationalism"
+   },
+   "Pis": {
+    "how": "A lesson about boundaries and faith: this person learns to combine compassion with clear limits.",
+    "plus": "compassion with responsibility, depth, patience",
+    "minus": "fears and worries, guilt, running from duties"
+   }
+  },
+  "Uranus": {
+   "Ari": {
+    "how": "The generation with Uranus in Aries changes the world through bold personal action and values the freedom to go first.",
+    "plus": "boldness with the new, a pioneering spirit",
+    "minus": "impatience with the old, rebellion without a plan"
+   },
+   "Tau": {
+    "how": "The generation with Uranus in Taurus rethinks money, property, food and nature.",
+    "plus": "practical inventions, new approaches to resources",
+    "minus": "anxiety about stability, resisting changes at home"
+   },
+   "Gem": {
+    "how": "The generation with Uranus in Gemini changes how people talk, learn and share news.",
+    "plus": "inventive communication, fast learning",
+    "minus": "information overload, a restless mind"
+   },
+   "Can": {
+    "how": "The generation with Uranus in Cancer rethinks home and family: new forms of closeness appear next to the familiar family.",
+    "plus": "freedom in family roles, new ideas of home",
+    "minus": "emotional instability, a break with family roots"
+   },
+   "Leo": {
+    "how": "The generation with Uranus in Leo seeks freedom of self-expression: creativity, flair and a path of one's own.",
+    "plus": "creative boldness, vivid individuality",
+    "minus": "rebelling for attention, self-centeredness"
+   },
+   "Vir": {
+    "how": "The generation with Uranus in Virgo changes work, health and everyday technology.",
+    "plus": "streamlining things, new approaches to health and work",
+    "minus": "nervous strain, impatience with familiar methods"
+   },
+   "Lib": {
+    "how": "The generation with Uranus in Libra rethinks marriage and partnership: relationships become more equal and freer.",
+    "plus": "equality in couples, new kinds of unions",
+    "minus": "unstable relationships, fear of being tied down"
+   },
+   "Sco": {
+    "how": "The generation with Uranus in Scorpio speaks openly about taboos: intimacy, power, death and shared money.",
+    "plus": "courage with deep subjects, the power of renewal",
+    "minus": "extremes, tearing things down for the sake of change"
+   },
+   "Sag": {
+    "how": "The generation with Uranus in Sagittarius changes views on faith, education and travel.",
+    "plus": "free thinking, openness to the world",
+    "minus": "disregard for tradition, restless searching"
+   },
+   "Cap": {
+    "how": "The generation with Uranus in Capricorn rebuilds institutions, careers and the rules of society.",
+    "plus": "practical reform, new structures",
+    "minus": "conflict with authority, pressure between old and new"
+   },
+   "Aqu": {
+    "how": "Uranus in its own sign: the generation of networks, technology and humanitarian ideals.",
+    "plus": "progressive thinking, humanism, a technological mind",
+    "minus": "detachment, ideals mattering more than real people"
+   },
+   "Pis": {
+    "how": "The generation with Uranus in Pisces opens new ground in art, spirituality and imagination.",
+    "plus": "creative intuition, new spiritual searching",
+    "minus": "hazy ideals, escaping into illusion"
+   }
+  },
+  "Neptune": {
+   "Ari": {
+    "how": "The generation with Neptune in Aries dreams of heroism and a fresh start.",
+    "plus": "inspired courage, faith in the new",
+    "minus": "idealizing struggle, impatience with the everyday"
+   },
+   "Tau": {
+    "how": "The generation with Neptune in Taurus idealizes nature, beauty and material peace.",
+    "plus": "sensitivity to beauty and nature",
+    "minus": "illusions about money and stability"
+   },
+   "Gem": {
+    "how": "The generation with Neptune in Gemini dreams through words: fairy tales, books and new ways of telling stories.",
+    "plus": "imagination in words, creative thinking",
+    "minus": "confusion about information, gullibility"
+   },
+   "Can": {
+    "how": "The generation with Neptune in Cancer idealizes home, homeland and family.",
+    "plus": "devotion to family, sensitivity to roots",
+    "minus": "nostalgia, idealizing the past"
+   },
+   "Leo": {
+    "how": "The generation with Neptune in Leo dreams of grand romance, cinema and creativity.",
+    "plus": "romance, a generation's creative flair",
+    "minus": "illusions of fame, drama"
+   },
+   "Vir": {
+    "how": "The generation with Neptune in Virgo looks for an ideal in service, health and useful work.",
+    "plus": "selfless service, caring for others",
+    "minus": "disillusionment with work, health worries"
+   },
+   "Lib": {
+    "how": "The generation with Neptune in Libra dreams of peace and ideal relationships.",
+    "plus": "a longing for harmony, peacefulness",
+    "minus": "idealizing love, disappointment in partnerships"
+   },
+   "Sco": {
+    "how": "The generation with Neptune in Scorpio dives into the depths of the psyche, intimacy and secrets.",
+    "plus": "psychological depth, strong intuition",
+    "minus": "a pull toward extremes, hidden fears"
+   },
+   "Sag": {
+    "how": "The generation with Neptune in Sagittarius looks for meaning in travel, philosophy and spiritual teachers.",
+    "plus": "spiritual searching, openness to other cultures",
+    "minus": "blind faith, looking for a guru"
+   },
+   "Cap": {
+    "how": "The generation with Neptune in Capricorn idealizes order while also questioning authority.",
+    "plus": "practical idealism, responsible dreams",
+    "minus": "disillusionment with those in power, blurred rules"
+   },
+   "Aqu": {
+    "how": "The generation with Neptune in Aquarius dreams of one world, networks and equality.",
+    "plus": "humanism, collective imagination",
+    "minus": "utopianism, dissolving into the community"
+   },
+   "Pis": {
+    "how": "Neptune in its own sign: a generation with fine sensitivity, compassion and creative imagination.",
+    "plus": "compassion, artistic sensitivity",
+    "minus": "susceptibility to illusion, weak boundaries between self and others"
+   }
+  },
+  "Pluto": {
+   "Ari": {
+    "how": "The generation with Pluto in Aries renews the world through courage and standing up for itself.",
+    "plus": "willpower, a generation's bravery",
+    "minus": "aggressive pressure, a cult of strength"
+   },
+   "Tau": {
+    "how": "The generation with Pluto in Taurus deeply changes how people see property and values.",
+    "plus": "resilience, the power of resources",
+    "minus": "possessiveness, fear of losing what they have"
+   },
+   "Gem": {
+    "how": "The generation with Pluto in Gemini understands the power of words and information.",
+    "plus": "a penetrating mind, the power of words",
+    "minus": "manipulation through words and news"
+   },
+   "Can": {
+    "how": "The generation with Pluto in Cancer goes through deep changes of home, family and homeland.",
+    "plus": "strong family ties, endurance",
+    "minus": "family trauma, fear for safety"
+   },
+   "Leo": {
+    "how": "The generation with Pluto in Leo discovers the power of personality and self-expression.",
+    "plus": "creative power, charisma",
+    "minus": "a drive for power over others"
+   },
+   "Vir": {
+    "how": "The generation with Pluto in Virgo transforms work, medicine and technology.",
+    "plus": "the power to improve, analytical depth",
+    "minus": "an obsession with controlling details"
+   },
+   "Lib": {
+    "how": "The generation with Pluto in Libra deeply changes marriage and partnership.",
+    "plus": "the power of relationships, commitment to justice",
+    "minus": "power struggles within couples"
+   },
+   "Sco": {
+    "how": "Pluto in its own sign: a generation that speaks openly about intimacy, crises and what's hidden.",
+    "plus": "psychological strength, the capacity for rebirth",
+    "minus": "extremes, an attraction to danger"
+   },
+   "Sag": {
+    "how": "The generation with Pluto in Sagittarius changes faith, education and the links between cultures.",
+    "plus": "strong convictions, openness to the world",
+    "minus": "fanaticism, pushing views on others"
+   },
+   "Cap": {
+    "how": "The generation with Pluto in Capricorn rebuilds the state, the economy and institutions.",
+    "plus": "the power to build, strategic thinking",
+    "minus": "harshness, pressure from authority"
+   },
+   "Aqu": {
+    "how": "The generation with Pluto in Aquarius changes society through technology and communities.",
+    "plus": "the power of communities, progressive thinking",
+    "minus": "the individual dissolving into the collective"
+   },
+   "Pis": {
+    "how": "The generation with Pluto in Pisces goes through deep changes in faith, art and shared dreams.",
+    "plus": "spiritual strength, compassion",
+    "minus": "collective illusions, a loss of boundaries"
+   }
+  }
+ },
+ "PLANET_IN_HOUSE": {
+  "Sun": {
+   "1": {
+    "how": "Personality comes first: this person is noticed at once, and their energy sets the tone for everything around.",
+    "plus": "charisma, vitality, initiative",
+    "minus": "self-focus, difficulty giving way"
+   },
+   "2": {
+    "how": "Self-worth is tied to what this person creates and owns: money, possessions, skills.",
+    "plus": "earning power, practicality, stability",
+    "minus": "judging themselves by their wealth, fear of loss"
+   },
+   "3": {
+    "how": "Strength shows in words, learning and getting around: this person shines in conversation, writing and trips.",
+    "plus": "sociability, curiosity, an ease with learning",
+    "minus": "scattered focus, nervous busyness"
+   },
+   "4": {
+    "how": "Home, family and roots are the center of life; over the years more and more energy goes into a space of one's own.",
+    "plus": "devotion to loved ones, a gift for creating comfort, strong roots",
+    "minus": "shutting themselves away at home, repeating family patterns"
+   },
+   "5": {
+    "how": "Joy, creativity, love and play are the main sources of energy.",
+    "plus": "creativity, generosity, lightness, warm relationships with children",
+    "minus": "a need for attention, a taste for risk and gambling"
+   },
+   "6": {
+    "how": "Strength unfolds in daily work: this person shines when they're useful and everything runs like clockwork.",
+    "plus": "hard work, craftsmanship, care for health",
+    "minus": "overload, self-criticism, worrying over trifles"
+   },
+   "7": {
+    "how": "The self unfolds in couples and partnerships: other people become a mirror in which this person sees themselves.",
+    "plus": "diplomacy, teamwork, devotion to partners",
+    "minus": "depending on a partner, losing themselves in a relationship"
+   },
+   "8": {
+    "how": "Energy goes deep: into crises, shared resources, psychology and everything hidden.",
+    "plus": "insight, the power of renewal, skill with other people's resources",
+    "minus": "a tendency to control, drama, distrust"
+   },
+   "9": {
+    "how": "This person blossoms when broadening their horizons: traveling, learning, looking for meaning.",
+    "plus": "a broad outlook, optimism, a gift for teaching and inspiring",
+    "minus": "preachiness, restlessness, losing touch with everyday matters"
+   },
+   "10": {
+    "how": "The most visible place in the chart: career, status and a public role become a way of expressing oneself.",
+    "plus": "ambition, leadership, responsibility, recognition",
+    "minus": "self-esteem that depends on success, workaholism"
+   },
+   "11": {
+    "how": "Strength shows among friends and shared ideas: this person shines in a forward-looking team.",
+    "plus": "friendliness, civic engagement, a gift for bringing people together",
+    "minus": "dissolving into the group, idealism without action"
+   },
+   "12": {
+    "how": "The Sun behind the scenes: strength works quietly — through imagination, helping others and inner life.",
+    "plus": "intuition, compassion, creative and spiritual depth",
+    "minus": "shyness, staying unseen, a tendency toward self-sacrifice"
+   }
+  },
+  "Moon": {
+   "1": {
+    "how": "Feelings show at once: this person's mood is written on their face and in how they act.",
+    "plus": "openness, sensitivity, a feel for people",
+    "minus": "being ruled by mood, sensitivity to judgment"
+   },
+   "2": {
+    "how": "Calm is tied to having enough: it matters to this person to have savings and to feel provided for.",
+    "plus": "a feel for what people need in business, careful use of resources",
+    "minus": "earning and spending by mood, money worries"
+   },
+   "3": {
+    "how": "Feelings live in conversation: this person calms down when they can share what they've been through.",
+    "plus": "ease in conversation, closeness with siblings and neighbors",
+    "minus": "restlessness, thoughts colored by mood"
+   },
+   "4": {
+    "how": "Home and family are the main source of emotional support: this is where this person recovers fastest.",
+    "plus": "coziness, a strong bond with family and roots",
+    "minus": "living in the past, difficulty separating from family"
+   },
+   "5": {
+    "how": "Feelings look for an outlet in creativity, play and falling in love: this person needs joy.",
+    "plus": "creative imagination, warmth toward children, a sense of play",
+    "minus": "changeable enthusiasms, a need for attention"
+   },
+   "6": {
+    "how": "Calm comes through useful daily tasks and looking after the body.",
+    "plus": "caring, looking after others in practical ways",
+    "minus": "anxiety, a body that reacts to emotions"
+   },
+   "7": {
+    "how": "Feelings open up in a couple: this person looks for emotional closeness and a partner's support.",
+    "plus": "sensitivity to a partner, the ability to be there",
+    "minus": "a mood that depends on the relationship"
+   },
+   "8": {
+    "how": "Feelings are deep and hidden: this person goes through crises, trust and intimacy intensely.",
+    "plus": "intuition, psychological depth, the strength to survive loss",
+    "minus": "strong emotional storms, distrust"
+   },
+   "9": {
+    "how": "The soul asks for space: travel, learning and new views bring calm.",
+    "plus": "openness to the world, faith, a love of travel",
+    "minus": "restlessness, escaping the everyday"
+   },
+   "10": {
+    "how": "Feelings are tied to work and reputation: this person gets noticed, and their career may move in waves.",
+    "plus": "a feel for what people need, public presence, caring leadership",
+    "minus": "a changeable reputation, sensitivity to public judgment"
+   },
+   "11": {
+    "how": "Friends and community bring calm: it matters to this person to feel among their own.",
+    "plus": "friendliness, caring for friends",
+    "minus": "needing the group's approval, changeable plans"
+   },
+   "12": {
+    "how": "Feelings are hidden even from this person themselves: they need solitude to recover.",
+    "plus": "deep intuition, compassion, a rich inner world",
+    "minus": "difficulty showing feelings, a tendency to withdraw"
+   }
+  },
+  "Mercury": {
+   "1": {
+    "how": "The mind comes first: this person reacts fast, talks a lot and comes across as quick-witted.",
+    "plus": "wit, liveliness, knowing how to present themselves",
+    "minus": "nervousness, talkativeness"
+   },
+   "2": {
+    "how": "Thinking works toward earning: this person is good with numbers, trade and making money with words.",
+    "plus": "practical smarts, business skills",
+    "minus": "anxious thoughts about money"
+   },
+   "3": {
+    "how": "A lively mind that loves learning, correspondence and short trips.",
+    "plus": "eloquence, curiosity, an ease with learning",
+    "minus": "scattered focus, superficiality"
+   },
+   "4": {
+    "how": "Thoughts revolve around home and family: this person talks a lot with their relatives.",
+    "plus": "a memory for family history, a knack for learning at home",
+    "minus": "dwelling on the past, family arguments"
+   },
+   "5": {
+    "how": "The mind is creative and playful: this person loves games, writing and talking with children.",
+    "plus": "creative thinking, humor, a talent for storytelling",
+    "minus": "frivolity, difficulty focusing on boring things"
+   },
+   "6": {
+    "how": "The mind focuses on work and details: this person loves order and precision.",
+    "plus": "analytical skill, organization, thoroughness",
+    "minus": "anxiety, getting bogged down in details"
+   },
+   "7": {
+    "how": "Thinking is turned toward partners: this person negotiates, consults and learns through dialogue.",
+    "plus": "skill at negotiating, diplomacy",
+    "minus": "depending on others' opinions, arguments in the couple"
+   },
+   "8": {
+    "how": "A researcher's mind: this person is drawn to secrets, psychology and hidden meaning.",
+    "plus": "insight, a gift for research",
+    "minus": "suspicion, obsessive thoughts"
+   },
+   "9": {
+    "how": "The mind thinks big: this person is drawn to philosophy, languages, travel and higher education.",
+    "plus": "broad views, a gift for languages and learning",
+    "minus": "scattered interests, a preachy tone"
+   },
+   "10": {
+    "how": "The mind works for the career: this person succeeds through words, writing and negotiation.",
+    "plus": "business communication, strategic thinking",
+    "minus": "pressure from professional judgment, worry about status"
+   },
+   "11": {
+    "how": "The mind comes alive among kindred spirits: this person trades ideas with friends and community.",
+    "plus": "a wide circle of acquaintances, original ideas",
+    "minus": "spreading themselves over too many contacts"
+   },
+   "12": {
+    "how": "Thoughts go deep: this person thinks a lot in private and doesn't say everything out loud.",
+    "plus": "an intuitive mind, imagination, the ability to keep secrets",
+    "minus": "withdrawal, difficulty speaking up, anxious thoughts"
+   }
+  },
+  "Venus": {
+   "1": {
+    "how": "Charm is visible at once: this person attracts with gentleness, taste and goodwill.",
+    "plus": "attractiveness, tact, an eye for beauty",
+    "minus": "depending on the impression they make"
+   },
+   "2": {
+    "how": "Money and beauty go together: this person earns through good taste and loves pleasant things.",
+    "plus": "a feel for money, a gift for creating beauty",
+    "minus": "spending on pleasure"
+   },
+   "3": {
+    "how": "A love of words and conversation: this person speaks gently and easily finds common ground.",
+    "plus": "pleasant speech, harmonious relations with the people around",
+    "minus": "avoiding difficult conversations"
+   },
+   "4": {
+    "how": "Home is a place of beauty and comfort: this person puts love into family and home.",
+    "plus": "coziness, warm family relationships",
+    "minus": "attachment to home, avoiding family conflicts"
+   },
+   "5": {
+    "how": "Love, creativity and pleasure take up a lot of room in life.",
+    "plus": "romance, creative talent, the ability to enjoy",
+    "minus": "taking love lightly, enthusiasm without limits"
+   },
+   "6": {
+    "how": "Love shows in care and useful work: a pleasant atmosphere at work matters.",
+    "plus": "goodwill among colleagues, caring",
+    "minus": "giving in too much at work"
+   },
+   "7": {
+    "how": "This person is made for partnership: harmony in a couple gives them strength.",
+    "plus": "the ability to love and to find agreement, harmony in partnership",
+    "minus": "depending on a partner, fear of being alone"
+   },
+   "8": {
+    "how": "Feelings are deep and passionate: intimacy, trust and shared resources take up a lot of room.",
+    "plus": "passion, deep intimacy, financial support through partners",
+    "minus": "jealousy, emotional extremes"
+   },
+   "9": {
+    "how": "A love of faraway things: this person is drawn to other cultures, travel and wisdom.",
+    "plus": "openness, a love of travel and art",
+    "minus": "idealizing what's far away"
+   },
+   "10": {
+    "how": "Charm helps the career: this person succeeds through diplomacy and beauty.",
+    "plus": "a good reputation, a talent for art or working with people",
+    "minus": "depending on approval"
+   },
+   "11": {
+    "how": "A love of friends and community: this person makes friends easily, and friendship can turn into love.",
+    "plus": "goodwill, a wide circle of friends",
+    "minus": "superficial relationships"
+   },
+   "12": {
+    "how": "Feelings are hidden: this person loves quietly and can be there unconditionally.",
+    "plus": "compassion, unconditional love, creative imagination",
+    "minus": "secret feelings, self-sacrifice"
+   }
+  },
+  "Mars": {
+   "1": {
+    "how": "Energy is visible at once: this person acts decisively and directly and isn't afraid to start.",
+    "plus": "courage, initiative, physical strength",
+    "minus": "a quick temper, impatience"
+   },
+   "2": {
+    "how": "Energy goes into earning: this person actively gathers resources and defends what's theirs.",
+    "plus": "enterprise, energy in business",
+    "minus": "impulsive spending, arguments over money"
+   },
+   "3": {
+    "how": "Energy goes into words and movement: this person argues sharply and is always on the move.",
+    "plus": "a decisive mind, energetic speech",
+    "minus": "a sharp tongue, conflicts with the people around"
+   },
+   "4": {
+    "how": "Energy goes into the home: this person protects the family and is busy fixing up the house.",
+    "plus": "protecting loved ones, energy for household tasks",
+    "minus": "conflicts at home, tension in the family"
+   },
+   "5": {
+    "how": "Energy goes into creativity, sport and love: this person loves competition and excitement.",
+    "plus": "passion, creative energy, a sporting spirit",
+    "minus": "risk-taking, a gambling streak"
+   },
+   "6": {
+    "how": "Energy goes into work: this person works hard and gets a lot done.",
+    "plus": "hard work, efficiency",
+    "minus": "overwork, conflicts with colleagues"
+   },
+   "7": {
+    "how": "Energy unfolds in a couple: partnership gives strength but can also bring arguments.",
+    "plus": "energetic alliances, openness in relationships",
+    "minus": "conflicts with partners"
+   },
+   "8": {
+    "how": "Energy is deep and focused: this person can act in a crisis and isn't afraid of risk.",
+    "plus": "courage in a crisis, willpower",
+    "minus": "struggles for control, risk-taking"
+   },
+   "9": {
+    "how": "Energy aims beyond the horizon: this person fights for their convictions and loves adventure.",
+    "plus": "enthusiasm, bravery in travel and learning",
+    "minus": "being categorical, arguments over beliefs"
+   },
+   "10": {
+    "how": "Mars in the house of career: energy goes into achievement and leadership.",
+    "plus": "ambition, leadership, decisiveness",
+    "minus": "conflicts with bosses, harshness"
+   },
+   "11": {
+    "how": "Energy goes into shared causes: this person is active in groups and movements.",
+    "plus": "initiative in a team, energy for shared goals",
+    "minus": "arguments with friends"
+   },
+   "12": {
+    "how": "Energy is hidden: this person acts quietly and doesn't always show anger.",
+    "plus": "inner strength, quiet determination, energy for helping others",
+    "minus": "hidden anger, difficulty standing up for themselves openly"
+   }
+  },
+  "Jupiter": {
+   "1": {
+    "how": "This person comes across as generous and confident: optimism opens doors for them.",
+    "plus": "optimism, attractiveness, generosity",
+    "minus": "overconfidence"
+   },
+   "2": {
+    "how": "Luck with money: wealth grows when this person trusts their own abilities.",
+    "plus": "financial luck, generosity",
+    "minus": "extravagance, too much optimism about money"
+   },
+   "3": {
+    "how": "Growth through learning and conversation: this person learns a lot and shares what they know.",
+    "plus": "curiosity, good relations with the people around",
+    "minus": "scattered attention, shallow knowledge"
+   },
+   "4": {
+    "how": "Luck at home and in the family: this person feels their family's support and loves a spacious home.",
+    "plus": "a generous home, family support",
+    "minus": "overspending on the home"
+   },
+   "5": {
+    "how": "Joy and creativity are generous: this person is lucky in play, creative work and with children.",
+    "plus": "creative flair, zest for life",
+    "minus": "a gambling streak, overindulgence"
+   },
+   "6": {
+    "how": "Growth through work and care: this person is lucky at work and in serving others.",
+    "plus": "conscientiousness, good relations at work",
+    "minus": "taking on too many duties"
+   },
+   "7": {
+    "how": "Luck in partnership: alliances bring growth and opportunities.",
+    "plus": "generous partners, a gift for collaboration",
+    "minus": "idealizing a partner"
+   },
+   "8": {
+    "how": "Luck with shared resources and deep change: this person knows how to come back to life.",
+    "plus": "support through others, the power to recover",
+    "minus": "a gambling streak in risky ventures"
+   },
+   "9": {
+    "how": "This person expands through travel, learning and faith.",
+    "plus": "wisdom, optimism, a love of knowledge",
+    "minus": "preachiness"
+   },
+   "10": {
+    "how": "Luck in career: this person reaches recognition and a high position.",
+    "plus": "career success, authority",
+    "minus": "arrogance, goals that are too big"
+   },
+   "11": {
+    "how": "Luck in friendship and communities: this person has many friends and kindred spirits.",
+    "plus": "a wide circle of friends, community support",
+    "minus": "expecting too much of others"
+   },
+   "12": {
+    "how": "Hidden help: in hard moments support seems to arrive out of nowhere.",
+    "plus": "inner faith, compassion, hidden protection",
+    "minus": "avoiding reality"
+   }
+  },
+  "Saturn": {
+   "1": {
+    "how": "This person comes across as serious and reserved: trust in them grows over the years.",
+    "plus": "staying power, responsibility, seriousness",
+    "minus": "stiffness, being hard on themselves"
+   },
+   "2": {
+    "how": "Wealth is built slowly: this person learns to value themselves and to save.",
+    "plus": "thrift, financial stability over time",
+    "minus": "fear of scarcity"
+   },
+   "3": {
+    "how": "The mind is serious and precise: this person speaks thoughtfully and learns thoroughly.",
+    "plus": "a deep mind, responsibility for their words",
+    "minus": "awkwardness in conversation, self-doubt"
+   },
+   "4": {
+    "how": "A lesson within the family: this person grows responsible early and builds their own foundation.",
+    "plus": "responsibility for family, dependability",
+    "minus": "emotional reserve, the weight of family duties"
+   },
+   "5": {
+    "how": "Joy needs permission: this person learns to create and enjoy without fear of being judged.",
+    "plus": "creative discipline, a responsible attitude to children",
+    "minus": "holding back joy, fear of criticism"
+   },
+   "6": {
+    "how": "Saturn in the house of work: this person is conscientious and reaches mastery through routine.",
+    "plus": "conscientiousness, reliability, craftsmanship",
+    "minus": "overwork, demanding too much"
+   },
+   "7": {
+    "how": "Partnership is serious: this person builds relationships to last and chooses slowly.",
+    "plus": "responsibility in a couple, loyalty",
+    "minus": "fear of closeness, late unions"
+   },
+   "8": {
+    "how": "A lesson in trust: this person learns to share and to get through crises.",
+    "plus": "resilience in a crisis, responsibility in shared affairs",
+    "minus": "fear of loss, distrust"
+   },
+   "9": {
+    "how": "Faith is built through experience: this person takes knowledge and their worldview seriously.",
+    "plus": "mature convictions, thorough learning",
+    "minus": "dogmatism, skepticism"
+   },
+   "10": {
+    "how": "The career is built slowly but surely: recognition comes with experience.",
+    "plus": "ambition, authority, stamina",
+    "minus": "fear of failure, the pressure of responsibility"
+   },
+   "11": {
+    "how": "Friendship tested by time: this person has few friends, but reliable ones.",
+    "plus": "loyalty in friendship, responsibility in the community",
+    "minus": "a sense of being set apart"
+   },
+   "12": {
+    "how": "A lesson in solitude: this person learns to be alone and to work with their fears.",
+    "plus": "inner discipline, depth",
+    "minus": "hidden fears, loneliness"
+   }
+  },
+  "Uranus": {
+   "1": {
+    "how": "This person is noticeably different: original, independent, unexpected.",
+    "plus": "originality, independence",
+    "minus": "unpredictability, rebelliousness"
+   },
+   "2": {
+    "how": "Income is unstable but can come unexpectedly: this person earns in unconventional ways.",
+    "plus": "inventiveness with money, new sources of income",
+    "minus": "sudden financial changes"
+   },
+   "3": {
+    "how": "The mind is original: this person thinks fast and outside the box.",
+    "plus": "inventiveness, an interest in technology",
+    "minus": "restlessness, sudden changes of plan"
+   },
+   "4": {
+    "how": "Home and family are unusual: moves and an unconventional household are likely.",
+    "plus": "freedom within the family, an unusual home",
+    "minus": "instability, sudden moves"
+   },
+   "5": {
+    "how": "Creativity and love arrive unexpectedly: this person is drawn to the new and unusual.",
+    "plus": "creative originality, freedom in love",
+    "minus": "fickleness"
+   },
+   "6": {
+    "how": "Work needs freedom: it matters to this person to work in their own way.",
+    "plus": "new methods, inventiveness at work",
+    "minus": "inconsistency at work, nervous strain"
+   },
+   "7": {
+    "how": "Partnership is free: this person needs relationships with room to breathe.",
+    "plus": "equality in a couple, unusual unions",
+    "minus": "unstable relationships"
+   },
+   "8": {
+    "how": "Crises come suddenly and quickly renew life.",
+    "plus": "the ability to renew quickly",
+    "minus": "sudden changes in shared resources"
+   },
+   "9": {
+    "how": "Views are independent: this person looks for their own truth and loves unusual journeys.",
+    "plus": "free thinking, openness to the new",
+    "minus": "radical views"
+   },
+   "10": {
+    "how": "An unconventional career: this person succeeds by following their own path.",
+    "plus": "an original path, innovation",
+    "minus": "sudden career changes"
+   },
+   "11": {
+    "how": "Friendship, communities and dreams of the future take up a lot of room.",
+    "plus": "a wide circle of kindred spirits, progressive thinking",
+    "minus": "unreliable friends"
+   },
+   "12": {
+    "how": "Originality is hidden: this person has an unusual inner world.",
+    "plus": "intuitive flashes of insight, inner freedom",
+    "minus": "sudden anxiety, hidden restlessness"
+   }
+  },
+  "Neptune": {
+   "1": {
+    "how": "This person comes across as gentle, mysterious and dreamy.",
+    "plus": "charm, sensitivity, creative imagination",
+    "minus": "blurred boundaries, sensitivity to others' expectations"
+   },
+   "2": {
+    "how": "Money can come and go unnoticed: clarity in finances matters.",
+    "plus": "earning through creativity, generosity",
+    "minus": "financial fog, illusions about money"
+   },
+   "3": {
+    "how": "Thinking is imaginative: this person thinks in pictures and senses the subtext.",
+    "plus": "a poetic streak, intuitive thinking",
+    "minus": "absent-mindedness, misunderstandings"
+   },
+   "4": {
+    "how": "Home is a place of dreams: this person idealizes the family or searches for the perfect home.",
+    "plus": "a fine feel for the atmosphere of a home",
+    "minus": "idealizing the family, unclear family affairs"
+   },
+   "5": {
+    "how": "Creativity is inspired: this person has a strong imagination and romantic feelings.",
+    "plus": "artistic talent, romance",
+    "minus": "idealizing those they love"
+   },
+   "6": {
+    "how": "Work with meaning: it matters to this person to help and to create.",
+    "plus": "service, compassion at work",
+    "minus": "a lack of clarity at work, sensitive health"
+   },
+   "7": {
+    "how": "Partnership is idealized: this person looks for a spiritual connection.",
+    "plus": "compassion for a partner",
+    "minus": "disappointment, idealizing a partner"
+   },
+   "8": {
+    "how": "Intuition runs deep: this person has a fine sense of the hidden and mysterious.",
+    "plus": "strong intuition, psychological sensitivity",
+    "minus": "a lack of clarity about shared resources"
+   },
+   "9": {
+    "how": "Faith and dreams of faraway places: this person is drawn to the spiritual and the unknown.",
+    "plus": "spiritual depth, inspiration",
+    "minus": "blind faith"
+   },
+   "10": {
+    "how": "The career is linked to art, helping people or inspiration.",
+    "plus": "a creative career, an inspiring image",
+    "minus": "unclear goals, a changeable reputation"
+   },
+   "11": {
+    "how": "Friendship with fellow dreamers: this person idealizes their community.",
+    "plus": "compassion for friends, shared dreams",
+    "minus": "disappointment in friends"
+   },
+   "12": {
+    "how": "A rich inner world: strong intuition and compassion for every living thing.",
+    "plus": "spirituality, imagination, compassion",
+    "minus": "a tendency to escape from reality"
+   }
+  },
+  "Pluto": {
+   "1": {
+    "how": "This person has a strong presence: their energy is felt even without words.",
+    "plus": "willpower, charisma",
+    "minus": "a need for control, secretiveness"
+   },
+   "2": {
+    "how": "Money is tied to power and deep change: this person knows how to rebuild resources.",
+    "plus": "earning power, the ability to rebuild wealth",
+    "minus": "struggles over resources"
+   },
+   "3": {
+    "how": "The mind is penetrating: words carry real influence.",
+    "plus": "the power of words, a researcher's mind",
+    "minus": "obsessive thoughts"
+   },
+   "4": {
+    "how": "Deep changes in the family: this person rethinks the family's history.",
+    "plus": "strong family roots, the power to change family patterns",
+    "minus": "family secrets, power struggles at home"
+   },
+   "5": {
+    "how": "Passion in creativity and love: this person gives themselves wholeheartedly.",
+    "plus": "creative power, passion",
+    "minus": "jealousy, extremes"
+   },
+   "6": {
+    "how": "Work needs depth: this person can transform methods and working conditions.",
+    "plus": "the power to improve",
+    "minus": "an obsession with work"
+   },
+   "7": {
+    "how": "Partnership is deep and intense: relationships change this person.",
+    "plus": "devotion, the power of intimacy",
+    "minus": "rivalry with a partner, attempts to control each other"
+   },
+   "8": {
+    "how": "This person can go through crises and come back stronger.",
+    "plus": "psychological strength, the capacity for rebirth",
+    "minus": "a tendency toward extremes"
+   },
+   "9": {
+    "how": "Convictions run deep: this person looks for the truth and is ready to change their views.",
+    "plus": "strong convictions, a deep search",
+    "minus": "fanaticism"
+   },
+   "10": {
+    "how": "The career is linked to power and influence: this person wants to change the world.",
+    "plus": "influence, ambition",
+    "minus": "power struggles"
+   },
+   "11": {
+    "how": "Communities change this person, and they change communities.",
+    "plus": "strength in a group, influence over shared affairs",
+    "minus": "struggles for influence within the group"
+   },
+   "12": {
+    "how": "Hidden depths: this person has strong intuition and works with what's secret.",
+    "plus": "psychological depth, strength in solitude",
+    "minus": "hidden fears"
+   }
+  }
+ },
+ "HOUSE_IN_SIGN": {
+  "1": {
+   "Ari": {
+    "text": "This person meets new things head-on and fast, as if at a run. First impression: energy, courage and readiness to act.",
+    "feature": "Haste and directness are both a strength and a trap; patience has to be learned."
+   },
+   "Tau": {
+    "text": "This person approaches new things slowly, testing the ground first. First impression: calm, reliability and a pleasant steadiness.",
+    "feature": "Change doesn't come easily, but what's started gets finished."
+   },
+   "Gem": {
+    "text": "This person makes friends easily, through conversation and questions. First impression: liveliness, curiosity and a youthful air at any age.",
+    "feature": "Many interests at once; it matters to choose where to spend energy."
+   },
+   "Can": {
+    "text": "This person watches first and opens up only later. First impression: gentleness, attentiveness and caution.",
+    "feature": "Mood strongly shapes looks and behavior; feeling safe comes first."
+   },
+   "Leo": {
+    "text": "This person makes an entrance, with warmth and dignity. First impression: radiance, generosity and natural confidence.",
+    "feature": "The need for recognition is strong, so criticism hurts."
+   },
+   "Vir": {
+    "text": "This person approaches new things in a collected way, noticing the details. First impression: modesty, neatness and readiness to help.",
+    "feature": "A tendency toward self-criticism and worrying over small things."
+   },
+   "Lib": {
+    "text": "This person approaches new things tactfully, with an eye on others. First impression: friendliness, tact and good taste.",
+    "feature": "Making decisions alone and saying “no” is hard."
+   },
+   "Sco": {
+    "text": "This person keeps their distance until they feel they can trust. First impression: reserve, an intense gaze and inner depth.",
+    "feature": "All or nothing: this person notices what's hidden and can't stand pretense."
+   },
+   "Sag": {
+    "text": "This person approaches new things openly and hopefully. First impression: cheerfulness, directness and a love of open space.",
+    "feature": "Directness can hurt; freedom and a goal on the horizon are a must."
+   },
+   "Cap": {
+    "text": "This person approaches new things seriously and carefully. First impression: composure, reserve and reliability.",
+    "feature": "Responsibility arrives early, and ease comes with age."
+   },
+   "Aqu": {
+    "text": "This person approaches new things in their own way, not by the rules. First impression: friendliness, independence and a touch of the unusual.",
+    "feature": "Values freedom and friendship but takes time to open up emotionally."
+   },
+   "Pis": {
+    "text": "This person approaches new things gently, tuning in to the atmosphere. First impression: sensitivity, dreaminess and openness.",
+    "feature": "Easily soaks up other people's moods, so clear boundaries are needed."
+   }
+  },
+  "2": {
+   "Ari": {
+    "text": "Money is earned through initiative and quick decisions. This person likes to win resources on their own.",
+    "feature": "Earns fast and spends just as fast."
+   },
+   "Tau": {
+    "text": "Money builds up slowly and reliably. This person values quality things and a steady income.",
+    "feature": "Financial stability is the main source of peace of mind."
+   },
+   "Gem": {
+    "text": "Income may come from several sources: words, trade, acting as a go-between.",
+    "feature": "Several sources of income are better than one."
+   },
+   "Can": {
+    "text": "Money is tied to home and family. This person saves in order to feel safe.",
+    "feature": "Something put aside for a rainy day soothes better than any words."
+   },
+   "Leo": {
+    "text": "Money comes through creativity and self-expression. This person loves to spend generously.",
+    "feature": "Generosity is both a joy and a trap for the wallet."
+   },
+   "Vir": {
+    "text": "Money is earned through careful work and useful skills. This person keeps track of spending.",
+    "feature": "Practical skills count for more than chance luck."
+   },
+   "Lib": {
+    "text": "Money is tied to partnership and beauty. This person earns by working with others.",
+    "feature": "Joint ventures often pay better than going it alone."
+   },
+   "Sco": {
+    "text": "Money is tied to deep change and shared resources. This person knows how to rebuild wealth.",
+    "feature": "Financial crises teach strength and caution."
+   },
+   "Sag": {
+    "text": "Money comes through learning, travel and wide opportunities. This person is optimistic about prosperity.",
+    "feature": "Faith in luck helps when there's a plan alongside it."
+   },
+   "Cap": {
+    "text": "Money is built slowly, through discipline and long-term plans.",
+    "feature": "Wealth grows with the years."
+   },
+   "Aqu": {
+    "text": "Money comes in unconventional ways: technology, communities, new ideas.",
+    "feature": "Unusual sources of income work better than the usual ones."
+   },
+   "Pis": {
+    "text": "The attitude to money is intuitive and not always clear. This person is generous to others.",
+    "feature": "Clear bookkeeping helps hold on to what's been earned."
+   }
+  },
+  "3": {
+   "Ari": {
+    "text": "Thinking is quick and direct. This person speaks frankly and enjoys a lively argument.",
+    "feature": "Speaks first and thinks later — and that's worth learning to change."
+   },
+   "Tau": {
+    "text": "Thinking is unhurried and practical. This person learns thoroughly and speaks thoughtfully.",
+    "feature": "What's been learned stays for a long time."
+   },
+   "Gem": {
+    "text": "Thinking is lively and curious. This person learns easily and talks a lot.",
+    "feature": "Curiosity about everything is a strength and, at the same time, a source of scattered focus."
+   },
+   "Can": {
+    "text": "Thinking is tied to feelings. This person remembers how conversations felt and is close to their relatives.",
+    "feature": "Words are taken to heart."
+   },
+   "Leo": {
+    "text": "Thinking is creative and confident. This person speaks vividly and likes to be listened to.",
+    "feature": "Knows how to hold an audience with a story."
+   },
+   "Vir": {
+    "text": "Thinking is analytical and precise. This person notices details and likes order in their thoughts.",
+    "feature": "Precise words count for more than pretty ones."
+   },
+   "Lib": {
+    "text": "Thinking is diplomatic. This person knows how to listen and looks for agreement in conversation.",
+    "feature": "Finds agreement easily but takes a long time to decide."
+   },
+   "Sco": {
+    "text": "Thinking is penetrating. This person says little but to the point and looks for what's hidden.",
+    "feature": "Words carry weight and power."
+   },
+   "Sag": {
+    "text": "Thinking is broad. This person is drawn to big ideas, languages and travel.",
+    "feature": "Sees the whole picture but may miss the details."
+   },
+   "Cap": {
+    "text": "Thinking is serious and structured. This person keeps to the point and thinks ahead.",
+    "feature": "Knowledge is gained through persistence."
+   },
+   "Aqu": {
+    "text": "Thinking is original. This person sees unconventional solutions and loves new ideas.",
+    "feature": "Ideas run ahead of their time."
+   },
+   "Pis": {
+    "text": "Thinking is imaginative and intuitive. This person feels more than they can put into words.",
+    "feature": "Imagination is stronger than logic."
+   }
+  },
+  "4": {
+   "Ari": {
+    "text": "Home is a place of action and energy. There's a lot going on in the family, and this person wants independence early.",
+    "feature": "Home needs room for their own decisions."
+   },
+   "Tau": {
+    "text": "Home is a fortress of comfort and stability. This person values coziness and family traditions.",
+    "feature": "A cozy home is the main source of strength."
+   },
+   "Gem": {
+    "text": "Home is a place of conversation and movement. There's a lot of talk in the family, and moves are likely.",
+    "feature": "Home comes alive when it's full of books and guests."
+   },
+   "Can": {
+    "text": "Home is the heart of life. This person is deeply bound to family and roots.",
+    "feature": "Family and home give the deepest support."
+   },
+   "Leo": {
+    "text": "Home is a stage for joy and hospitality. This person wants their home to be beautiful.",
+    "feature": "Pride in the family and a warm home."
+   },
+   "Vir": {
+    "text": "Home is a place of order. This person takes care of the household and values cleanliness and organization.",
+    "feature": "Order at home means order in the mind."
+   },
+   "Lib": {
+    "text": "Home is a place of harmony. This person wants peace in the family and beauty in the home.",
+    "feature": "Arguments at home are hard to bear."
+   },
+   "Sco": {
+    "text": "Home is a place of deep feelings. The family may have its secrets and strong emotions.",
+    "feature": "The family's history needs to be understood."
+   },
+   "Sag": {
+    "text": "Home is open to the world. This person may live far from where they were born.",
+    "feature": "Any place with freedom can become home."
+   },
+   "Cap": {
+    "text": "Home is a place of duty. This person feels responsible for the family early on.",
+    "feature": "A home of their own is built with persistence and for the long term."
+   },
+   "Aqu": {
+    "text": "Home is unusual. This person values freedom within the family and an unconventional household.",
+    "feature": "A family of kindred spirits can be closer than blood relatives."
+   },
+   "Pis": {
+    "text": "Home is a place of dreams. This person idealizes the family or searches for the perfect home.",
+    "feature": "Home should be a quiet harbor for the soul."
+   }
+  },
+  "5": {
+   "Ari": {
+    "text": "Joy lies in fast action, competition and adventure. This person falls in love at first sight.",
+    "feature": "Excitement inspires but needs limits."
+   },
+   "Tau": {
+    "text": "Joy lies in simple pleasures: good food, nature, art.",
+    "feature": "Creativity is slow but dependable."
+   },
+   "Gem": {
+    "text": "Joy lies in words, games and conversation. This person loves flirting and wit.",
+    "feature": "Games of the mind bring more pleasure than physical ones."
+   },
+   "Can": {
+    "text": "Joy lies in coziness and care. This person experiences creativity through family and children.",
+    "feature": "Children and loved ones are the main source of joy."
+   },
+   "Leo": {
+    "text": "Joy lies in creativity and recognition. This person loves celebrations, the stage and romance.",
+    "feature": "Creative power is vivid and generous."
+   },
+   "Vir": {
+    "text": "Joy lies in useful creativity and craft. This person loves to perfect things.",
+    "feature": "A hobby can become a profession."
+   },
+   "Lib": {
+    "text": "Joy lies in beauty, art and romance. This person loves beautiful dates.",
+    "feature": "Creativity opens up through collaboration."
+   },
+   "Sco": {
+    "text": "Joy lies in deep experiences. Love is passionate, and creativity runs deep.",
+    "feature": "Passions absorb them completely."
+   },
+   "Sag": {
+    "text": "Joy lies in travel and adventure. This person loves sport and new experiences.",
+    "feature": "Freedom matters more than sticking to one pastime."
+   },
+   "Cap": {
+    "text": "Joy lies in achievement. This person creates seriously and step by step.",
+    "feature": "Enjoying themselves is something they have to learn."
+   },
+   "Aqu": {
+    "text": "Joy lies in the unusual. This person loves new ideas and original creative work.",
+    "feature": "Love starts as friendship."
+   },
+   "Pis": {
+    "text": "Joy lies in dreams and art. This person is romantic and creatively gifted.",
+    "feature": "Imagination is the main source of inspiration."
+   }
+  },
+  "6": {
+   "Ari": {
+    "text": "Work is fast and energetic. This person likes to act rather than wait.",
+    "feature": "The body needs movement, or tension builds up."
+   },
+   "Tau": {
+    "text": "Work is unhurried and dependable. This person likes a steady rhythm.",
+    "feature": "A routine and good food are the basis of health."
+   },
+   "Gem": {
+    "text": "Work is varied. This person likes juggling several tasks and talking to people.",
+    "feature": "The nervous system needs breaks from information."
+   },
+   "Can": {
+    "text": "Work is warm and caring. The atmosphere among colleagues matters to this person.",
+    "feature": "Emotions quickly affect how they feel physically."
+   },
+   "Leo": {
+    "text": "Work is creative. This person wants their work to be appreciated.",
+    "feature": "Recognition makes them want to work even more."
+   },
+   "Vir": {
+    "text": "Work is thorough and precise. This person loves order and being useful.",
+    "feature": "Perfectionism brings both mastery and exhaustion."
+   },
+   "Lib": {
+    "text": "Work happens in partnership. Harmony with colleagues matters to this person.",
+    "feature": "A beautiful workplace boosts productivity."
+   },
+   "Sco": {
+    "text": "Work is deep and focused. This person can change the way work is done.",
+    "feature": "Health benefits from learning to let go of tension."
+   },
+   "Sag": {
+    "text": "Work needs prospects and meaning. This person doesn't like routine.",
+    "feature": "Boring work drains them faster than hard work."
+   },
+   "Cap": {
+    "text": "Work is disciplined. This person is responsible and has stamina.",
+    "feature": "Rest needs to be planned, just like work."
+   },
+   "Aqu": {
+    "text": "Work is unconventional. This person needs a flexible schedule.",
+    "feature": "New technology makes work easier."
+   },
+   "Pis": {
+    "text": "Work is about helping. This person is sensitive to the atmosphere around them.",
+    "feature": "The line between work and rest is worth protecting."
+   }
+  },
+  "7": {
+   "Ari": {
+    "text": "Courage attracts partners. Relationships are energetic, with arguments and passion.",
+    "feature": "A partner is both an equal rival and an ally."
+   },
+   "Tau": {
+    "text": "Partnership is steady and calm. This person looks for loyalty and stability.",
+    "feature": "Long relationships are valued over dazzling ones."
+   },
+   "Gem": {
+    "text": "Partnership is lively and full of talk. This person needs someone to talk to.",
+    "feature": "Without shared topics, a relationship fades."
+   },
+   "Can": {
+    "text": "Partnership is caring. This person looks for family warmth in a couple.",
+    "feature": "A partner becomes family."
+   },
+   "Leo": {
+    "text": "Partnership is vivid. This person looks for someone to be proud of.",
+    "feature": "A relationship needs generosity on both sides."
+   },
+   "Vir": {
+    "text": "Partnership is practical. This person values reliability and care shown in deeds.",
+    "feature": "Criticism is best softened with warmth."
+   },
+   "Lib": {
+    "text": "Partnership is harmonious. This person knows how to be part of a couple and looks for equality.",
+    "feature": "Relationships are their natural element."
+   },
+   "Sco": {
+    "text": "Partnership is deep and passionate. Relationships change this person.",
+    "feature": "Trust is the main test in a couple."
+   },
+   "Sag": {
+    "text": "Partnership is free. This person is drawn to people from other cultures and with other views.",
+    "feature": "Freedom in a couple matters more than control."
+   },
+   "Cap": {
+    "text": "Partnership is serious. This person chooses slowly and for the long term.",
+    "feature": "Relationships grow stronger over the years."
+   },
+   "Aqu": {
+    "text": "Partnership is unconventional. This person needs freedom and friendship in a couple.",
+    "feature": "A partner has to be a friend."
+   },
+   "Pis": {
+    "text": "Partnership is idealized. This person looks for a spiritual connection.",
+    "feature": "It matters to see a partner as a real person, not an ideal."
+   }
+  },
+  "8": {
+   "Ari": {
+    "text": "Crises pass quickly and decisively. This person acts when change is needed.",
+    "feature": "Change starts with a decisive step."
+   },
+   "Tau": {
+    "text": "Change comes slowly. This person finds it hard to let go of the old.",
+    "feature": "Shared resources need solid agreements."
+   },
+   "Gem": {
+    "text": "Crises are worked through in words. This person loves to explore mysteries.",
+    "feature": "Talking helps them get through hard times."
+   },
+   "Can": {
+    "text": "Deep feelings are tied to family. This person takes losses very hard.",
+    "feature": "Family history shapes how crises unfold."
+   },
+   "Leo": {
+    "text": "Crises awaken pride and strength. This person comes back to life in style.",
+    "feature": "Strength lies in being able to ask for help."
+   },
+   "Vir": {
+    "text": "Crises are overcome with order and analysis. This person studies the problem carefully.",
+    "feature": "Practical steps help in the hardest moments."
+   },
+   "Lib": {
+    "text": "Deep changes come through partnership. Shared resources are tied to the couple.",
+    "feature": "Honest agreements protect intimacy."
+   },
+   "Sco": {
+    "text": "Intuition runs deep and the power of renewal is great: this person isn't afraid of dark subjects.",
+    "feature": "Crises make them stronger."
+   },
+   "Sag": {
+    "text": "Crises are understood through faith and philosophy. This person sees meaning in change.",
+    "feature": "Optimism helps in the hardest times."
+   },
+   "Cap": {
+    "text": "Crises are overcome with discipline. This person takes shared finances seriously.",
+    "feature": "Change takes time and patience."
+   },
+   "Aqu": {
+    "text": "Change comes unexpectedly. This person adapts quickly.",
+    "feature": "Sudden crises open up new opportunities."
+   },
+   "Pis": {
+    "text": "Deep feelings are blurry. This person intuitively senses what's hidden.",
+    "feature": "Boundaries in intimacy protect against disappointment."
+   }
+  },
+  "9": {
+   "Ari": {
+    "text": "Views are bold. This person loves adventure and stands up for their truth.",
+    "feature": "Travel is the best school."
+   },
+   "Tau": {
+    "text": "Views are practical. This person learns slowly but thoroughly.",
+    "feature": "Faith is built on experience."
+   },
+   "Gem": {
+    "text": "Views are varied. This person loves languages and new knowledge.",
+    "feature": "Many schools of thought are better than one."
+   },
+   "Can": {
+    "text": "Views are tied to family tradition. Journeys lead back to the roots.",
+    "feature": "Wisdom lies in family experience."
+   },
+   "Leo": {
+    "text": "Views are vivid and confident. This person loves to teach and inspire.",
+    "feature": "Teaching is a natural gift."
+   },
+   "Vir": {
+    "text": "Views are analytical. This person values precise knowledge and a practical philosophy.",
+    "feature": "Higher education is useful when it has a practical outlet."
+   },
+   "Lib": {
+    "text": "Views are balanced. This person values fairness and art.",
+    "feature": "Traveling with a partner brings the most."
+   },
+   "Sco": {
+    "text": "Views run deep. This person looks for the hidden truth.",
+    "feature": "Convictions change through the experience of crises."
+   },
+   "Sag": {
+    "text": "Views are broad and optimistic. This person loves travel and learning.",
+    "feature": "The world is a school without end."
+   },
+   "Cap": {
+    "text": "Views are conservative and solid. This person takes education seriously.",
+    "feature": "Wisdom comes with age."
+   },
+   "Aqu": {
+    "text": "Views are progressive. This person is interested in science and new ideas.",
+    "feature": "Independent thinking is the most important value."
+   },
+   "Pis": {
+    "text": "Views are spiritual. This person looks for meaning in art and faith.",
+    "feature": "Intuition leads further than logic."
+   }
+  },
+  "10": {
+   "Ari": {
+    "text": "A career through leadership and courage. This person wants to be first.",
+    "feature": "Their own business suits them better than answering to someone."
+   },
+   "Tau": {
+    "text": "The career is built slowly and reliably. This person values stability.",
+    "feature": "Reputation is like capital that grows over the years."
+   },
+   "Gem": {
+    "text": "A career through words and communication. This person may have several professions.",
+    "feature": "Variety helps the career."
+   },
+   "Can": {
+    "text": "The career is tied to caring. This person may work with people or from home.",
+    "feature": "Work should give a sense of emotional security."
+   },
+   "Leo": {
+    "text": "A brilliant career. This person seeks recognition and leadership.",
+    "feature": "Being in the public eye inspires them."
+   },
+   "Vir": {
+    "text": "A career through skill and usefulness. This person is known for being thorough.",
+    "feature": "Professionalism is their main capital."
+   },
+   "Lib": {
+    "text": "A career through cooperation and diplomacy. This person achieves things together with others.",
+    "feature": "Partnership opens doors."
+   },
+   "Sco": {
+    "text": "A deep and powerful career. This person seeks influence.",
+    "feature": "The career changes through crises."
+   },
+   "Sag": {
+    "text": "A career with prospects. This person is drawn to education, travel and international affairs.",
+    "feature": "Wide horizons are the road to success."
+   },
+   "Cap": {
+    "text": "Career is the main goal. This person is ambitious and reaches the top through persistence.",
+    "feature": "Success comes later, but it lasts."
+   },
+   "Aqu": {
+    "text": "An unconventional career. This person succeeds through new ideas.",
+    "feature": "Their own path matters more than the traditional one."
+   },
+   "Pis": {
+    "text": "The career is tied to art or helping others. The goal may change.",
+    "feature": "A calling matters more than status."
+   }
+  },
+  "11": {
+   "Ari": {
+    "text": "Friends are energetic and active. This person likes to lead the group.",
+    "feature": "Shared goals inspire action."
+   },
+   "Tau": {
+    "text": "Friends are reliable and tried and tested. This person values steady friendships.",
+    "feature": "Few friends, but friends for life."
+   },
+   "Gem": {
+    "text": "Friends are a varied bunch. This person makes acquaintances easily.",
+    "feature": "A network of contacts is their main resource."
+   },
+   "Can": {
+    "text": "Friends are like family. This person values warm closeness in their circle.",
+    "feature": "Friends become family."
+   },
+   "Leo": {
+    "text": "Friends are colorful. This person loves to be the life of the party.",
+    "feature": "Generosity in friendship comes back."
+   },
+   "Vir": {
+    "text": "Friends are useful and dependable. This person helps friends in practical ways.",
+    "feature": "Friendship through a shared cause."
+   },
+   "Lib": {
+    "text": "Friendships are harmonious. This person values equal and peaceful relationships.",
+    "feature": "Friendship needs balance."
+   },
+   "Sco": {
+    "text": "Few friends, but deep ones. This person chooses friends carefully.",
+    "feature": "Trust is what matters most in friendship."
+   },
+   "Sag": {
+    "text": "Friends come from different cultures. This person loves a wide circle of kindred spirits.",
+    "feature": "Friendship broadens horizons."
+   },
+   "Cap": {
+    "text": "Friends are serious and often older. This person values reliability.",
+    "feature": "Friendship is built over years."
+   },
+   "Aqu": {
+    "text": "Friends are kindred spirits. This person feels naturally at home in communities.",
+    "feature": "Shared ideals unite."
+   },
+   "Pis": {
+    "text": "Friends are caring. This person idealizes friendship and is ready to help.",
+    "feature": "It matters to see friends as they really are."
+   }
+  },
+  "12": {
+   "Ari": {
+    "text": "Energy and anger are often hidden: this person acts quietly and doesn't always show what they want.",
+    "feature": "Physical activity helps release tension."
+   },
+   "Tau": {
+    "text": "Behind the calm lies a need for security: this person recovers in quiet places and in nature.",
+    "feature": "Peace lies in simple pleasures enjoyed alone."
+   },
+   "Gem": {
+    "text": "Many thoughts go unspoken: this person does a lot of thinking alone.",
+    "feature": "Writing things down helps put thoughts in order."
+   },
+   "Can": {
+    "text": "Feelings are often hidden: this person recovers at home, in silence.",
+    "feature": "Family memories have great power."
+   },
+   "Leo": {
+    "text": "Creativity may be hidden: this person creates for themselves, without needing recognition.",
+    "feature": "Pride sometimes gets in the way of asking for help."
+   },
+   "Vir": {
+    "text": "Anxiety is often hidden: this person recovers through order and useful tasks.",
+    "feature": "Caring for the body calms the soul."
+   },
+   "Lib": {
+    "text": "Feelings for people often go unspoken: this person recovers through harmony and beauty.",
+    "feature": "Silence and beautiful things restore strength."
+   },
+   "Sco": {
+    "text": "Intuition runs deep: this person has a strong and private inner world.",
+    "feature": "Working with psychology is helpful."
+   },
+   "Sag": {
+    "text": "Faith lives inside: this person looks for meaning in solitude.",
+    "feature": "Spiritual searching restores strength."
+   },
+   "Cap": {
+    "text": "Fears are often hidden: this person feels responsible even when alone.",
+    "feature": "It matters to allow themselves to rest."
+   },
+   "Aqu": {
+    "text": "The wish for freedom is hidden: this person recovers when they have space.",
+    "feature": "Sudden insights come in silence."
+   },
+   "Pis": {
+    "text": "Compassion runs deep: this person is finely attuned to the world and to other people's pain.",
+    "feature": "Solitude is a natural source of strength."
+   }
+  }
+ },
+ "GROUP_ASPECTS": "Aspects",
+ "GROUP_ASPECTS_LEAD": "Angles between planets. An aspect shows how two planets work together: whether they boost, support or argue with each other.",
+ "ANCHOR_ASPECTS": "aspects",
+ "ASPECT_DIR": "aspects",
+ "ASPECT_TITLE": "{name} in Astrology: the {angle} Aspect, Meaning and Orb",
+ "ASPECT_H1": "{name} in astrology",
+ "ASPECT_DESC": "The {name} ({angle}) in the birth chart: {nick}. What the aspect means, which signs it links, orb and facts.",
+ "ASPECT_FACTS": "The aspect at a glance",
+ "ASPECT_ANGLE": "Angle",
+ "ASPECT_CIRCLE": "Share of the circle",
+ "ASPECT_SIGNS": "Signs",
+ "ASPECT_EXAMPLE": "Example",
+ "ASPECT_ORB": "Orb on this site",
+ "ASPECT_KIND": "Type",
+ "ASPECT_HOW": "How it shows up",
+ "ASPECT_SIGNS_NOTE": "Aspects are measured in degrees, not by sign. So near the edge of a sign an aspect sometimes links different elements than usual.",
+ "ASPECT_ORB_NOTE": "The orb is how far an aspect may be from the exact angle. Astrologers use different orbs; this is the one this site works with.",
+ "CIRCLE_ZERO": "the planets sit side by side, the angle is close to zero",
+ "CIRCLE_PART": "{part} of the circle",
+ "ASPECT_REL": {
+  "same": "the same sign: shared element and modality",
+  "next": "neighboring signs: different elements and different modalities",
+  "friendly": "signs two apart: elements that get on well — {pairs}",
+  "cross": "signs of the same modality but different elements",
+  "element": "signs of the same element",
+  "opposite": "opposite signs: the same modality and elements that complement each other — {pairs}",
+  "far": "signs with no shared element or modality",
+  "none": "the angle doesn't match sign boundaries — it's {signs} plus {deg}°, so any elements can meet"
+ },
+ "ASPECT_PAIRS": "{a} and {b}",
+ "SIGNS_COUNT": {
+  "1": "one sign",
+  "2": "two signs",
+  "3": "three signs",
+  "4": "four signs",
+  "5": "five signs"
+ },
+ "ASPECT_EXAMPLE_TEXT": "{deg_a}° {sign_a} — {deg_b}° {sign_b}",
+ "ORB_MAJOR": "up to {natal}° in the birth chart, up to {transit}° in transits",
+ "ORB_MINOR": "up to {orb}° in the birth chart, in a separate list of minor aspects",
+ "ORB_YOD": "up to {orb}°, only within a yod",
+ "ASPECT_KINDS": {
+  "major": "major (classical) aspect",
+  "minor": "minor aspect"
+ },
+ "ASPECTS": {
+  "conjunction": {
+   "slug": "conjunction",
+   "kind": "major",
+   "nick": "two planets side by side",
+   "keywords": "merging, amplifying, focus, a new quality",
+   "essence": "Two planets sit next to each other and act as one. Their themes merge and amplify each other, which is why a conjunction stands out in a chart right away.",
+   "how": "What a conjunction is like depends on the planets. Venus with Jupiter adds warmth and ease, while Mars with Saturn adds tension between drive and restraint. A person rarely feels these planets separately: to them it's a single trait.",
+   "plus": "strong focus, wholeness, the energy of two planets pulling in one direction",
+   "minus": "it's hard to tell one planet from the other; extremes when conflicting forces end up together",
+   "facts": [
+    "One of the five aspects already used by the Alexandrian astronomer Claudius Ptolemy.",
+    "Almost all astrologers give the conjunction the widest orb: planets side by side are noticeable even a few degrees apart.",
+    "The meetings of Jupiter and Saturn have long been called “great conjunctions”. In his 1606 book “On the New Star”, Kepler showed how these meetings move from one element to the next."
+   ]
+  },
+  "sextile": {
+   "slug": "sextile",
+   "kind": "major",
+   "nick": "an opportunity waiting for a step",
+   "keywords": "opportunity, exchange, cooperation, skill",
+   "essence": "A sextile links planets that find it easy to agree. But on its own it does nothing: the benefit appears when the person acts.",
+   "how": "A sextile gives two planets a common language: one makes a suggestion, the other picks it up. It shows most often in conversation, learning and teamwork. It's more concrete than a trine and more turned toward the people around.",
+   "plus": "ease in communication, the knack of combining different abilities, readiness to seize a chance",
+   "minus": "an opportunity can slip by unnoticed if nobody responds to it",
+   "facts": [
+    "One of Ptolemy's five classical aspects. Together with the trine it counts as an “easy” aspect.",
+    "The sextile is often called the aspect of communication: it's about trading ideas, meeting people and making agreements.",
+    "Its orb is usually a little narrower than that of the conjunction, square, trine and opposition."
+   ]
+  },
+  "square": {
+   "slug": "square",
+   "kind": "major",
+   "nick": "tension that pushes to act",
+   "keywords": "friction, challenge, action, growth",
+   "essence": "Planets in a square pull in different directions. The friction doesn't let a person stand still and makes them look for a solution.",
+   "how": "A square feels like two needs arguing: you want both at once. A person may swing between them for a long time. Yet it's the square that gives strength and persistence once they learn to act rather than avoid the tension.",
+   "plus": "energy, courage, the ability to overcome obstacles, experience gained through one's own effort",
+   "minus": "inner strain, hasty decisions, conflicts that keep coming back",
+   "facts": [
+    "One of Ptolemy's five aspects. Together with the opposition it counts as a “hard” aspect.",
+    "Some astrologers call the square the most interesting aspect: it gives strength to those with enough courage and stamina.",
+    "“Square” here isn't a shape but a right angle between two planets on the chart wheel."
+   ]
+  },
+  "trine": {
+   "slug": "trine",
+   "kind": "major",
+   "nick": "natural ease and a gift",
+   "keywords": "harmony, gift, ease, good fortune",
+   "essence": "A trine usually links signs of the same element, so the planets understand each other effortlessly. It's the most harmonious of the major aspects.",
+   "how": "A trine is what comes naturally: a talent, support, a lucky coincidence. People often don't notice it, because to them it's normal. Its risk is passivity: a gift that isn't developed stays unused.",
+   "plus": "natural talent, inner calm, the ability to accept support",
+   "minus": "laziness, getting used to comfort, underrating one's own gift",
+   "facts": [
+    "One of Ptolemy's five aspects. Together with the sextile it counts as an “easy” aspect.",
+    "The name comes from the Greek for “triangle”. The three signs of one element form an equilateral triangle on the circle, which is why the elements are also called triplicities, or trigons."
+   ]
+  },
+  "opposition": {
+   "slug": "opposition",
+   "kind": "major",
+   "nick": "two poles in search of balance",
+   "keywords": "polarity, balance, other people, awareness",
+   "essence": "The planets face each other from opposite signs. They pull in opposite directions, and the main task of an opposition is to find a balance.",
+   "how": "An opposition is like a seesaw: a person gives themselves to one planet, then rushes to the other. Often they see one of the two in other people — partners, rivals, loved ones. Once they can hold both poles, an opposition gives a broad view and a talent for negotiation.",
+   "plus": "a broad view, seeing both sides, a gift for partnership",
+   "minus": "swinging between extremes, a habit of blaming others for difficulties",
+   "facts": [
+    "One of Ptolemy's five aspects. The opposition was traditionally seen as unfavorable, while modern astrologers also see it as a path to maturity.",
+    "The best-known opposition is the full Moon: the Sun and the Moon stand opposite each other."
+   ]
+  },
+  "semi-sextile": {
+   "slug": "semi-sextile",
+   "kind": "minor",
+   "nick": "neighbors who speak different languages",
+   "keywords": "neighborliness, subtle friction, adjustment",
+   "essence": "A semi-sextile usually links neighboring signs that have nothing in common. The tension between the planets is quiet but constant.",
+   "how": "The two planets are close but don't understand each other well. A person feels it as a minor discomfort rather than a conflict. Gradually they learn to combine two different needs, and that becomes a useful skill.",
+   "plus": "flexibility, the ability to adapt, a practical blend of different qualities",
+   "minus": "a slight but constant sense of unease that's hard to explain",
+   "facts": [
+    "A minor aspect. Some sources describe it as mildly harmonious, others as an aspect of subtle friction.",
+    "Its orb is narrow: usually about 1°."
+   ]
+  },
+  "quintile": {
+   "slug": "quintile",
+   "kind": "minor",
+   "nick": "creative flair and a signature style",
+   "keywords": "talent, creativity, craft, originality",
+   "essence": "The quintile is linked to creative ability and a knack for seeing patterns. It doesn't press like a square, and it doesn't come for free like a trine.",
+   "how": "A quintile shows up as a particular flair that unfolds through practice and a style of one's own. The planets in a quintile hint at what exactly a person could master. Without working on it, this flair easily goes unnoticed.",
+   "plus": "originality, a creative approach, a flair for craft and problem-solving",
+   "minus": "the ability is easy to overlook and never develop",
+   "facts": [
+    "The quintile is among the aspects Johannes Kepler described in “The Harmony of the World” (1619). Ptolemy didn't use it.",
+    "Its orb is very narrow: usually from half a degree to two."
+   ]
+  },
+  "quincunx": {
+   "slug": "quincunx",
+   "kind": "minor",
+   "nick": "two themes that need constant adjusting",
+   "keywords": "adjustment, correction, discomfort, the search for balance",
+   "essence": "A quincunx links signs with no shared element or modality, so the planets don't understand each other well. The tension doesn't explode as in a square; it builds up.",
+   "how": "A person keeps adjusting something, and each time only for a while: it seems that one area of life gets in the way of another. A quick, final solution rarely works here. Once they accept constant fine-tuning as normal, these planets start working together.",
+   "plus": "flexibility, attention to detail, the ability to change approach",
+   "minus": "a sense of discomfort, tiredness from constant correcting",
+   "facts": [
+    "Its other name is the inconjunct, meaning “not joined”.",
+    "Two planets in a sextile, both quincunx a third, form the figure called a yod. It's also known as the “Finger of God”."
+   ]
+  }
+ },
+ "ASPECT_ORDER": [
+  "conjunction",
+  "sextile",
+  "square",
+  "trine",
+  "opposition",
+  "semi-sextile",
+  "quintile",
+  "quincunx"
+ ],
+ "GROUP_RETRO": "Retrograde planets",
+ "GROUP_RETRO_LEAD": "Planets that, at the moment of birth, seemed from Earth to be moving backward. What this means in a birth chart, how often it happens and how it differs from a retrograde in the sky.",
+ "ANCHOR_RETRO": "retrograde",
+ "RETRO_SLUG": "retrograde",
+ "RETRO_MENU_ALL": "What retrograde means",
+ "RETRO_TITLE": "Retrograde Planets in the Birth Chart: What They Mean",
+ "RETRO_H1": "Retrograde planets in the birth chart",
+ "RETRO_DESC": "What a retrograde planet means in a birth chart: Mercury, Venus, Mars and the outer planets, how often it happens and how it differs from a retrograde in the sky.",
+ "RETRO_LEAD": "A retrograde planet in a chart is one that, at the moment of birth, seemed from Earth to be moving backward. In the table of planets it's marked with the letter R or Rx.",
+ "RETRO_SECTIONS": [
+  [
+   "Why a planet “goes backward”",
+   "No planet actually turns back. Earth is moving along its orbit too, and when it overtakes a more distant planet, that planet seems to stop in the sky, step back and then move forward again. In the same way, a car you overtake on the highway seems for a moment to be going backward. Mercury and Venus “step back” when they pass between the Sun and Earth."
+  ],
+  [
+   "The Sun and the Moon are never retrograde",
+   "Seen from Earth, the Sun and the Moon always move forward through the zodiac. So only planets can be retrograde in a chart — from Mercury to Pluto."
+  ],
+  [
+   "What a retrograde planet means in a chart",
+   "The energy of such a planet is turned inward: a person first lives through and thinks over its theme, and only then shows it outwardly. The theme may unfold later, by an unusual route or through returning to something already covered. A retrograde planet isn't weaker than the others; it works differently."
+  ],
+  [
+   "Personal and outer planets",
+   "Retrogrades matter most for Mercury, Venus and Mars: they describe how a person thinks, feels and acts. Jupiter, Saturn, Uranus, Neptune and Pluto are retrograde for months every year, so in a chart it's an ordinary thing. Their retrograde is read as a shade of meaning, together with the sign, house and aspects."
+  ],
+  [
+   "A refinement, not a verdict",
+   "A planet's sign, house and aspects weigh more than its motion. That's why many astrologers don't bring up retrogrades when they first look at a chart. Traditional astrology saw delays and obstacles in them, while modern astrology sees a different, inward way of expression."
+  ]
+ ],
+ "RETRO_HISTORY_TITLE": "A little history",
+ "RETRO_HISTORY": [
+  "The word “retrograde” comes from the Latin for “stepping backward”.",
+  "The word “planet” means “wanderer” in Greek. Ancient astronomers were puzzled that these lights sometimes moved forward and sometimes stepped back.",
+  "To explain the backward steps, back in the 3rd century BC Apollonius proposed epicycles — small circles a planet travels along while it circles the Earth.",
+  "Ptolemy used the words “retrograde” and “direct” for the motion of planets among the stars. That it's only an illusion caused by Earth's own motion was understood in Copernicus's time."
+ ],
+ "RETRO_TABLE_TITLE": "How often planets are retrograde",
+ "RETRO_COL_PLANET": "Planet",
+ "RETRO_COL_EVERY": "Turns retrograde",
+ "RETRO_COL_LONG": "Retrograde lasts",
+ "RETRO_COL_SHARE": "People born with it retrograde",
+ "RETRO_TABLE_NOTE": "Calculated from astronomical tables for {a}–{b}. The share of people is the share of time the planet is retrograde: that's what you get if births are spread evenly through the year.",
+ "RETRO_CALENDAR": "When the planets are retrograde this year and next — see the {link}.",
+ "RETRO_CALENDAR_LINK": "retrograde planets calendar",
+ "RETRO_ARTICLES": "Each planet in detail",
+ "RETRO_PLANET_TITLE": "{adj} {name} in the Birth Chart: Meaning",
+ "RETRO_PLANET_H1": "{adj} {name} in the birth chart",
+ "RETRO_PLANET_DESC": "{adj} {name} in the birth chart: {nick}. What it means, strengths and weaknesses, how common it is.",
+ "RETRO_ADJ": {
+  "m": "Retrograde",
+  "f": "Retrograde"
+ },
+ "RETRO_FACTS": "Retrograde at a glance",
+ "RETRO_HOW": "How it shows up",
+ "RETRO_MORE": "Retrograde",
+ "RETRO_PLANET_LINK": "{adj} {name} in the birth chart",
+ "RETRO_ABOUT_PLANET": "About the planet itself",
+ "RETRO_BACK": "Retrograde planets",
+ "RETRO_EVERY_DAYS": "every {days} days",
+ "RETRO_EVERY_YEAR": "about once a year, every {days} days",
+ "RETRO_EVERY_YEARS": "once every {years} years",
+ "RETRO_LONG_TEXT": "{a} to {b} days",
+ "RETRO_SHARE_TEXT": "about {p}%",
+ "RETRO_PLANETS": {
+  "Mercury": {
+   "slug": "mercury",
+   "nick": "a mind that comes back to check",
+   "keywords": "reflection, depth, double-checking, a train of thought of one's own",
+   "essence": "With Mercury retrograde, the mind works inward: it thinks first and speaks later. Such a person takes in information more slowly but more deeply.",
+   "how": "They often ask again, reread and go back to what was said. An answer on the spot is harder for them than a considered one. Their thoughts take unusual routes, so they notice what others miss.",
+   "plus": "depth of thought, attention to detail, an original angle, humor with a logic of its own",
+   "minus": "second-guessing their own words, slow reactions in conversation, a habit of checking many times",
+   "facts": [
+    "Mercury retrograde in a birth chart isn't the same as Mercury retrograde in the sky right now. The sky changes within weeks, while a birth chart describes a lasting trait.",
+    "Mercury turns retrograde more often than any other planet, several times a year. So a retrograde Mercury in a birth chart is fairly common."
+   ]
+  },
+  "Venus": {
+   "slug": "venus",
+   "nick": "love and taste shaped by one's own experience",
+   "keywords": "personal values, depth of feeling, reserve, independent taste",
+   "essence": "With Venus retrograde, feelings run deep but don't always show. Such a person forms their own values and taste rather than following fashion.",
+   "how": "In relationships they need time to understand what they really feel. Light small talk can be harder for them than a serious conversation. Sometimes reserve hides doubts about their own worth, and then it matters to learn to value themselves without others' approval.",
+   "plus": "depth of feeling, loyalty to their values, independent taste, taking closeness seriously",
+   "minus": "shyness, doubts about their own worth, a habit of hiding feelings",
+   "facts": [
+    "Venus retrograde is the rarest retrograde in birth charts: fewer people have it than any other retrograde planet.",
+    "Venus moves backward around its inferior conjunction with the Sun, when it passes between the Sun and Earth."
+   ]
+  },
+  "Mars": {
+   "slug": "mars",
+   "nick": "strength that gathers inside first",
+   "keywords": "considered action, inner energy, one's own pace, conviction",
+   "essence": "With Mars retrograde, energy first builds up inside. Such a person weighs things for a long time before acting, but then acts with deep conviction.",
+   "how": "Head-on competition and pressure can unsettle them, and anger sometimes bursts out suddenly after being held back for a long time. They more often reach their goals by indirect routes. They work best at their own pace, without being rushed.",
+   "plus": "stamina, thoughtfulness, inner strength, the ability to act in their own way",
+   "minus": "difficulty standing up for themselves, held-back anger that suddenly breaks through, doubting their own strength",
+   "facts": [
+    "Mars turns retrograde less often than any other planet, so a retrograde Mars in a chart is uncommon.",
+    "The middle of a Mars retrograde falls at its opposition, when Earth passes between the Sun and Mars."
+   ]
+  },
+  "Jupiter": {
+   "slug": "jupiter",
+   "nick": "faith and growth found along one's own path",
+   "keywords": "personal convictions, inner growth, first-hand experience",
+   "essence": "With Jupiter retrograde, a person looks for meaning and faith on their own. Ready-made answers and other people's authority convince them less than their own experience.",
+   "how": "Their views may be unusual, and their growth goes inward: understanding first, outward success later. They're reluctant to rely on luck, so they plan carefully. Sometimes they need to allow themselves what others take for granted without hesitation.",
+   "plus": "independent views, wisdom drawn from experience, prudence",
+   "minus": "distrust of good luck, worrying too much about the future, doubting they deserve good things",
+   "facts": [
+    "Jupiter is retrograde for several months every year, so a retrograde Jupiter in a chart is ordinary, not rare.",
+    "As with the other outer planets, Jupiter's retrograde is a refinement rather than a main trait: its sign and house matter more."
+   ]
+  },
+  "Saturn": {
+   "slug": "saturn",
+   "nick": "inner discipline and rules of one's own",
+   "keywords": "responsibility, self-control, inner rules",
+   "essence": "Saturn retrograde turns limits and duties inward. Such a person is their own strict judge and learns their own rules through personal experience.",
+   "how": "On the outside they may look confident, while inside they doubt themselves and fear letting someone down. Formal rules and protocol sometimes make them tense. Over the years they develop a discipline of their own that holds better than any outside demand.",
+   "plus": "self-discipline, responsibility, maturity earned through their own work",
+   "minus": "guilt, being too demanding of themselves, a hidden fear of failure",
+   "facts": [
+    "Saturn is retrograde for several months every year, so this placement is common in birth charts.",
+    "Saturn turns retrograde about once a year — every time Earth catches up with it along its orbit."
+   ]
+  },
+  "Uranus": {
+   "slug": "uranus",
+   "nick": "freedom that grows from within",
+   "keywords": "inner independence, quiet change, originality",
+   "essence": "Uranus retrograde makes the need for freedom an inner one. Such a person changes quietly, and how different they are isn't always visible from outside.",
+   "how": "They may hide their quirks and be wary of sudden change. The strain of holding back sometimes breaks out in a sudden rebellion, after which life returns to its usual course. They do best when their independence has a calm outlet in everyday life.",
+   "plus": "original thinking, inner freedom, the ability to change gradually",
+   "minus": "fear of change, hidden discontent, sudden outbursts after long patience",
+   "facts": [
+    "Uranus is retrograde for about five months every year, so a great many people have it retrograde, and it partly describes a generation.",
+    "Uranus was the first planet discovered with a telescope: William Herschel found it in 1781."
+   ]
+  },
+  "Neptune": {
+   "slug": "neptune",
+   "nick": "dreams and faith kept out of sight",
+   "keywords": "inner world, dreams, compassion, intuition",
+   "essence": "Neptune retrograde turns dreams, faith and compassion inward. Such a person rarely shows their vulnerability and spiritual search.",
+   "how": "They guard their inner world and share it only with those close to them. Sometimes they're afraid to dream too boldly, or they expect the worst so as not to be disappointed. Creative work and quiet spiritual practices help them open up what they've kept inside for a long time.",
+   "plus": "deep intuition, rich imagination, a sober view of illusions",
+   "minus": "distrust, fear of dreaming, hidden vulnerability",
+   "facts": [
+    "People born in roughly the same months of each year have Neptune retrograde, so it's read together with the sign, house and aspects.",
+    "Galileo saw Neptune in 1612–1613 but took it for a star. On the day he first noticed it, Neptune had just turned retrograde."
+   ]
+  },
+  "Pluto": {
+   "slug": "pluto",
+   "nick": "inner strength and deep change",
+   "keywords": "inner strength, depth, control, renewal",
+   "essence": "Pluto retrograde turns the themes of power, control and deep change inward. Such a person goes through them privately and rarely talks about them.",
+   "how": "They may be wary of being controlled or betrayed, and keep those fears to themselves. They aren't always aware of their own wish to have influence. Deep changes in their life more often start on the inside, with rethinking, and only later become visible.",
+   "plus": "inner strength, a capacity for deep renewal, insight",
+   "minus": "hidden distrust, fear of losing control, a habit of going through everything alone",
+   "facts": [
+    "Pluto is retrograde for more than five months every year, so a great many people have it retrograde.",
+    "Retrograde motion is also seen in the dwarf planets of the Kuiper Belt, the group Pluto belongs to."
+   ]
+  }
+ },
+ "RETRO_ORDER": [
+  "Mercury",
+  "Venus",
+  "Mars",
+  "Jupiter",
+  "Saturn",
+  "Uranus",
+  "Neptune",
+  "Pluto"
+ ]
+}

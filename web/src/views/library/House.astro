@@ -1,0 +1,52 @@
+---
+import Chips from '../../components/Chips.astro';
+import Glyph from '../../components/Glyph.astro';
+import Tabs from '../../components/Tabs.astro';
+import Back from '../../components/library/Back.astro';
+import ChartNote from '../../components/library/ChartNote.astro';
+import HouseEntry from '../../components/library/HouseEntry.astro';
+import PageLink from '../../components/library/PageLink.astro';
+import Pager from '../../components/library/Pager.astro';
+import Row from '../../components/library/Row.astro';
+import Page from '../../layouts/Page.astro';
+import { PLANET_ORDER, houseKind, naturalSign, rulers } from '../../lib/astrology.ts';
+import { HOUSES, type House, SIGNS, type Texts, fill } from '../../lib/texts.ts';
+import { words } from '../../lib/words.ts';
+import { href, pageName } from '../../server/pages.ts';
+
+const { t, page } = Astro.props as { t: Texts; page: { kind: 'house'; house: House } };
+const { house } = page;
+const { library: L, houseSigns: S } = t;
+const h = L.HOUSES[house];
+const name = pageName(t, page);
+const values = { name, house: name, n: house, nth: words(t.lang).ordinal(house), nick: h.nick, spheres: h.spheres };
+const text = (template: string) => fill(template, values);
+const natural = naturalSign(house);
+const history = S.HOUSE_HISTORY[house];
+---
+<Page t={t} page={page} title={text(L.HOUSE_TITLE)} description={text(L.HOUSE_DESC)} h1={text(L.HOUSE_H1)}>
+  <Back t={t} />
+  <p class="lib-hero"><span class="glyph num">{house}</span><span><b>{L.HOUSE_SPHERES}:</b> {h.spheres}</span></p>
+  <p class="lead">{h.text}</p>
+  <Row label={L.HOUSE_TYPE} text={`${L.HOUSE_KIND[houseKind(house)]}.`} />
+  <Row label={L.HOUSE_NATURAL}><PageLink t={t} to={{ kind: 'sign', sign: natural }} glyph={natural} /> · {rulers(natural).map((planet, i) => <>{i > 0 && ', '}<PageLink t={t} to={{ kind: 'planet', planet }} glyph={planet} /></>)}</Row>
+  <h2 id="signs">{text(L.HOUSE_SIGNS)}</h2>
+  <p class="muted">{L.HOUSE_RULER_NOTE}</p>
+  <Tabs label={text(L.HOUSE_SIGNS)} chips={SIGNS.map((sign) => ({ href: `#sign-${sign}`, glyph: sign, label: t.sign.nom[sign] }))}>
+    {SIGNS.map((sign) => (
+      <HouseEntry t={t} id={`sign-${sign}`} house={house} sign={sign}>
+        <Fragment slot="title"><Glyph name={sign} /> {`${name} ${t.sign.loc[sign]}`}</Fragment>
+      </HouseEntry>
+    ))}
+  </Tabs>
+  {history && <>
+    <h2 id="history">{S.HISTORY_TITLE}</h2>
+    <p>{history}</p>
+    <p>{S.HISTORY_NOTE}</p>
+    <p class="small muted">{S.HISTORY_SOURCE}</p>
+  </>}
+  <h2>{L.GROUP_PLANETS} {text(t.labels.inHouse)}</h2>
+  <Chips items={PLANET_ORDER.map((planet) => ({ href: href(t, { kind: 'planetInHouse', planet, house }), glyph: planet, label: t.planet[planet] }))} />
+  <ChartNote t={t} />
+  <Pager t={t} pages={HOUSES.map((x) => ({ kind: 'house', house: x }))} index={house - 1} label={L.GROUP_HOUSES} />
+</Page>

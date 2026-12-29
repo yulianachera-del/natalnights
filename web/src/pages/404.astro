@@ -1,0 +1,32 @@
+---
+import '../styles/theme.css';
+import '../styles/site.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import { texts } from '../lib/texts.ts';
+import { href } from '../server/pages.ts';
+const [uk, en] = [texts('uk'), texts('en')];
+const home = { kind: 'home' } as const;
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{`${uk.seo.NOT_FOUND.title} | ${uk.seo.SITE_NAME}`}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ThemeScript />
+    <script src="../scripts/zirnyk.js"></script>
+  </head>
+  <body>
+    <Header t={uk} />
+    <main>
+      <h1>{uk.seo.NOT_FOUND.title}</h1>
+      <p>{uk.seo.NOT_FOUND.text} <a href={href(uk, home)}>{uk.seo.CRUMB_HOME}</a></p>
+      <p lang="en">{en.seo.NOT_FOUND.title}. {en.seo.NOT_FOUND.text} <a href={href(en, home)}>{en.seo.CRUMB_HOME}</a></p>
+    </main>
+    <Footer t={uk} />
+  </body>
+</html>
