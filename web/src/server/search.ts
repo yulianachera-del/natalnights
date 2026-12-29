@@ -42,3 +42,10 @@ export function approaches(orb: (utc: number) => number, samples: ArrayLike<numb
   }
   return out;
 }
+
+/** Усі моменти, коли f міняє знак між сусідніми пробами; near відкидає розриви кутових величин. */
+export const zeros = (f: (utc: number) => number, samples: number[], near = Infinity) => samples.slice(1).flatMap((b, i) => {
+  const a = samples[i]!;
+  const [x, y] = [f(a), f(b)];
+  return x < 0 !== y < 0 && Math.abs(x) < near && Math.abs(y) < near ? [{ utc: root(f, a, b), rising: y > x }] : [];
+});

@@ -1,12 +1,12 @@
 /** «Мій рік · транзити»: небо на обрану дату, доми повільних планет і найближчі 12 місяців. */
 import { type AspectKey, type Lang, SIGNS, fill } from '../../lib/texts.ts';
-import { momentOf } from '../../lib/dates.ts';
+import { addDays, momentOf } from '../../lib/dates.ts';
 import { position } from '../ephemeris.ts';
 import { type CorePoint, type NatalView, houseAt, nextHouse } from '../reading/facts.ts';
 import { Memory } from './memory.ts';
 import { type Voice, voice } from './say.ts';
 import { type Context, type Transit, periodKey, steps, story } from './story.ts';
-import { type Period, TRANSITING, type Transiting, isActive, periodsAhead, transitPeriods, transitsAt } from './transits.ts';
+import { AHEAD, BACK, type Period, TRANSITING, type Transiting, isActive, periodsAhead, transitPeriods, transitsAt } from './transits.ts';
 import type { ForecastItem, ForecastSection, Tile, TransitForecast } from './types.ts';
 
 /** Скільки разів можна згадати той самий зв'язок у карті. */
@@ -45,11 +45,12 @@ function whyPeriod({ start, end, passes }: Period, say: Voice): string[] {
     ...(span ? [fill(T.WHY_SPAN, { span })] : [])];
 }
 
-export function transitReport(view: NatalView, date: string, lang: Lang): TransitForecast {
+/** zone — пояс відвідувача: за ним визначаємо дні точних аспектів. */
+export function transitReport(view: NatalView, date: string, lang: Lang, zone = 'UTC'): TransitForecast {
   const say = voice(lang);
   const T = say.f.transits;
   const noon = momentOf(date, 12, 'UTC');
-  const periods = transitPeriods(view, date);
+  const periods = transitPeriods(view, addDays(date, -BACK), addDays(date, AHEAD + 1), zone);
   const context: Context = { view, day: date, periods, memory: new Memory(SAY_TWICE), say };
   const inChart = (point: CorePoint) => say.why.point(view, point, fill(T.IN_CHART, { name: say.short(point) }));
   const sky = Object.fromEntries(TRANSITING.map((planet) => [planet, skyPlace(view, planet, noon, say)])) as Record<Transiting, ReturnType<typeof skyPlace>>;
@@ -118,19 +119,20 @@ export function transitReport(view: NatalView, date: string, lang: Lang): Transi
   ];
   return {
     title: T.TRANSITS_TITLE, summary: T.TRANSITS_SUMMARY, date, dateText: say.day(date), sections, noTime: view.cusps ? '' : T.NOTIME_NOTE,
-    glance: glance(date, today.length, [...slow, ...mars], say),
+    glance: glance(date, today.length, slow, mars, say),
   };
 }
 
 const todayKey = ({ planet, point, aspect }: { planet: string; point: string; aspect: string }) => `today-${planet}-${aspect}-${point}`;
 
-function glance(date: string, now: number, year: ForecastItem[], say: Voice): Tile[] {
+function glance(date: string, now: number, slow: ForecastItem[], mars: ForecastItem[], say: Voice): Tile[] {
   const T = say.f.transits;
-  const next = year.flatMap(({ title, period }) => period!.passes.filter((pass) => pass.exact && pass.day >= date).map(({ day }) => ({ day, title })))
-    .sort((a, b) => (`${a.day}${a.title}` < `${b.day}${b.title}` ? -1 : 1))[0];
+  const exact = (items: ForecastItem[], section: string) => items.flatMap(({ title, period }) =>
+    period!.passes.filter((pass) => pass.exact && pass.day >= date).map(({ day }) => ({ day, title, section })));
+  const next = [...exact(slow, 'year'), ...exact(mars, 'mars')].sort((a, b) => (`${a.day}${a.title}` < `${b.day}${b.title}` ? -1 : 1))[0];
   return [
-    { label: T.GLANCE_NOW, text: say.counted(now, 'transit'), section: 'year' },
-    ...(next ? [{ label: T.GLANCE_NEXT, text: `${say.day(next.day)}: ${next.title}`, section: 'today' }] : []),
-    { label: T.GLANCE_SLOW, text: say.counted(year.filter(({ planet }) => planet !== 'mars').length, 'period'), section: 'year' },
+    { label: T.GLANCE_NOW, text: say.counted(now, 'transit'), section: 'today' },
+    ...(next ? [{ label: T.GLANCE_NEXT, text: `${say.day(next.day)}: ${next.title}`, section: next.section }] : []),
+    { label: T.GLANCE_SLOW, text: say.counted(slow.length, 'period'), section: 'year' },
   ];
 }

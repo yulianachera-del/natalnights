@@ -9,7 +9,8 @@ import transits from '../../texts/en/transits.json' with { type: 'json' };
 import scenes from '../../texts/en/transits_scenes.json' with { type: 'json' };
 import steps from '../../texts/en/transits_steps.json' with { type: 'json' };
 import ties from '../../texts/en/transits_ties.json' with { type: 'json' };
-import { cap, fill } from '../../lib/texts.ts';
+import year from '../../texts/en/year.json' with { type: 'json' };
+import { type AspectKey, cap, fill } from '../../lib/texts.ts';
 import { words } from '../../lib/words.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
@@ -17,6 +18,7 @@ import { dictionary as reading } from '../reading/en.ts';
 import { joinLast, lowerKeys, mapValues } from '../reading/map.ts';
 import { monthDictionary } from './month-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
+import { yearDictionary } from './year-texts.ts';
 
 const { POINT, NAME } = reading.lines;
 const { ACTOR_NOW, ACTOR_PART, WHEN, SPAN, SUPPORT, CAUTION, ...linkTexts } = links;
@@ -27,6 +29,7 @@ const caps = (texts: string[]) => texts.map(cap);
 /** Сцену до вступу додає leadTo: в українській між ними буває кома. */
 const withoutScene = (text: string) => text.replace(' {scene}', '');
 
+const withArticle = (phrase: string) => `${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
 /** Аспект і роль точки в шаблонах місяця: готовий зворот складає TOUCH. */
 const TOUCHES = '{verb}, {which} {role}';
 const TIP = 'In practice: ';
@@ -78,6 +81,19 @@ export const dictionary = {
       return { retro: turn(month.STATION_TITLE.retro, month.STATION_RETRO), direct: turn(month.STATION_TITLE.direct, month.STATION_DIRECT) };
     }),
   },
+  year: {
+    ...year, ...yearDictionary(year, (kind, type) => {
+      const label = `${type} ${year.ECL_KIND[kind]} eclipse`;
+      return { label, name: withArticle(label) };
+    }, cap),
+    AGAIN: 'again ', NATAL_ACC: year.NATAL, NATAL_INST: year.NATAL, NATAL_GEN: year.NATAL, NATAL_INST_MANY: year.NATAL_MANY, INST: year.NAME, GEN: mapValues(year.RESULT, (_, planet) => year.NAME[planet]), MONTHS_LOC: year.MONTHS,
+    VERB: mapValues(year.VERB, (tenses) => tenses.map((text) => text.replace('{obj}', '{acc}'))),
+    SOLAR_INST: { ...year.NAME, ...year.SOLAR_POINT_NAME },
+    LINK_BOTH_HARD: year.LINK_BOTH_HARD.replace('{subject} {be}', '{names}').replace('{SP}', '{SP_inst}'),
+    PAIR_NEXT: mapValues(year.PAIR_OBJ, (before) => mapValues(year.NATAL, (natal) => before + natal)),
+    BOTH_FACT: year.BOTH_FACT.map((text) => text.replace('{point}', '{gen}')), BOTH_PREV: year.BOTH_PREV.replace('{Planet}', '{Planet_gen}'),
+    ALSO_ECLIPSE: year.ALSO_ECLIPSE.replace('{type} {kind} eclipse', '{label}'), WHY_COMPUTER_TIME: "{when}, your computer's time", WHY_ECLIPSE: '{kind} eclipse ({type}): {when}, {pos}',
+  },
 };
 
 export const grammar = {
@@ -119,6 +135,25 @@ export const grammar = {
   },
   /** Два дні того самого року: a — «March 5», b — «12, 2027», якщо й місяць той самий. */
   joinDays: (a: string, b: string, sameMonth: boolean) => ({ a: a.split(',')[0]!, b: sameMonth ? b.split(' ').slice(1).join(' ') : b }),
+  /** «March 5 and 7», «March 5–31», «March 30 and April 2». */
+  dayPair(a: string, b: string, sameMonth: boolean, how: 'and' | 'range') {
+    const [first, second] = [a.split(',')[0]!, b.split(',')[0]!];
+    const last = sameMonth ? second.split(' ')[1]! : second;
+    return `${first}${how === 'and' ? ' and ' : sameMonth ? '–' : ' – '}${last}`;
+  },
+  /** «your Sun and Mars are» */
+  andAre: (points: CorePoint[]) => `your ${joinLast(points.map((p) => NAME[p]), ' and ')} ${points.length > 1 ? 'are' : 'is'}`,
+  /** «an exact square to your natal Sun»; loose — аспект, який точним не став. */
+  nearTarget: (list: { aspect: AspectKey; natal: string }[], loose: boolean) => list.map(({ aspect, natal }) => {
+    const item = `${year.ASPECT_TO[aspect as keyof typeof year.ASPECT_TO]} ${natal}`;
+    return loose ? withArticle(item) : `an exact ${item}`;
+  }).join(' and '),
+  withoutHouse: (template: string) => template.replace(' (your {h} house)', '').replace(' in your {h} house', ''),
+  /** Вступ до висновку: «So» не стоїть поруч з іншим «so». */
+  yearLead(leads: string[], result: string, before: string, pick: (options: string[]) => string) {
+    const said = /\bso\b/i.test(result) || /\bso\b/i.test(before.split('. ').at(-1)!);
+    return pick(leads.filter((lead) => !(lead === 'So' && said)));
+  },
   /** Основи слів довших за чотири букви: щоб не повторювати їх у сусідніх реченнях. */
   stems: (text: string) => new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6))),
   counted: (n: number, what: 'transit' | 'period') => `${n} ${transits.COUNT[what][n === 1 ? 0 : 1]}`,

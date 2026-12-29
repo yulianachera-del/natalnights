@@ -1,6 +1,6 @@
 /** Будова прогнозів, однакова для обох мов і всіх розділів. */
 import type { AspectKey, House, Sign } from '../../lib/texts.ts';
-import type { Chart, ChartKey } from '../natal/chart.ts';
+import type { Chart, ChartKey, Planet } from '../natal/chart.ts';
 import type { Nature } from '../reading/facts.ts';
 import type { ReadingItem } from '../reading/types.ts';
 import type { Period } from './transits.ts';
@@ -16,8 +16,8 @@ export interface ForecastItem extends Omit<ReadingItem, 'links'> {
   period?: Period;
   links?: ForecastLink[];
 }
-/** Слова в тексті, що ведуть до іншого розділу або його пункту. */
-export interface ForecastLink { text: string; section: string; item?: string }
+/** Слова в тексті, що ведуть до іншого розділу, його пункту або до іншого прогнозу. */
+export type ForecastLink = { text: string; section: string; item?: string } | { text: string; step: 'transits' | 'solar' };
 export interface ForecastSection {
   key: string;
   title: string;
@@ -59,4 +59,31 @@ export interface MonthForecast {
   dateText: string;
   noTime: string;
   days: { day: string; moonSign: Sign; moonHouse: House | null; moon: string; events: MonthItem[] }[];
+}
+export interface YearMonth extends ForecastItem {
+  /** Перший і останній день. */
+  start: string;
+  end: string;
+  past: boolean;
+  now: boolean;
+  /** Місяць без нових довгих транзитів і точних дат повільних планет. */
+  quiet: boolean;
+  /** Головна подія й усі точні дати коротко — для стрічки місяців. */
+  headline: string;
+  events: string[];
+}
+export interface YearForecast {
+  title: string;
+  /** «з 5 березня 2027 до 4 березня 2028». */
+  period: string;
+  place: string;
+  intro: string;
+  months: YearMonth[];
+  /** Поточний місяць без зв'язків із соляром: зразок для безкоштовної версії. */
+  sample: YearMonth;
+  start: string;
+  end: string;
+  /** Асцендент соляра, його дім у карті народження й управитель року. */
+  tone: { sign: Sign; house: House; ruler: Planet } | null;
+  noTime: string;
 }

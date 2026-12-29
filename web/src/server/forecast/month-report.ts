@@ -1,27 +1,18 @@
 /** «Мій місяць»: календар на 30 днів із тлумаченням кожної події. */
 import { type House, type Lang, SIGNS, fill } from '../../lib/texts.ts';
-import { momentOf } from '../../lib/dates.ts';
+import { addDays, momentOf } from '../../lib/dates.ts';
 import { position } from '../ephemeris.ts';
-import { offsetAt } from '../natal/timezones.ts';
+import { PREDICTIVE_ORB } from '../natal/aspects.ts';
 import { type NatalView, houseAt, houseOfPoint } from '../reading/facts.ts';
 import { Memory } from './memory.ts';
 import { type ExactTransit, type Ingress, type Lunation, MONTH_DAYS, type MonthEvent, type Station, monthDays } from './month.ts';
 import { type Voice, voice } from './say.ts';
-import { EXACT_ORB, isoDay } from './transits.ts';
+import { EXACT_ORB } from './transits.ts';
 import type { MonthForecast, MonthItem } from './types.ts';
-import { PREDICTIVE_ORB } from '../natal/aspects.ts';
-import { DAY_MS } from '../../lib/dates.ts';
 
 /** Що вже сказано в попередніх днях: щоб не повторювати той самий транзит чи дім. */
 interface Told { pairs: Map<string, string>; houses: Map<string, string>; memory: Memory }
 interface Scene { view: NatalView; zone: string; say: Voice; told: Told }
-
-/** «5 березня 2027, 14:05» за поясом відвідувача. */
-function when(utc: number, { zone, say }: Scene): string {
-  const local = new Date(utc + offsetAt(zone, utc / 1000) * 1000).toISOString();
-  const [y, m, d] = local.slice(0, 10).split('-');
-  return fill(say.f.month.WHEN, { d: d!, m: m!, y: y!, day: say.day(local.slice(0, 10)), time: local.slice(11, 16) });
-}
 
 function transitItem({ day, utc, planet, point, aspect, nature }: ExactTransit, scene: Scene, today: Set<string>) {
   const { view, say, told: { pairs, houses, memory } } = scene;
@@ -66,7 +57,7 @@ function transitItem({ day, utc, planet, point, aspect, nature }: ExactTransit, 
     why: [
       say.why.point(view, point),
       fill(T.WHY_SKY, { planet: say.short(planet), day: say.dayMonth(day), pos: say.why.place(sky) }) + yourHouse(house, say),
-      fill(T.WHY_EXACT, { aspect: say.aspectName(aspect), when: when(utc, scene) }),
+      fill(T.WHY_EXACT, { aspect: say.aspectName(aspect), when: scene.say.when(utc, scene.zone) }),
     ],
     rule: fill(T.WHY_RULE_TRANSIT, { exact: say.tenths(EXACT_ORB), orb: say.tenths(PREDICTIVE_ORB) }),
   };
@@ -104,7 +95,7 @@ function stationItem({ planet, turn, house, utc }: Station, scene: Scene) {
   const { title, text, where } = T.STATION[planet][turn];
   return {
     title, paragraphs: [house ? `${text} ${fill(where, { h: say.nth(house), about: T.HOUSE_ABOUT[house] })}` : text], step: T.STATION_STEP[turn], planet, station: turn,
-    why: [fill(T.WHY_STATION, { when: when(utc, scene) }) + yourHouse(house, say)], rule: T.WHY_STATION_RULE,
+    why: [fill(T.WHY_STATION, { when: scene.say.when(utc, scene.zone) }) + yourHouse(house, say)], rule: T.WHY_STATION_RULE,
   };
 }
 
@@ -127,6 +118,6 @@ export function monthReport(view: NatalView, start: string, lang: Lang, zone = '
     };
     return { day, moonSign, moonHouse, moon: moonHouse ? T.MOON_HOUSE[moonHouse] : '', events: events.map(build) };
   });
-  const last = isoDay(Date.parse(start) + (MONTH_DAYS - 1) * DAY_MS);
+  const last = addDays(start, MONTH_DAYS - 1);
   return { title: T.TITLE, start, end: last, dateText: `${say.day(start)} — ${say.day(last)}`, noTime: view.cusps ? '' : T.NOTIME_NOTE, days };
 }

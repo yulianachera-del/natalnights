@@ -1,9 +1,9 @@
 /** «Мій рік · соляр»: тон року, головна сфера, емоційний фокус, планети на кутах і зв'язки з картою народження. */
 import { type House, type Lang, cap, fill } from '../../lib/texts.ts';
 import { type ChartKey, type Chart, TEN, type Planet } from '../natal/chart.ts';
-import { offsetAt } from '../natal/timezones.ts';
+import { localIso } from '../natal/timezones.ts';
 import { phaseIndex } from '../natal/unknown-time.ts';
-import { byCore, houseAt, houseOfPoint, nextHouse, ruledHouses, signRulers, type CorePoint, type Nature } from '../reading/facts.ts';
+import { byCore, houseAt, houseOfPoint, natalView, nextHouse, ruledHouses, signRulers, type CorePoint, type Nature } from '../reading/facts.ts';
 import { lowerFirst } from '../reading/map.ts';
 import { degrees } from '../reading/say.ts';
 import type { Step } from '../reading/types.ts';
@@ -297,9 +297,8 @@ function natalItems(s: SolarStory): ForecastItem[] {
 export function solarReport(natal: Chart, date: string, place: SolarPlace, lang: Lang): SolarForecast {
   const say = voice(lang);
   const T = say.f.solar;
-  const year = solarChart(natal, date, place);
-  const local = (utc: number) => new Date(utc + offsetAt(place.zone, utc / 1000) * 1000).toISOString();
-  const [from, to] = [local(year.start), local(year.end)];
+  const year = solarChart(natalView(natal), natal.houseSystem, date, place);
+  const [from, to] = [localIso(place.zone, year.start), localIso(place.zone, year.end)];
   const [start, end] = [from.slice(0, 10), to.slice(0, 10)];
   const moment = fill(T.MOMENT, { day: say.day(start), time: from.slice(11, 16), place: place.name });
 

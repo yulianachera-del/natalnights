@@ -1,17 +1,18 @@
 /** Транзити: коли планети неба стають в аспект до точок карти народження. */
-import { DAY_MS, addDays } from '../../lib/dates.ts';
+import { DAY_MS, addDays, isoDate } from '../../lib/dates.ts';
 import type { AspectKey } from '../../lib/texts.ts';
 import { angleDiff } from '../../lib/zodiac.ts';
 import { position } from '../ephemeris.ts';
 import { PREDICTIVE, PREDICTIVE_ORB, aspectsBetween } from '../natal/aspects.ts';
 import type { ChartKey } from '../natal/chart.ts';
+import { localDay } from '../natal/timezones.ts';
 import { CORE, type CorePoint, type NatalView, type Nature, natureOf } from '../reading/facts.ts';
 import { approaches } from '../search.ts';
 
 export const TRANSITING = ['mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] as const;
 export type Transiting = (typeof TRANSITING)[number];
 /** Скільки днів до й після вибраної дати переглядаємо. */
-const BACK = 400;
+export const BACK = 400;
 export const AHEAD = 365;
 /** Аспект точний, якщо найменше відхилення не більше цього; інакше планета лише підходила близько. */
 export const EXACT_ORB = 0.1;
@@ -21,14 +22,14 @@ const EDGE = 2 * DAY_MS;
 /** Порядок для двох одночасних аспектів тієї самої пари точок. */
 const ASPECTS = PREDICTIVE.toSorted(([a], [b]) => (a < b ? -1 : 1));
 
-/** Найбільше зближення; через ретроградність їх буває кілька. Дні — за всесвітнім часом. */
+/** Найбільше зближення; через ретроградність їх буває кілька. День — за поясом відвідувача. */
 export interface Pass { day: string; orb: number; exact: boolean }
 export interface Period {
   planet: Transiting;
   point: CorePoint;
   aspect: AspectKey;
   nature: Nature;
-  /** Перший і останній дні в межах 3°; порожньо, якщо це поза проміжком перегляду. */
+  /** Перший і останній дні в межах 3° (за всесвітнім часом); порожньо, якщо це поза проміжком перегляду. */
   start: string | null;
   end: string | null;
   passes: Pass[];
@@ -40,46 +41,45 @@ export interface Period {
 export const targets = ({ cusps }: NatalView): readonly CorePoint[] =>
   cusps ? CORE : CORE.filter((p) => p !== 'moon' && p !== 'ascendant' && p !== 'medium_coeli');
 
-export const isoDay = (utc: number) => new Date(utc).toISOString().slice(0, 10);
 const midnight = (date: string) => Date.parse(`${date}T00:00:00Z`);
 const skies = new Map<string, Record<Transiting, Float64Array>>();
-/** Довготи опівночі за всесвітнім часом: однакові для всіх карт, тож останні дати тримаємо напоготові. */
-function sky(date: string): Record<Transiting, Float64Array> {
-  let found = skies.get(date);
+/** Довготи опівночі за всесвітнім часом: однакові для всіх карт, тож останні проміжки тримаємо напоготові. */
+function sky(first: number, count: number): Record<Transiting, Float64Array> {
+  const key = `${first} ${count}`;
+  let found = skies.get(key);
   if (!found) {
-    const from = midnight(date) - BACK * DAY_MS;
-    const days = (planet: Transiting) => Float64Array.from({ length: BACK + AHEAD + 2 }, (_, i) => position(planet, from + i * DAY_MS).longitude);
+    const days = (planet: Transiting) => Float64Array.from({ length: count }, (_, i) => position(planet, first + i * DAY_MS).longitude);
     found = Object.fromEntries(TRANSITING.map((planet) => [planet, days(planet)])) as Record<Transiting, Float64Array>;
     if (skies.size >= 8) skies.delete(skies.keys().next().value!);
-    skies.set(date, found);
+    skies.set(key, found);
   }
   return found;
 }
 
-/** Періоди транзитів від 400 днів до дати до року після неї. */
-export function transitPeriods(view: NatalView, date: string): Period[] {
-  const longitudes = sky(date);
-  const first = midnight(date) - BACK * DAY_MS;
+/** Періоди транзитів від дня from до дня to. */
+export function transitPeriods(view: NatalView, from: string, to: string, zone = 'UTC'): Period[] {
+  const first = midnight(from);
+  const end = (midnight(to) - first) / DAY_MS;
+  const longitudes = sky(first, end + 1);
   const at = (i: number) => first + i * DAY_MS;
-  const end = BACK + AHEAD + 1;
   const periods: Period[] = [];
   for (const planet of TRANSITING) {
     const days = longitudes[planet];
     for (const point of targets(view)) {
       const natal = view.points[point]!.longitude;
       for (const [aspect, angle] of ASPECTS) {
-        const from = (longitude: number) => Math.abs(Math.abs(angleDiff(longitude, natal)) - angle);
-        const orbs = Array.from(days, from);
+        const orbOf = (longitude: number) => Math.abs(Math.abs(angleDiff(longitude, natal)) - angle);
+        const orbs = Array.from(days, orbOf);
         for (let i = 0; i <= end; i++) {
           if (orbs[i]! > PREDICTIVE_ORB) continue;
           const start = i;
           while (i < end && orbs[i + 1]! <= PREDICTIVE_ORB) i++;
-          const period: Period = { planet, point, aspect, nature: natureOf(aspect), start: start ? isoDay(at(start)) : null, end: i < end ? isoDay(at(i)) : null, passes: [], peak: 0 };
-          for (const { utc, orb } of approaches((t) => from(position(planet, t).longitude), orbs, at, start, i)) {
+          const period: Period = { planet, point, aspect, nature: natureOf(aspect), start: start ? isoDate(at(start)) : null, end: i < end ? isoDate(at(i)) : null, passes: [], peak: 0 };
+          for (const { utc, orb } of approaches((t) => orbOf(position(planet, t).longitude), orbs, at, start, i)) {
             period.peak ||= utc;
             const exact = orb <= EXACT_ORB;
             const cut = (period.end === null && at(end) - utc <= EDGE) || (period.start === null && utc - first <= EDGE);
-            if (exact || !cut) period.passes.push({ day: isoDay(utc), orb, exact });
+            if (exact || !cut) period.passes.push({ day: localDay(zone, utc), orb, exact });
           }
           periods.push(period);
         }

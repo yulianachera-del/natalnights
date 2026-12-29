@@ -46,6 +46,10 @@ export function offsetAt(name: string, utc: number): number {
   return periodAt(z, countUpTo(z.at.length, (i) => z.at[i]!, utc)).offset;
 }
 
+/** Місцеві день і час миті utc (мілісекунди): «2027-03-05T14:05:00.000Z» — годинник цього поясу. */
+export const localIso = (name: string, utc: number) => new Date(utc + offsetAt(name, utc / 1000) * 1000).toISOString();
+export const localDay = (name: string, utc: number) => localIso(name, utc).slice(0, 10);
+
 export interface LocalTime {
   /** gap — такого часу не було (годинник перевели вперед), fold — він був двічі. */
   status: 'ok' | 'gap' | 'fold';

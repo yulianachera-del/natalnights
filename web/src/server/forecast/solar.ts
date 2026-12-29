@@ -35,10 +35,9 @@ export function aspectsToNatal(solar: Chart, natal: NatalView): SolarAspect[] {
 }
 
 export interface SolarPlace { name: string; lat: number; lng: number; zone: string }
-export function solarChart(natal: Chart, date: string, { lat, lng }: Pick<SolarPlace, 'lat' | 'lng'>, houseSystem: HouseSystem = natal.houseSystem) {
+export function solarChart(natal: NatalView, houseSystem: HouseSystem, date: string, { lat, lng }: Pick<SolarPlace, 'lat' | 'lng'>) {
   const [start, end] = solarReturns(natal.points.sun.longitude, date);
   const chart = buildChart(start, lat, lng, houseSystem);
-  const view = natalView(natal);
-  return { chart, view: natalView(chart), natal: view, start, end, aspects: aspectsToNatal(chart, view) };
+  return { chart, view: natalView(chart), natal, start, end, aspects: aspectsToNatal(chart, natal) };
 }
 export type SolarYear = ReturnType<typeof solarChart>;

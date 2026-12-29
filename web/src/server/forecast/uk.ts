@@ -11,7 +11,8 @@ import art from '../../texts/uk/transits_art.json' with { type: 'json' };
 import scenes from '../../texts/uk/transits_scenes.json' with { type: 'json' };
 import steps from '../../texts/uk/transits_steps.json' with { type: 'json' };
 import ties from '../../texts/uk/transits_ties.json' with { type: 'json' };
-import { cap, fill } from '../../lib/texts.ts';
+import year from '../../texts/uk/year.json' with { type: 'json' };
+import { type AspectKey, cap, fill } from '../../lib/texts.ts';
 import { plural, words } from '../../lib/words.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
@@ -19,6 +20,7 @@ import { joinLast, lowerFirst, lowerKeys, mapValues } from '../reading/map.ts';
 import { advice, dictionary as reading } from '../reading/uk.ts';
 import { monthDictionary } from './month-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
+import { yearDictionary } from './year-texts.ts';
 
 const { NAME } = reading.lines;
 const { smooth } = words('uk');
@@ -57,6 +59,9 @@ function split(sentence: string): string[] {
 }
 
 const withoutScene = (text: string) => text.replace('{scene}', '');
+
+/** Наближення: назву аспекту з точкою складає nearTarget. */
+const toTarget = (text: string) => text.replace('{aspect} з {inst}', '{target}');
 
 export const dictionary = {
   links: {
@@ -125,6 +130,24 @@ export const dictionary = {
     WHY_INGRESS_RULE: 'дім Сонця — на полудень за всесвітнім часом, за куспідами вашої карти', WHY_STATION: "Момент розвороту: {when} за часом цього комп'ютера",
     WHY_STATION_RULE: "момент зміни напрямку руху — за точним розрахунком бібліотеки; день — за часом цього комп'ютера",
   },
+  year: {
+    ...year, ...yearDictionary(year, (kind, type) => {
+      const label = `${type} ${year.ECL_KIND[kind]} затемнення`;
+      return { label, name: label };
+    }, (text) => text),
+    AGAIN: 'знову ', NATAL_INST_MANY: year.NATAL_INST_MANY, YOUR: year.NAME, COUNT_OTHER: 'Усі', WAS: ['була', 'буде'],
+    SOLAR_INST: { ...year.INST, ...year.SOLAR_POINT_NAME, ascendant: year.INST.ascendant },
+    LINK_BOTH_HARD: year.LINK_BOTH_HARD.replace('{Point}', '{names}'), PAIR_NEXT: { soft: year.NATAL_ACC, hard: year.NATAL_INST, conj: year.NATAL_ACC },
+    NEAR: year.NEAR.map(toTarget), NEAR_FAR: year.NEAR_FAR.map(toTarget), NEAR_STATION: year.NEAR_STATION.map(toTarget),
+    ECL_FACT: year.ECL_FACT.map((text) => text.replace('{type} {kind} затемнення', '{name}')), ECL_NEAR_NOTIME: notime.ECL_NEAR, NO_TIME_NOTE: notime.YEAR_NOTE,
+    ALSO_ECLIPSE: year.ALSO_ECLIPSE.replace('{type} {kind} затемнення', '{label}'), HEADLINE_ECLIPSE: '{d} · {kind} затемнення',
+    LINK_TRANSITS: '«Ваш рік · транзити»', LINK_SOLAR: '«Соляр»',
+    WHY_COMPUTER_TIME: "{when} за часом цього комп'ютера", WHY_ECLIPSE: '{kind} затемнення ({type}): {when}, {pos}', WHY_SOLAR: '{SP} соляра → {point}: {aspect}, орбіс {orb}',
+    WHY_RULER: 'Управитель року: {planet} (керує знаком Асцендента соляра)', WHY_STATION: '{planet} {motion} з {when}, {pos}', WHY_RETRO: 'ретроградний', WHY_DIRECT: 'прямий',
+    WHY_SUN_RULE: 'дім Сонця неба — на полудень за всесвітнім часом, за куспідами вашої карти',
+    WHY_MAIN_RULE: 'головне — найвагоміша подія місяця: точні дати повільних планет, транзити до Сонця, Місяця, Асцендента, MC і управителя карти{solar} — вище; повторна хвиля — нижче',
+    WHY_MAIN_SOLAR: " та зв'язки із солярем",
+  },
 };
 
 export const grammar = {
@@ -169,6 +192,19 @@ export const grammar = {
     return { houses: rules[0]!.old ? `за традицією ${houses}` : houses, rules: '' };
   },
   joinDays: (a: string, b: string, sameMonth: boolean) => ({ a: a.split(' ').slice(0, sameMonth ? 1 : 2).join(' '), b }),
+  dayPair(a: string, b: string, sameMonth: boolean, how: 'and' | 'range') {
+    const [first, second] = [a, b].map((day) => day.split(' ').slice(0, 2).join(' ')) as [string, string];
+    return `${sameMonth ? first.split(' ')[0] : first}${how === 'and' ? ' і ' : sameMonth ? '–' : ' — '}${second}`;
+  },
+  andAre: (points: CorePoint[]): string => joinLast(points.map((p) => NAME[p]), ' і '),
+  nearTarget: (list: { aspect: AspectKey; natal: string }[], _loose: boolean) =>
+    list.map(({ aspect, natal }) => `${year.ASPECT_GEN[aspect as keyof typeof year.ASPECT_GEN]} з ${natal}`).join(' і точного '),
+  withoutHouse: (template: string) => template.replace(' (ваш {h}-й дім)', '').replace(' у вашому {h}-му домі', ''),
+  yearLead(leads: string[], result: string, before: string, pick: (options: string[]) => string) {
+    const said = result.includes(', тож') || before.split('. ').at(-1)!.includes('тож');
+    const lead = pick(leads.filter((x) => !(x === 'Тож' && said)));
+    return lead === 'У результаті' && result.startsWith('це') ? 'Тому' : lead;
+  },
   stems(text: string) {
     const found = new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6)));
     return found.difference(new Set(['показу', 'відпов']));

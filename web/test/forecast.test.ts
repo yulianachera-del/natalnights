@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { angleDiff } from '../src/lib/zodiac.ts';
+import { addDays } from '../src/lib/dates.ts';
 import type { Lang } from '../src/lib/texts.ts';
 import { position } from '../src/server/ephemeris.ts';
 import { monthReport } from '../src/server/forecast/month-report.ts';
@@ -9,6 +10,8 @@ import { solarReturns } from '../src/server/forecast/solar.ts';
 import { transitReport } from '../src/server/forecast/transit-report.ts';
 import { transitPeriods } from '../src/server/forecast/transits.ts';
 import type { Forecast } from '../src/server/forecast/types.ts';
+import { monthsOf } from '../src/server/forecast/year.ts';
+import { yearReport } from '../src/server/forecast/year-report.ts';
 import { buildChart } from '../src/server/natal/chart.ts';
 import { unknownTime } from '../src/server/natal/unknown-time.ts';
 import { natalView } from '../src/server/reading/facts.ts';
@@ -71,8 +74,8 @@ test('Точні дні транзитів: у цей день планета с
   let checked = 0;
   for (const { chart, date } of charts.slice(0, 4)) {
     const view = natalView(chart);
-    const edge = iso(Date.parse(date) - 400 * DAY);         // раніше розрахунок не дивиться
-    for (const { planet, point, aspect, passes } of transitPeriods(view, date)) {
+    const edge = addDays(date, -400);         // раніше розрахунок не дивиться
+    for (const { planet, point, aspect, passes } of transitPeriods(view, edge, addDays(date, 366))) {
       for (const { day, orb, exact } of passes.filter((pass) => pass.day !== edge)) {
         const noon = Date.parse(`${day}T12:00:00Z`);
         const at = (utc: number) => Math.abs(Math.abs(angleDiff(position(planet, utc).longitude, view.points[point]!.longitude)) - ANGLE[aspect]!);
@@ -128,4 +131,34 @@ test('Місяць: день події — за поясом відвідува
   const moved = [...utc].filter(([title, day]) => tokyo.has(title) && tokyo.get(title) !== day);
   assert.ok(moved.length > 0);
   for (const [title, day] of moved) assert.equal(Date.parse(tokyo.get(title)!) - Date.parse(day), DAY);
+});
+
+test('Рік по місяцях: місяці йдуть без пропусків, а короткий уривок приєднано до сусіднього', () => {
+  for (const [from, to] of [['2027-03-05', '2028-03-05'], ['2027-01-28', '2028-01-28'], ['2027-06-03', '2028-06-02'], ['2027-08-01', '2028-08-01']] as const) {
+    const months = monthsOf(from, to);
+    assert.equal(months[0]![0], from);
+    assert.equal(months.at(-1)![1], to);
+    months.slice(1).forEach(([start], i) => assert.equal(start, months[i]![1]));
+    for (const [a, b] of months) assert.ok(Date.parse(b) - Date.parse(a) >= 7 * DAY, a);
+  }
+});
+
+test('Рік по місяцях: тексти повні, ті самі місяці й події в обох мовах', () => {
+  for (const { view, date, hs } of [...charts.slice(0, 7).map(({ chart, date }) => ({ view: natalView(chart), date, hs: chart.houseSystem })), ...days.map((x) => ({ ...x, hs: 'P' as const }))]) {
+    const [uk, en] = both((lang) => yearReport(view, hs, date, KYIV, lang));
+    for (const [r, lang] of [[uk, 'uk'], [en, 'en']] as const) checkStrings({ ...r, tone: null }, lang);
+    assert.ok(uk.start <= date && date <= uk.end);
+    assert.deepEqual(en.months.map((m) => [m.key, m.events.length, m.steps.length, m.paragraphs.length]), uk.months.map((m) => [m.key, m.events.length, m.steps.length, m.paragraphs.length]));
+    assert.equal(uk.months.filter(({ now }) => now).length, 1);
+    assert.equal(uk.months.filter(({ links }) => links?.length).length, 1);
+    assert.equal(uk.sample.key, uk.months.find(({ now }) => now)!.key);
+    for (const { past, end, steps, paragraphs, modes } of uk.months) {
+      assert.equal(past, end < date);
+      assert.ok(!past || !steps.length);
+      if (modes) assert.equal(modes.length, paragraphs.length);
+    }
+    assert.equal(!uk.noTime, !!view.cusps);
+    assert.equal(!!uk.tone, !!view.cusps);
+    if (!view.cusps) assert.ok(strings(uk.months).every((line) => !/-(?:й|му) (?:дім|домі)|Асцендент [^і]|соляр[аі]/.test(line)));
+  }
 });

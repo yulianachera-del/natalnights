@@ -30,7 +30,7 @@ function wallClock(utc: number, zone: Zone = 'Europe/Kiev'): number {
 }
 
 const midnightUtc = (date: string) => Date.parse(`${date}T00:00:00Z`);
-const isoDate = (utc: number) => new Date(utc).toISOString().slice(0, 10);
+export const isoDate = (utc: number) => new Date(utc).toISOString().slice(0, 10);
 
 /** Справжня дата календаря в межах сайту: «2026-02-30» не проходить. */
 export function isSiteDate(date: string): boolean {
