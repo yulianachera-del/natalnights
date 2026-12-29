@@ -56,13 +56,13 @@ function rimDays(year: number): RimDay[] {
 
 interface Token { id: Planet; longitude: number; shown: number; level: number }
 /** Два ряди для планет: зовнішній і внутрішній, у частках радіуса. */
-const ROWS = [0.835, 0.723];
+export const ROWS = [0.835, 0.723];
 
 /**
  * Планети, що стоять поруч, розходяться по двох рядах, а в одному ряду — розсуваються, щоб не закривати одна одну.
- * Нитка від кожної веде до її справжнього місця на колі.
+ * Нитка від кожної веде до її справжнього місця на колі. За межу свого знаку планета не виходить.
  */
-function placeTokens(points: { id: Planet; longitude: number }[], size: number): Token[] {
+export function placeTokens(points: { id: Planet; longitude: number }[], size: number): Token[] {
   const sorted = [...points].sort((a, b) => a.longitude - b.longitude);
   const room = (level: number) => (2.15 * size) / ROWS[level]! / RAD;     // ширина жетона в градусах
   let start = 0;
@@ -78,7 +78,11 @@ function placeTokens(points: { id: Planet; longitude: number }[], size: number):
     const close = before && norm360(p.longitude - before.longitude) < room(0) * 1.2;
     tokens.push({ ...p, shown: p.longitude, level: close ? 1 - before.level : 0 });
   }
-  for (let pass = 0; pass < 12; pass++) {
+  const insideSign = (p: Token) => {
+    const start = p.longitude - (p.longitude % 30);
+    p.shown = Math.min(start + 29.99, Math.max(start, p.shown));
+  };
+  for (let pass = 0; pass < 40; pass++) {
     for (let i = 0; i < tokens.length; i++) {
       for (let j = i + 1; j < tokens.length; j++) {
         const [a, b] = [tokens[i]!, tokens[j]!];
@@ -86,6 +90,8 @@ function placeTokens(points: { id: Planet; longitude: number }[], size: number):
         if (a.level !== b.level || overlap <= 0 || angleDiff(b.shown, a.shown) < -room(a.level)) continue;
         a.shown -= overlap / 2;
         b.shown += overlap / 2;
+        insideSign(a);
+        insideSign(b);
       }
     }
   }
@@ -93,6 +99,7 @@ function placeTokens(points: { id: Planet; longitude: number }[], size: number):
 }
 
 export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date: string) => void): DiskHandle {
+  const listeners = new AbortController();
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const grain = paperGrain();
   const glyphs = new Map<string, Path2D>();
@@ -106,7 +113,7 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
   let radius = 1;
   let frame = 0;
 
-  const wake = () => { frame ||= requestAnimationFrame(tick); };
+  const wake = () => { if (!listeners.signal.aborted) frame ||= requestAnimationFrame(tick); };
 
   function moveTo(utc: number) {
     time = Math.min(LAST, Math.max(FIRST, utc));
@@ -311,7 +318,6 @@ export function mountDisk(canvas: HTMLCanvasElement, date: string, onDate: (date
   const inside = ([x, y]: XY) => Math.hypot(x, y) < radius * 1.04;
   const angle = ([x, y]: XY) => Math.atan2(-y, x) / RAD;
 
-  const listeners = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(type: K, handler: (e: HTMLElementEventMap[K]) => void) =>
     canvas.addEventListener(type, handler, { signal: listeners.signal });
 
