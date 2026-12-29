@@ -5,6 +5,7 @@
 import { DAY_MS } from '../lib/dates.ts';
 import { angleDiff, norm360 } from '../lib/zodiac.ts';
 import { eclipsesFrom, position, type Point } from './ephemeris.ts';
+import { root } from './search.ts';
 
 export const FIRST_YEAR = 1920;            // роки, для яких є переходи між знаками
 export const LAST_YEAR = 2040;
@@ -22,26 +23,6 @@ const STEP: Record<Point, number> = {
 const minuteOf = (utc: number) => Math.round(utc / 60_000);
 const yearStart = (year: number) => Date.UTC(year, 0, 1);
 const longitude = (point: Point, utc: number) => position(point, utc).longitude;
-
-/** Мить, коли f міняє знак між a і b (метод Іллінойс — січні з обмеженням), з точністю до 20 мс. */
-function root(f: (utc: number) => number, a: number, b: number): number {
-  let fa = f(a);
-  let fb = f(b);
-  if (fa === 0) return a;
-  for (let i = 0; i < 60 && b - a > 20; i++) {
-    let mid = b - (fb * (b - a)) / (fb - fa);
-    if (!(mid > a && mid < b)) mid = (a + b) / 2;
-    const fm = f(mid);
-    if (fm === 0) return mid;
-    if (fm < 0 === fa < 0) {
-      // той самий кінець двічі поспіль — далі ділимо навпіл, інакше відрізок звужується лише з одного боку
-      a = mid; fa = fm; fb /= 2;
-    } else {
-      b = mid; fb = fm; fa /= 2;
-    }
-  }
-  return (a + b) / 2;
-}
 
 /** Переходи точки між знаками від мити from до to. */
 function crossings(point: Point, from: number, to: number): { utc: number; sign: number; from: number }[] {

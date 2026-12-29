@@ -1,5 +1,5 @@
 /** Будова прогнозів, однакова для обох мов і всіх розділів. */
-import type { AspectKey, House } from '../../lib/texts.ts';
+import type { AspectKey, House, Sign } from '../../lib/texts.ts';
 import type { Chart, ChartKey } from '../natal/chart.ts';
 import type { Nature } from '../reading/facts.ts';
 import type { ReadingItem } from '../reading/types.ts';
@@ -45,4 +45,18 @@ export interface SolarForecast extends Forecast {
   moment: string;
   placeNote: string;
   chart: Chart;
+}
+export interface MonthItem extends ForecastItem {
+  kind: 'lunation' | 'station' | 'ingress' | 'transit';
+  lunation?: 'new' | 'full';
+  station?: 'retro' | 'direct';
+}
+export interface MonthForecast {
+  title: string;
+  /** Перший і останній день календаря. */
+  start: string;
+  end: string;
+  dateText: string;
+  noTime: string;
+  days: { day: string; moonSign: Sign; moonHouse: House | null; moon: string; events: MonthItem[] }[];
 }

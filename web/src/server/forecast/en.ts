@@ -1,6 +1,7 @@
 /** Англійські тексти прогнозів. Українські (uk.ts) зведено до тих самих назв і підстановок. */
 import base from '../../texts/en/base.json' with { type: 'json' };
 import links from '../../texts/en/links.json' with { type: 'json' };
+import month from '../../texts/en/month.json' with { type: 'json' };
 import solar from '../../texts/en/solar.json' with { type: 'json' };
 import solarArt from '../../texts/en/solar_art.json' with { type: 'json' };
 import solarMore from '../../texts/en/solar_more.json' with { type: 'json' };
@@ -14,6 +15,7 @@ import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
 import { dictionary as reading } from '../reading/en.ts';
 import { joinLast, lowerKeys, mapValues } from '../reading/map.ts';
+import { monthDictionary } from './month-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 
 const { POINT, NAME } = reading.lines;
@@ -25,6 +27,8 @@ const caps = (texts: string[]) => texts.map(cap);
 /** Сцену до вступу додає leadTo: в українській між ними буває кома. */
 const withoutScene = (text: string) => text.replace(' {scene}', '');
 
+/** Аспект і роль точки в шаблонах місяця: готовий зворот складає TOUCH. */
+const TOUCHES = '{verb}, {which} {role}';
 const TIP = 'In practice: ';
 const advice = (text: string) => {
   const body = cap(text.replace(TIP, '').trim());
@@ -55,6 +59,24 @@ export const dictionary = {
     RULE_PHASE: 'the phase is the angle from the Sun to the Moon of the solar return, 8 phases of 45°',
     RULE_ANGLE: 'a planet on an angle of the year stands in the 1st, 4th, 7th or 10th house of the solar return',
     RULE_ASPECT: 'aspects of the solar return planets and angles to your chart, with an orb of up to 3°',
+  },
+  month: {
+    ...month, ...monthDictionary(month, (aspect, point) => {
+      const angle = point === 'ascendant' || point === 'medium_coeli';
+      const short = fill(month.VERB[aspect === 'conjunction' && angle ? 'conjunction_angle' : aspect as keyof typeof month.VERB], { point: month.POINT[point] });
+      return { short, full: `${short}, ${angle ? month.WHICH[point] : 'which shows'} ${month.POINT_ROLE[point]}` };
+    }, cap),
+    AGAIN: month.AGAIN.replace('{verb}', '{touch}'), SENTENCE_ASPECT: month.SENTENCE_ASPECT.replace(TOUCHES, '{touch}'),
+    SENTENCE_ASPECT_SAME: month.SENTENCE_ASPECT_SAME.replace(TOUCHES, '{touch}'), MARS_STEP: mapValues(month.MARS_STEP, caps),
+    NOTIME_NEW_STEP: cap(month.NOTIME_NEW_STEP), NOTIME_FULL_STEP: cap(month.NOTIME_FULL_STEP), WHEN: '{day}, {time}',
+    STATION: mapValues(month.STATION_MEANING, (meaning, key) => {
+      const planet = NAME[key];
+      const turn = (title: string, template: string) => {
+        const [text, where] = template.split(" It's moving") as [string, string];
+        return { title: fill(title, { planet }), text: fill(text, { planet, meaning }), where: `It's moving${where}` };
+      };
+      return { retro: turn(month.STATION_TITLE.retro, month.STATION_RETRO), direct: turn(month.STATION_TITLE.direct, month.STATION_DIRECT) };
+    }),
   },
 };
 

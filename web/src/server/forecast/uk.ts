@@ -1,6 +1,7 @@
 /** Українські тексти прогнозів, зведені до назв і підстановок з en.ts, щоб складав їх один код. */
 import baseArt from '../../texts/uk/base_art.json' with { type: 'json' };
 import core from '../../texts/uk/core.json' with { type: 'json' };
+import month from '../../texts/uk/month.json' with { type: 'json' };
 import notime from '../../texts/uk/notime.json' with { type: 'json' };
 import solar from '../../texts/uk/solar.json' with { type: 'json' };
 import solarArt from '../../texts/uk/solar_art.json' with { type: 'json' };
@@ -16,6 +17,7 @@ import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
 import { joinLast, lowerFirst, lowerKeys, mapValues } from '../reading/map.ts';
 import { advice, dictionary as reading } from '../reading/uk.ts';
+import { monthDictionary } from './month-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 
 const { NAME } = reading.lines;
@@ -92,6 +94,36 @@ export const dictionary = {
     RULE_PHASE: 'фаза — кут від Сонця до Місяця соляра, 8 фаз по 45°',
     RULE_ANGLE: 'планета на куті року — у 1-му, 4-му, 7-му чи 10-му домі соляра',
     RULE_ASPECT: 'аспекти планет і кутів соляра до вашої карти — з орбісом до 3°',
+  },
+  month: {
+    ...month, ...monthDictionary(month, (aspect, point) => {
+      const verb = month.VERB[aspect === 'conjunction' && point in month.POINT_ACC ? 'conjunction_angle' : aspect as keyof typeof month.VERB];
+      const names = [(month.POINT_ACC as Record<string, string>)[point] ?? '', (month.POINT_INST as Record<string, string>)[point] ?? '', month.POINT_GEN[point]];
+      const put = ([acc, inst, gen]: string[]) => fill(verb, { acc: acc!, inst: inst!, gen: gen! });
+      const role = month.POINT_ROLE[point];
+      return { short: put(names.map((text) => text.split(/,| — /)[0]!)), full: `${put(names)} показує${/^(?:де|що|як|куди) /.test(role) ? ',' : ''} ${role}` };
+    }, (text) => text),
+    AGAIN: month.AGAIN.replace('{verb}', '{touch}'), SENTENCE_ASPECT: month.SENTENCE_ASPECT.replace('{verb} {role}', '{touch}'),
+    SENTENCE_ASPECT_SAME: month.SENTENCE_ASPECT_SAME.replace('{verb} {role}', '{touch}'),
+    MARS_TEXT: transits.TRANSIT_TEXT.mars, MARS_STEP: mapValues(transits.TRANSIT_STEP.mars, (steps, nature) => [...steps, ...transits.TRANSIT_STEP_SPARE[nature]]),
+    WHEN: '{d}.{m}.{y}, {time}', NEW_WORD: 'Молодик', FULL_WORD: 'Повня',
+    NOTIME_NEW_TITLE: notime.NEW_TITLE, NOTIME_NEW_TEXT: notime.NEW_TEXT, NOTIME_NEW_STEP: notime.NEW_STEP,
+    NOTIME_FULL_TITLE: notime.FULL_TITLE, NOTIME_FULL_TEXT: notime.FULL_TEXT, NOTIME_FULL_STEP: notime.FULL_STEP, NOTIME_NOTE: notime.MONTH_NOTE,
+    STATION: mapValues(month.STATION_MEANING, (meaning, key) => {
+      const planet = NAME[key];
+      const [retro_word, direct_word] = (month.RETRO_WORD as Record<string, string[]>)[key] ?? ['ретроградним', 'прямим'];
+      const turn = (title: string, template: string, word: string) => {
+        const [text, where] = template.split('. {Pronoun}') as [string, string];
+        return { title: fill(title, { planet, retro_word: word, direct_word: word }), text: `${fill(text, { planet, word, meaning })}.`, where: cap(month.PRONOUN[key]) + where };
+      };
+      return { retro: turn(month.STATION_TITLE.retro, month.STATION_RETRO, retro_word!), direct: turn(month.STATION_TITLE.direct, month.STATION_DIRECT, direct_word!) };
+    }),
+    WHY_SKY: '{planet} неба на полудень {day}: {pos}', WHY_SKY_HOUSE: ', ваш {h}-й дім', WHY_EXACT: "Точний аспект ({aspect}): {when} за часом цього комп'ютера",
+    WHY_RULE_TRANSIT: 'день точного аспекту (орбіс у точці до {exact}°), орбіс транзиту {orb}° — як у блоці «Транзити»', WHY_LUNATION: '{what}: Місяць {loc}',
+    WHY_LUNATION_RULE: 'момент — між двома полуднями за кутом між Сонцем і Місяцем (0° — молодик, 180° — повня), з точністю до доби',
+    WHY_LUNATION_RULE_NOTIME: 'момент — між двома полуднями за кутом між Сонцем і Місяцем (0° — молодик, 180° — повня), з точністю до доби; дому без часу народження немає',
+    WHY_INGRESS_RULE: 'дім Сонця — на полудень за всесвітнім часом, за куспідами вашої карти', WHY_STATION: "Момент розвороту: {when} за часом цього комп'ютера",
+    WHY_STATION_RULE: "момент зміни напрямку руху — за точним розрахунком бібліотеки; день — за часом цього комп'ютера",
   },
 };
 

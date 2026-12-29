@@ -3,6 +3,7 @@ import test from 'node:test';
 import { angleDiff } from '../src/lib/zodiac.ts';
 import type { Lang } from '../src/lib/texts.ts';
 import { position } from '../src/server/ephemeris.ts';
+import { monthReport } from '../src/server/forecast/month-report.ts';
 import { solarReport } from '../src/server/forecast/solar-report.ts';
 import { solarReturns } from '../src/server/forecast/solar.ts';
 import { transitReport } from '../src/server/forecast/transit-report.ts';
@@ -32,12 +33,15 @@ const strings = (value: unknown): string[] =>
 const both = <T>(build: (lang: Lang) => T) => LANGS.map(build) as [T, T];
 const keysOf = (r: Forecast) => r.sections.flatMap((s) => s.items.map(({ key }) => `${s.key} ${key}`));
 
+function checkStrings(report: unknown, lang: Lang) {
+  for (const text of strings(report)) {
+    assert.doesNotMatch(text, /[{}]|undefined|null|NaN|\s\s|\s[,.;:]|\.\.|^\s|\s$/);
+    if (lang === 'en') assert.doesNotMatch(text.replaceAll('Київ', ''), /[а-яіїєґ]/i);
+  }
+}
 function checkTexts(reports: [Forecast, Forecast]) {
   reports.forEach((r, i) => {
-    for (const text of strings({ ...r, noTime: '', chart: null, moment: '' })) {
-      assert.doesNotMatch(text, /[{}]|undefined|null|NaN|\s\s|\s[,.;:]|\.\.|^\s|\s$/);
-      if (LANGS[i] === 'en') assert.doesNotMatch(text.replaceAll('Київ', ''), /[а-яіїєґ]/i);
-    }
+    checkStrings({ ...r, noTime: '', chart: null, moment: '' }, LANGS[i]!);
     for (const s of r.sections) {
       assert.ok(s.items.length || s.empty, s.key);
       for (const item of s.items) assert.ok(item.title && item.paragraphs.length && item.paragraphs.every(Boolean), item.key);
@@ -100,4 +104,28 @@ test('У день народження соляр починається тог�
   const [start] = solarReturns(chart.points.sun.longitude, '2027-07-13');
   assert.equal(iso(start), iso(solarReturns(chart.points.sun.longitude, iso(start))[0]));
   assert.ok(solarReturns(chart.points.sun.longitude, iso(start - DAY))[0] < start - 300 * DAY);
+});
+
+test('Місяць: тексти повні, ті самі події в обох мовах, і кожна — у свій день', () => {
+  for (const { view, date } of [...charts.map(({ chart, date }) => ({ view: natalView(chart), date })), ...days]) {
+    const [uk, en] = both((lang) => monthReport(view, date, lang));
+    for (const [r, lang] of [[uk, 'uk'], [en, 'en']] as const) checkStrings(r.days.map(({ moon, ...day }) => (moon ? { moon, ...day } : day)), lang);
+    assert.equal(uk.days.length, 30);
+    assert.equal(uk.days[0]!.day, date);
+    assert.equal(!uk.noTime, !!view.cusps);
+    const keys = (r: typeof uk) => r.days.flatMap(({ events }) => events.map(({ key }) => key));
+    assert.deepEqual(keys(en), keys(uk));
+    assert.equal(new Set(keys(uk)).size, keys(uk).length);
+    assert.ok(uk.days.flatMap(({ events }) => events).filter(({ kind }) => kind === 'lunation').length >= 2);
+    if (!view.cusps) assert.ok(uk.days.every(({ moonHouse, events }) => moonHouse === null && events.every(({ why }) => why.every((line) => !/-й дім/.test(line)))));
+  }
+});
+
+test('Місяць: день події — за поясом відвідувача', () => {
+  const view = natalView(charts[2]!.chart);
+  const moments = (zone: string) => monthReport(view, '2027-03-01', 'uk', zone).days.flatMap(({ day, events }) => events.filter(({ kind }) => kind === 'transit').map((e) => [e.title, day] as const));
+  const [utc, tokyo] = [new Map(moments('UTC')), new Map(moments('Asia/Tokyo'))];
+  const moved = [...utc].filter(([title, day]) => tokyo.has(title) && tokyo.get(title) !== day);
+  assert.ok(moved.length > 0);
+  for (const [title, day] of moved) assert.equal(Date.parse(tokyo.get(title)!) - Date.parse(day), DAY);
 });
