@@ -25,7 +25,7 @@ const yearStart = (year: number) => Date.UTC(year, 0, 1);
 const longitude = (point: Point, utc: number) => position(point, utc).longitude;
 
 /** Переходи точки між знаками від мити from до to. */
-function crossings(point: Point, from: number, to: number): { utc: number; sign: number; from: number }[] {
+export function crossings(point: Point, from: number, to: number): { utc: number; sign: number; from: number }[] {
   const out: { utc: number; sign: number; from: number }[] = [];
   const at = (utc: number) => {
     const { longitude, speed } = position(point, utc);

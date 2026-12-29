@@ -63,7 +63,7 @@ export function voice(lang: Lang) {
       aspect: ({ a, b, aspect, orb: x }: Aspect) => fill(lines.ASPECT_LINE, {
         a: short(a), b: short(b), aspect: lines.ASPECT[aspect as keyof typeof lines.ASPECT], orb: orb(x),
       }),
-      cusp({ cusps }: NatalView, house: number) {
+      cusp({ cusps }: Pick<NatalView, 'cusps'>, house: number) {
         const { degree, sign } = cusps![house - 1]!;
         return fill(lines.CUSP, { nth: nth(house), place: `${degrees(degree)} ${nom[sign]}` });
       },

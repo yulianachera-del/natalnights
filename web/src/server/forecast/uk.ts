@@ -3,6 +3,7 @@ import baseArt from '../../texts/uk/base_art.json' with { type: 'json' };
 import core from '../../texts/uk/core.json' with { type: 'json' };
 import month from '../../texts/uk/month.json' with { type: 'json' };
 import notime from '../../texts/uk/notime.json' with { type: 'json' };
+import progressions from '../../texts/uk/progressions.json' with { type: 'json' };
 import solar from '../../texts/uk/solar.json' with { type: 'json' };
 import solarArt from '../../texts/uk/solar_art.json' with { type: 'json' };
 import more from '../../texts/uk/solar_more.json' with { type: 'json' };
@@ -19,6 +20,7 @@ import type { CorePoint, Nature } from '../reading/facts.ts';
 import { joinLast, lowerFirst, lowerKeys, mapValues } from '../reading/map.ts';
 import { advice, dictionary as reading } from '../reading/uk.ts';
 import { monthDictionary } from './month-texts.ts';
+import { progressionDictionary } from './progression-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 import { yearDictionary } from './year-texts.ts';
 
@@ -62,6 +64,8 @@ const withoutScene = (text: string) => text.replace('{scene}', '');
 
 /** Наближення: назву аспекту з точкою складає nearTarget. */
 const toTarget = (text: string) => text.replace('{aspect} з {inst}', '{target}');
+
+const { TILE_TABS: _, ...progressionTexts } = progressions;
 
 export const dictionary = {
   links: {
@@ -111,7 +115,7 @@ export const dictionary = {
     AGAIN: month.AGAIN.replace('{verb}', '{touch}'), SENTENCE_ASPECT: month.SENTENCE_ASPECT.replace('{verb} {role}', '{touch}'),
     SENTENCE_ASPECT_SAME: month.SENTENCE_ASPECT_SAME.replace('{verb} {role}', '{touch}'),
     MARS_TEXT: transits.TRANSIT_TEXT.mars, MARS_STEP: mapValues(transits.TRANSIT_STEP.mars, (steps, nature) => [...steps, ...transits.TRANSIT_STEP_SPARE[nature]]),
-    WHEN: '{d}.{m}.{y}, {time}', NEW_WORD: 'Молодик', FULL_WORD: 'Повня',
+    SHORT_DAY: '{d}.{m}.{y}', NEW_WORD: 'Молодик', FULL_WORD: 'Повня',
     NOTIME_NEW_TITLE: notime.NEW_TITLE, NOTIME_NEW_TEXT: notime.NEW_TEXT, NOTIME_NEW_STEP: notime.NEW_STEP,
     NOTIME_FULL_TITLE: notime.FULL_TITLE, NOTIME_FULL_TEXT: notime.FULL_TEXT, NOTIME_FULL_STEP: notime.FULL_STEP, NOTIME_NOTE: notime.MONTH_NOTE,
     STATION: mapValues(month.STATION_MEANING, (meaning, key) => {
@@ -147,6 +151,18 @@ export const dictionary = {
     WHY_SUN_RULE: 'дім Сонця неба — на полудень за всесвітнім часом, за куспідами вашої карти',
     WHY_MAIN_RULE: 'головне — найвагоміша подія місяця: точні дати повільних планет, транзити до Сонця, Місяця, Асцендента, MC і управителя карти{solar} — вище; повторна хвиля — нижче',
     WHY_MAIN_SOLAR: " та зв'язки із солярем",
+  },
+  progressions: {
+    ...progressionTexts, ...progressionDictionary(progressions, { your: 'ваш', go: 'перейшов', back: 'повернувся' }),
+    FULL_TITLE: `${progressions.TITLE} на {day} року`, PROG_MOON: 'прогресивний Місяць', OR: ' або ', ELEMENT_LOC: lowerKeys(progressions.ELEMENT_LOC), HOUSE_TILE: '{h}-й дім',
+    SIGN_INST: solarArt.SIGN_INST, SIGN_FROM: mapValues(core.SIGN_GEN, (name) => `з ${name}`),
+    SIGN_TO: {
+      Ari: 'в Овен', Tau: 'у Телець', Gem: 'у Близнюки', Can: 'у Рак', Leo: 'у Лев', Vir: 'у Діву',
+      Lib: 'у Терези', Sco: 'у Скорпіон', Sag: 'у Стрілець', Cap: 'у Козеріг', Aqu: 'у Водолій', Pis: 'у Риби',
+    },
+    MOON_SIGN_FACT: progressions.MOON_SIGN_FACT.replace('{next_acc}', '{new}'), MOON_SIGN_FACT_BIRTH: progressions.MOON_SIGN_FACT_BIRTH.replace('{next_acc}', '{new}'),
+    NO_CHANGE: [progressions.NO_CHANGE, progressions.NO_CHANGE], NOTIME_MOON: notime.PROGRESSIONS_MOON, NOTIME_IF: 'якщо народилися о {time}',
+    NOTIME_RULE: 'без часу народження — лише те, що однакове для початку й кінця можливого часу',
   },
 };
 
@@ -209,6 +225,8 @@ export const grammar = {
     const found = new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6)));
     return found.difference(new Set(['показу', 'відпов']));
   },
+  age: (years: number) => `${years} ${plural(years, 'рік', 'роки', 'років')}`,
+  daysAfter: (days: number) => fill(progressions.DAYS_AFTER, { days: `${days} ${plural(days, 'день', 'дні', 'днів')}` }),
   counted: (n: number, what: 'transit' | 'period') =>
     `${n} ${what === 'transit' ? plural(n, 'транзит', 'транзити', 'транзитів') : plural(n, 'період', 'періоди', 'періодів')}`,
 };

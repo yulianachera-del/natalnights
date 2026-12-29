@@ -5,6 +5,8 @@ import { addDays } from '../src/lib/dates.ts';
 import type { Lang } from '../src/lib/texts.ts';
 import { position } from '../src/server/ephemeris.ts';
 import { monthReport } from '../src/server/forecast/month-report.ts';
+import { progressionReport, progressionsWithoutTime } from '../src/server/forecast/progression-report.ts';
+import { progressions } from '../src/server/forecast/progressions.ts';
 import { solarReport } from '../src/server/forecast/solar-report.ts';
 import { solarReturns } from '../src/server/forecast/solar.ts';
 import { transitReport } from '../src/server/forecast/transit-report.ts';
@@ -25,10 +27,10 @@ const charts = Array.from({ length: 12 }, (_, i) => ({
   chart: buildChart(Date.UTC(1938, 4, 1) + i * 2431.37 * DAY, ((i * 37) % 120) - 60, ((i * 71) % 360) - 180, i % 5 ? 'P' : 'W'),
   date: iso(Date.UTC(2024, 0, 9) + i * 157 * DAY),
 }));
-const days = Array.from({ length: 4 }, (_, i) => ({
-  view: viewsWithoutTime(unknownTime(iso(Date.UTC(1961, 2, 3) + i * 3773 * DAY), { kind: 'day' }, 7200, { lat: 50.45, lng: 30.52 }))[1]!,
-  date: iso(Date.UTC(2025, 5, 1) + i * 211 * DAY),
-}));
+const days = Array.from({ length: 4 }, (_, i) => {
+  const unknown = unknownTime(iso(Date.UTC(1961, 2, 3) + i * 3773 * DAY), { kind: 'day' }, 7200, { lat: 50.45, lng: 30.52 });
+  return { unknown, view: viewsWithoutTime(unknown)[1], date: iso(Date.UTC(2025, 5, 1) + i * 211 * DAY) };
+});
 const KYIV = { name: 'Київ', lat: 50.45, lng: 30.52, zone: 'Europe/Kyiv' };
 
 const strings = (value: unknown): string[] =>
@@ -160,5 +162,30 @@ test('Рік по місяцях: тексти повні, ті самі міс�
     assert.equal(!uk.noTime, !!view.cusps);
     assert.equal(!!uk.tone, !!view.cusps);
     if (!view.cusps) assert.ok(strings(uk.months).every((line) => !/-(?:й|му) (?:дім|домі)|Асцендент [^і]|соляр[аі]/.test(line)));
+  }
+});
+
+test('Прогресії: тексти повні, пункти в обох мовах ті самі', () => {
+  for (const { chart, date } of charts) checkTexts(both((lang) => progressionReport(chart, date, lang)));
+  for (const { unknown, date } of days) checkTexts(both((lang) => progressionsWithoutTime(unknown, date, lang)));
+});
+
+test('Прогресії: день неба за рік життя, а зміни — саме на межах знака, дому й фази', () => {
+  const YEAR = 365.24219;
+  for (const { chart, date } of charts) {
+    const { birth, now, sky, sign, house, phase, changes, longitude } = progressions(chart, date);
+    assert.ok(Math.abs((now - birth) / YEAR - (sky - birth)) < 1);
+    const moonAt = (life: number) => position('moon', birth + (life - birth) / YEAR).longitude;
+    const near = (life: number | null, target: number) => life === null || assert.ok(Math.abs(angleDiff(moonAt(life), target)) < 1e-5);
+    near(sign.since, Math.floor(longitude.moon / 30) * 30);
+    near(sign.until, Math.floor(longitude.moon / 30) * 30 + 30);
+    near(house.since, chart.cusps[house.is - 1]!.longitude);
+    near(house.until, chart.cusps[house.next - 1]!.longitude);
+    for (const { since, until } of [sign, house, phase]) assert.ok((since ?? birth) <= now && (until ?? Infinity) > now);
+    for (const { planet, when, back } of changes) {
+      const { longitude: at, speed } = position(planet, birth + (when - birth) / YEAR);
+      assert.ok(Math.abs(angleDiff(at, Math.round(at / 30) * 30)) < 1e-5);
+      assert.equal(back, speed < 0);
+    }
   }
 });

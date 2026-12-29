@@ -2,6 +2,7 @@
 import { type AspectKey, type Lang, fill } from '../../lib/texts.ts';
 import { words } from '../../lib/words.ts';
 import { localIso } from '../natal/timezones.ts';
+import { zodiac } from '../natal/chart.ts';
 import { type Shared, voice as readingVoice } from '../reading/say.ts';
 import * as en from './en.ts';
 import * as uk from './uk.ts';
@@ -19,8 +20,13 @@ export function voice(lang: Lang) {
     const [year, month, d] = date.split('-').map(Number) as [number, number, number];
     return words(lang).day({ day: d, month, year }, 0);
   };
+  /** «05.03.2027» / «March 5, 2027». */
+  const shortDay = (date: string) => {
+    const [y, m, d] = date.split('-') as [string, string, string];
+    return fill(dictionary.month.SHORT_DAY, { d, m, y, day: day(date) });
+  };
   return {
-    ...reading, ...grammar, f: dictionary, day,
+    ...reading, ...grammar, f: dictionary, day, shortDay,
     /** «5 березня» / «March 5». */
     dayMonth: (date: string) => grammar.joinDays(day(date), '', false).a,
     /** «5 і 7 березня», «5–31 березня»: місяць називаємо раз, якщо він той самий. */
@@ -31,9 +37,11 @@ export function voice(lang: Lang) {
     /** «05.03.2027, 14:05» / «March 5, 2027, 14:05» за поясом zone. */
     when(utc: number, zone: string) {
       const local = localIso(zone, utc);
-      const [y, m, d] = local.slice(0, 10).split('-') as [string, string, string];
-      return fill(dictionary.month.WHEN, { d, m, y, day: day(local.slice(0, 10)), time: local.slice(11, 16) });
+      return `${shortDay(local.slice(0, 10))}, ${local.slice(11, 16)}`;
     },
+    signAt: (longitude: number) => zodiac(longitude).sign,
+    /** «12°34′ Лев» за довготою. */
+    pos: (longitude: number, retrograde = false) => reading.why.place({ ...zodiac(longitude), retrograde }),
     aspectName: (aspect: AspectKey) => ASPECT[aspect as keyof typeof ASPECT],
   };
 }

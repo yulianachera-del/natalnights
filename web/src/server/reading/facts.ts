@@ -45,7 +45,7 @@ export const arc = (a: number, b: number) => Math.abs(angleDiff(a, b));
 export const oppositeHouse = (house: House) => ((house + 5) % 12 + 1) as House;
 export const nextHouse = (house: House) => (house % 12 + 1) as House;
 /** Дім карти, у який потрапляє довгота; без часу народження домів немає. */
-export const houseAt = ({ cusps }: NatalView, longitude: number): House | null =>
+export const houseAt = ({ cusps }: Pick<NatalView, 'cusps'>, longitude: number): House | null =>
   cusps && houseOf(longitude, cusps.map((cusp) => cusp.longitude));
 /** Дім точки; Асцендент і MC самі відкривають 1-й і 10-й доми. */
 export const houseOfPoint = ({ points }: NatalView, key: ChartKey): House | null =>

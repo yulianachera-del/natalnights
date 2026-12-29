@@ -15,6 +15,8 @@ export interface ForecastItem extends Omit<ReadingItem, 'links'> {
   house?: House;
   period?: Period;
   links?: ForecastLink[];
+  /** Абзаци — рядки переліку. */
+  list?: true;
 }
 /** Слова в тексті, що ведуть до іншого розділу, його пункту або до іншого прогнозу. */
 export type ForecastLink = { text: string; section: string; item?: string } | { text: string; step: 'transits' | 'solar' };
@@ -86,4 +88,11 @@ export interface YearForecast {
   /** Асцендент соляра, його дім у карті народження й управитель року. */
   tone: { sign: Sign; house: House; ruler: Planet } | null;
   noTime: string;
+}
+export interface ProgressionForecast extends Forecast {
+  date: string;
+  dateText: string;
+  accuracy: string;
+  /** Мить, на яку береться небо прогресивної карти; без часу народження її немає. */
+  sky: number | null;
 }

@@ -1,6 +1,6 @@
 /** «Рік по місяцях»: головні події кожного місяця разом із темою соляра. */
 import { addDays } from '../../lib/dates.ts';
-import { type AspectKey, type House, type Lang, SIGNS, cap, fill } from '../../lib/texts.ts';
+import { type AspectKey, type House, type Lang, cap, fill } from '../../lib/texts.ts';
 import type { HouseSystem } from '../ephemeris.ts';
 import { type CorePoint, type NatalView, type Nature, houseOfPoint, natureOf } from '../reading/facts.ts';
 import type { Step } from '../reading/types.ts';
@@ -198,7 +198,7 @@ class YearStory {
     const { T, say, data, zone } = this;
     const inChart = (point: CorePoint) => say.why.point(data.view, point, fill(say.f.transits.IN_CHART, { name: say.short(point) }));
     const place = (longitude: number, house: House | null) =>
-      say.why.place({ sign: SIGNS[Math.floor(longitude / 30) % 12]!, degree: longitude % 30, retrograde: false }) + (house ? fill(say.f.month.WHY_SKY_HOUSE, { h: say.nth(house) }) : '');
+      say.pos(longitude) + (house ? fill(say.f.month.WHY_SKY_HOUSE, { h: say.nth(house) }) : '');
     const when = (utc: number) => fill(T.WHY_COMPUTER_TIME, { when: say.when(utc, zone) });
     if (group.kind === 'eclipse') {
       const { kind, type, utc, longitude, house, near } = group.eclipse;

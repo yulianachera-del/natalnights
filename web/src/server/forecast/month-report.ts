@@ -1,5 +1,5 @@
 /** «Мій місяць»: календар на 30 днів із тлумаченням кожної події. */
-import { type House, type Lang, SIGNS, fill } from '../../lib/texts.ts';
+import { type House, type Lang, fill } from '../../lib/texts.ts';
 import { addDays, momentOf } from '../../lib/dates.ts';
 import { position } from '../ephemeris.ts';
 import { PREDICTIVE_ORB } from '../natal/aspects.ts';
@@ -51,12 +51,11 @@ function transitItem({ day, utc, planet, point, aspect, nature }: ExactTransit, 
     step = advice;
   }
   if (!before) pairs.set(pair, day);
-  const sky = { sign: SIGNS[Math.floor(noon.longitude / 30) % 12]!, degree: noon.longitude % 30, retrograde: false };
   return {
     title: `${say.short(planet)} → ${say.short(point)}: ${say.aspectName(aspect)}`, paragraphs, step, planet, point, aspect, nature,
     why: [
       say.why.point(view, point),
-      fill(T.WHY_SKY, { planet: say.short(planet), day: say.dayMonth(day), pos: say.why.place(sky) }) + yourHouse(house, say),
+      fill(T.WHY_SKY, { planet: say.short(planet), day: say.dayMonth(day), pos: say.pos(noon.longitude) }) + yourHouse(house, say),
       fill(T.WHY_EXACT, { aspect: say.aspectName(aspect), when: scene.say.when(utc, scene.zone) }),
     ],
     rule: fill(T.WHY_RULE_TRANSIT, { exact: say.tenths(EXACT_ORB), orb: say.tenths(PREDICTIVE_ORB) }),

@@ -1,7 +1,8 @@
 /** «Мій рік · транзити»: небо на обрану дату, доми повільних планет і найближчі 12 місяців. */
-import { type AspectKey, type Lang, SIGNS, fill } from '../../lib/texts.ts';
+import { type AspectKey, type Lang, fill } from '../../lib/texts.ts';
 import { addDays, momentOf } from '../../lib/dates.ts';
 import { position } from '../ephemeris.ts';
+import { zodiac } from '../natal/chart.ts';
 import { type CorePoint, type NatalView, houseAt, nextHouse } from '../reading/facts.ts';
 import { Memory } from './memory.ts';
 import { type Voice, voice } from './say.ts';
@@ -33,7 +34,7 @@ export function periodLine({ start, end, passes }: Period, say: Voice): string {
 /** Де планета стоїть у небі: градус знака, дім карти, ретроградність. */
 function skyPlace(view: NatalView, planet: Transiting, utc: number, say: Voice) {
   const { longitude, speed } = position(planet, utc);
-  const point = { sign: SIGNS[Math.floor(longitude / 30) % 12]!, degree: longitude % 30, retrograde: speed < 0 };
+  const point = { ...zodiac(longitude), retrograde: speed < 0 };
   const house = houseAt(view, longitude);
   return { ...point, house, text: say.why.place(point, house ? fill(say.f.transits.WHY_HOUSE, { h: say.nth(house) }) : '') };
 }

@@ -2,6 +2,7 @@
 import base from '../../texts/en/base.json' with { type: 'json' };
 import links from '../../texts/en/links.json' with { type: 'json' };
 import month from '../../texts/en/month.json' with { type: 'json' };
+import progressions from '../../texts/en/progressions.json' with { type: 'json' };
 import solar from '../../texts/en/solar.json' with { type: 'json' };
 import solarArt from '../../texts/en/solar_art.json' with { type: 'json' };
 import solarMore from '../../texts/en/solar_more.json' with { type: 'json' };
@@ -10,13 +11,14 @@ import scenes from '../../texts/en/transits_scenes.json' with { type: 'json' };
 import steps from '../../texts/en/transits_steps.json' with { type: 'json' };
 import ties from '../../texts/en/transits_ties.json' with { type: 'json' };
 import year from '../../texts/en/year.json' with { type: 'json' };
-import { type AspectKey, cap, fill } from '../../lib/texts.ts';
+import { type AspectKey, cap, fill, texts } from '../../lib/texts.ts';
 import { words } from '../../lib/words.ts';
 import type { ChartKey } from '../natal/chart.ts';
 import type { CorePoint, Nature } from '../reading/facts.ts';
 import { dictionary as reading } from '../reading/en.ts';
 import { joinLast, lowerKeys, mapValues } from '../reading/map.ts';
 import { monthDictionary } from './month-texts.ts';
+import { progressionDictionary } from './progression-texts.ts';
 import { solarDictionary } from './solar-texts.ts';
 import { yearDictionary } from './year-texts.ts';
 
@@ -29,6 +31,8 @@ const caps = (texts: string[]) => texts.map(cap);
 /** Сцену до вступу додає leadTo: в українській між ними буває кома. */
 const withoutScene = (text: string) => text.replace(' {scene}', '');
 
+const SIGN = texts('en').sign.nom;
+const intoNew = (text: string) => text.replace('into {next_acc}', '{new}');
 const withArticle = (phrase: string) => `${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
 /** Аспект і роль точки в шаблонах місяця: готовий зворот складає TOUCH. */
 const TOUCHES = '{verb}, {which} {role}';
@@ -71,7 +75,7 @@ export const dictionary = {
     }, cap),
     AGAIN: month.AGAIN.replace('{verb}', '{touch}'), SENTENCE_ASPECT: month.SENTENCE_ASPECT.replace(TOUCHES, '{touch}'),
     SENTENCE_ASPECT_SAME: month.SENTENCE_ASPECT_SAME.replace(TOUCHES, '{touch}'), MARS_STEP: mapValues(month.MARS_STEP, caps),
-    NOTIME_NEW_STEP: cap(month.NOTIME_NEW_STEP), NOTIME_FULL_STEP: cap(month.NOTIME_FULL_STEP), WHEN: '{day}, {time}',
+    NOTIME_NEW_STEP: cap(month.NOTIME_NEW_STEP), NOTIME_FULL_STEP: cap(month.NOTIME_FULL_STEP), SHORT_DAY: '{day}',
     STATION: mapValues(month.STATION_MEANING, (meaning, key) => {
       const planet = NAME[key];
       const turn = (title: string, template: string) => {
@@ -93,6 +97,13 @@ export const dictionary = {
     PAIR_NEXT: mapValues(year.PAIR_OBJ, (before) => mapValues(year.NATAL, (natal) => before + natal)),
     BOTH_FACT: year.BOTH_FACT.map((text) => text.replace('{point}', '{gen}')), BOTH_PREV: year.BOTH_PREV.replace('{Planet}', '{Planet_gen}'),
     ALSO_ECLIPSE: year.ALSO_ECLIPSE.replace('{type} {kind} eclipse', '{label}'), WHY_COMPUTER_TIME: "{when}, your computer's time", WHY_ECLIPSE: '{kind} eclipse ({type}): {when}, {pos}',
+  },
+  progressions: {
+    ...progressions, ...progressionDictionary(progressions, { your: 'your', go: 'moved', back: 'moved back' }),
+    FULL_TITLE: `${progressions.TITLE} for {day}`, PROG_MOON: 'progressed Moon', OR: ' or ', ELEMENT_LOC: lowerKeys(progressions.ELEMENT_LOC),
+    SIGN_INST: SIGN, SIGN_FROM: mapValues(SIGN, (name) => `from ${name}`), SIGN_TO: mapValues(SIGN, (name) => `into ${name}`),
+    MOON_SIGN_FACT: intoNew(progressions.MOON_SIGN_FACT), MOON_SIGN_FACT_BIRTH: intoNew(progressions.MOON_SIGN_FACT_BIRTH),
+    NO_CHANGE: [fill(progressions.NO_CHANGE, { it: 'it', moves: 'moves' }), fill(progressions.NO_CHANGE, { it: 'they', moves: 'move' })],
   },
 };
 
@@ -156,5 +167,7 @@ export const grammar = {
   },
   /** Основи слів довших за чотири букви: щоб не повторювати їх у сусідніх реченнях. */
   stems: (text: string) => new Set((text.toLowerCase().match(/[\p{L}'ʼ]+/gu) ?? []).filter((word) => word.length > 4).map((word) => word.slice(0, 6))),
+  age: (years: number) => `age ${years}`,
+  daysAfter: (days: number) => fill(progressions.DAYS_AFTER, { days: days === 1 ? 'one day' : `${days} days` }),
   counted: (n: number, what: 'transit' | 'period') => `${n} ${transits.COUNT[what][n === 1 ? 0 : 1]}`,
 };
