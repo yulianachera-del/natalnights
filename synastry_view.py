@@ -40,7 +40,39 @@ WORDS = {
            "links": "Map of links", "bigger": "A bigger circle means a more exact aspect. Each link is described below.",
            "houses": "houses", "wheel": "Wheel of houses", "we": "Us", "house": "{nth} house",
            "middle": "Halfway between the two charts — the chart of your “us.”"},
+    # іспанські підписи (28.12.2026): view["lang"] = "es" ставить es_synastry
+    "es": {"of": "de {n}+", "score": "Puntaje {score}", "top": "excepcionalmente fuerte",
+           "none": "ninguno de los vínculos clásicos de este método", "strength": "fuerza del vínculo", "you": "tú",
+           "elements": "Los elementos de cada carta", "corner": "tú ↓<br>otra →", "you_short": "tú", "orb": "orbe",
+           "links": "Mapa de vínculos",
+           "bigger": "Un círculo más grande indica un aspecto más exacto. Cada vínculo se describe abajo.",
+           "houses": "casas", "wheel": "Rueda de casas", "we": "La pareja", "house": "casa {h}",
+           "middle": "A mitad de camino entre las dos cartas: la carta de la relación misma."},
 }
+NATURE_NAME_ES = {"soft": "armónico", "hard": "tenso", "conj": "conjunción"}
+HOUSE_WORD_ES = {1: "Yo", 2: "Dinero", 3: "Charlas", 4: "Hogar", 5: "Alegría", 6: "Rutina", 7: "Pareja",
+                 8: "Profundidad", 9: "Sentido", 10: "Carrera", 11: "Amistad", 12: "Silencio"}
+SCALE_ES = [(5, "débil"), (10, "moderado"), (15, "notable"), (20, "fuerte"), (30, "muy fuerte")]
+EL_ES = {"вогонь": "fuego", "земля": "tierra", "повітря": "aire", "вода": "agua"}
+
+
+def _key(view):
+    """Мова підписів: False — українська, True — англійська, "es" — іспанська."""
+    return "es" if view.get("lang") == "es" else view.get("en", False)
+
+
+def _scale(en):
+    return SCALE_ES if en == "es" else SCALE_EN if en else SCALE
+
+
+def _es_name(point):
+    import texts_library_es as L
+    return {"Ascendant": "Ascendente"}.get(point) or L.PLANET_NAME.get(point, point)
+
+
+def _es_aspect(aspect):
+    import texts_base_es as T
+    return T.ASPECT_NAME.get(aspect, aspect)
 
 
 def _en_name(point):
@@ -91,14 +123,14 @@ def gauge(score, animated=True, en=False):
 
 
 def level_name(score, en=False):
-    return next((name for limit, name in (SCALE_EN if en else SCALE) if score < limit), WORDS[en]["top"])
+    return next((name for limit, name in _scale(en) if score < limit), WORDS[en]["top"])
 
 
 def overview_html(view, animated=True):
-    score, en = view["score"], view.get("en", False)
+    score, en = view["score"], _key(view)
     w = WORDS[en]
     levels = "".join(f'<span class="{"nc-sy-on" if level_name(score, en) == name else ""}">{name}</span>'
-                     for _, name in (SCALE_EN if en else SCALE))
+                     for _, name in _scale(en))
     rules = "".join(f'<li><b>+{p}</b> {html.escape(t)}</li>' for t, p in view["rules"]) or \
         f'<li class="nc-sy-muted">{html.escape(w["none"])}</li>'
     gauge_block = (f'<div class="nc-sy-score">{gauge(score, animated, en)}<div class="nc-sy-level">{w["strength"]}: '
@@ -113,7 +145,7 @@ def overview_html(view, animated=True):
         light, dark = EV.COLORS[el]
         rows.append(f'<div class="nc-sy-el" style="--light:{light};--dark:{dark};--i:{i}">'
                     f'{icon(el)}'
-                    f'<div class="nc-sy-el-name">{(EL_EN[el] if en else el).capitalize()}</div>'
+                    f'<div class="nc-sy-el-name">{(EL_ES[el] if en == "es" else EL_EN[el] if en else el).capitalize()}</div>'
                     f'<div class="nc-sy-el-bars"><div class="nc-sy-bar nc-sy-you"><span style="--w:{mine * 10}%">'
                     f'</span><b>{mine}</b></div><div class="nc-sy-bar nc-sy-they"><span style="--w:{theirs * 10}%">'
                     f'</span><b>{theirs}</b></div></div></div>')
@@ -128,11 +160,11 @@ def overview_html(view, animated=True):
 def aspects_html(view, animated=True):
     """Сітка: рядки — ваші точки, стовпці — точки іншої людини; кружечок — аспект (колір — характер,
     розмір — точність). Лише точки, що мають хоч один аспект."""
-    found, en = view["aspects"], view.get("en", False)
+    found, en = view["aspects"], _key(view)
     w = WORDS[en]
-    name = _en_name if en else nc.PLANET_UK.__getitem__
-    aspect_name = (lambda a: a) if en else nc.ASPECTS_UK.__getitem__
-    natures = NATURE_NAME_EN if en else NATURE_NAME
+    name = _es_name if en == "es" else _en_name if en else nc.PLANET_UK.__getitem__
+    aspect_name = _es_aspect if en == "es" else (lambda a: a) if en else nc.ASPECTS_UK.__getitem__
+    natures = NATURE_NAME_ES if en == "es" else NATURE_NAME_EN if en else NATURE_NAME
     if not found:
         return ""
     order = view["points"]
@@ -150,7 +182,7 @@ def aspects_html(view, animated=True):
                 size = 16 + (6 - min(a["orb"], 6)) * 2.6    # точніший аспект — більший кружечок
                 tip = (f'{name(r)} ({w["you_short"]}) — {name(c)}: {aspect_name(a["aspect"])}, '
                        f'{w["orb"]} {a["orb"]:.1f}°')
-                tip = tip if en else tip.replace(".", ",")
+                tip = tip if en is True else tip.replace(".", ",")
                 line += (f'<div class="nc-sy-cell" title="{html.escape(tip)}"><span class="nc-sy-dot" '
                          f'style="--c:{NATURE_COLOR[a["nature"]]};--s:{size:.0f}px;--i:{n}">'
                          f'{glyphs.g(glyphs.ASPECT[a["aspect"]])}</span></div>')
@@ -214,9 +246,9 @@ def houses_wheel(placements, animated=True, en=False):
 
 
 def houses_html(view, animated=True):
-    placements, en = view["placements"], view.get("en", False)
-    name = _en_name if en else nc.PLANET_UK.__getitem__
-    words = HOUSE_WORD_EN if en else HOUSE_WORD
+    placements, en = view["placements"], _key(view)
+    name = _es_name if en == "es" else _en_name if en else nc.PLANET_UK.__getitem__
+    words = HOUSE_WORD_ES if en == "es" else HOUSE_WORD_EN if en else HOUSE_WORD
     if not placements:
         return ""
     tiles = []
@@ -245,12 +277,12 @@ def merge_icon(animated=True, en=False):
 
 
 def composite_html(view, animated=True):
-    cards, en = [], view.get("en", False)
+    cards, en = [], _key(view)
     w = WORDS[en]
     for i, (label, point, sign, house) in enumerate(view["cards"]):
         light, dark = EV.COLORS[it.ELEMENT[sign]]
         where = " · " + w["house"].format(h=house, nth=_nth(house)) if house else ""
-        sign_name = _sign_en(sign) if en else nc.SIGNS_UK[sign]
+        sign_name = _sign_es(sign) if en == "es" else _sign_en(sign) if en else nc.SIGNS_UK[sign]
         cards.append(f'<div class="nc-sy-big" style="--light:{light};--dark:{dark};--i:{i}">'
                      f'<div class="nc-sy-big-glyph">{glyph(point)}</div><div class="nc-sy-big-label">{label}</div>'
                      f'<div class="nc-sy-big-sign">{glyphs.g(glyphs.SIGN[sign])} {sign_name}{where}</div></div>')
@@ -269,6 +301,11 @@ def _nth(n):
 
 def _sign_en(sign):
     import texts_library_en as L
+    return L.SIGN_NAME[sign]
+
+
+def _sign_es(sign):
+    import texts_library_es as L
     return L.SIGN_NAME[sign]
 
 

@@ -15,6 +15,9 @@ COLORS = {"conj": "#7b5ea7", "soft": "#2a9d8f", "hard": "#d1495b"}
 LEGEND = [("conj", "з'єднання"), ("soft", "гармонійний (тригон, секстиль)"), ("hard", "напружений (квадрат, опозиція)")]
 EN_LEGEND = [("conj", "conjunction"), ("soft", "harmonious (trine, sextile)"), ("hard", "tense (square, opposition)")]
 EN_EXACT = "exact aspect"
+ES_LEGEND = [("conj", "conjunción"), ("soft", "armónico (trígono, sextil)"), ("hard", "tenso (cuadratura, oposición)")]
+ES_EXACT = "aspecto exacto"
+ES_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_SHORT = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"]
 INK, MUTED, GRID, ZEBRA = "#2b2f3a", "#6b7080", "#e4e1ea", "#f7f5fa"
@@ -48,12 +51,18 @@ def bar_span(period, day):
 
 
 def timeline_svg(periods, day, mars=False, today_pairs=(), en=False):
-    """en — English labels (22.12.2026, en_transits): legend, months, names, tooltips and the step a bar opens."""
+    """en — English labels (22.12.2026, en_transits): legend, months, names, tooltips and the step a bar opens.
+    en="es" — Spanish labels (28.12.2026, es_transits)."""
     rows = rows_for(periods, day, mars)
     if not rows:
         return ""
     e = html.escape
-    if en:
+    if en == "es":
+        import es_transits as ET
+        import texts_transits_es as TE
+        legend, exact_word, months = ES_LEGEND, ES_EXACT, ES_MONTHS
+        name, title, line, titles = ET.NAME.get, ET.title_of, ET.period_line, TE
+    elif en:
         import en_transits as ET
         import texts_transits_en as TE
         legend, exact_word, months = EN_LEGEND, EN_EXACT, EN_MONTHS
@@ -133,6 +142,6 @@ def timeline_svg(periods, day, mars=False, today_pairs=(), en=False):
     out.append(f'<line x1="{LABEL_W}" y1="{TOP - 6}" x2="{LABEL_W}" y2="{height - 8}" stroke="{INK}" '
                f'stroke-width="1.5" stroke-dasharray="3 3"/>'
                f'<text x="{LABEL_W - 4}" y="{TOP - 10}" font-size="11" fill="{INK}" text-anchor="end">'
-               f'{(months[day.month - 1] + " " + str(day.day)) if en else f"{day.day} {months[day.month - 1]}"}</text>')
+               f'{(months[day.month - 1] + " " + str(day.day)) if en is True else f"{day.day} {months[day.month - 1]}"}</text>')
     out.append("</svg>")
     return "".join(out)

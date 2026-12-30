@@ -18,6 +18,8 @@ calcs.json
 favorites.json
 *.pdf
 .streamlit/secrets.toml
+# Секрети власного Plausible (stats-server): справжній .env ніколи не потрапляє в git
+stats-server/.env
 Запустити тести.bat
 
 # Статичний сайт для пошуковиків — збирається командою python seo_site.py

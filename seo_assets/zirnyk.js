@@ -75,8 +75,10 @@
     if (off2 !== off) t = guess - off2 * 60000;
     return Math.round(t / 60000);
   }
-  // Мова сторінки (19.12.2026): англійська — «3:05 PM», «March 5»; українська — «15:05», «5 березня»
-  var EN = (document.documentElement.lang || "").slice(0, 2) === "en", LOC = EN ? "en-US" : "uk-UA";
+  // Мова сторінки (19.12.2026): англійська — «3:05 PM», «March 5»; українська — «15:05», «5 березня»;
+  // іспанська (25.12.2026) — «15:05», «5 de marzo», як українська: 24 години й десяткова кома
+  var LG = (document.documentElement.lang || "").slice(0, 2), EN = LG === "en",
+      LOC = { en: "en-US", es: "es-419" }[LG] || "uk-UA";
   function timeIn(min, tz) {
     return new Intl.DateTimeFormat(LOC, EN ? { timeZone: tz, hour: "numeric", minute: "2-digit" }
                                            : { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -171,9 +173,20 @@
       var f = row.split(";"), names = f[0].split("|");
       return { names: names, low: names.map(low), cc: f[1], lat: +f[2], lng: +f[3], tz: ZD.Cities.z[+f[4]] };
     });
-    function low(s) { return s.toLowerCase().replace(/[’ʼ`]/g, "'").replace(/ё/g, "е"); }
+    // наголоси латиниці не враховуються («bogota» знаходить «Bogotá», 25.12.2026); кирилиця — як і була
+    function low(s) {
+      return s.toLowerCase().replace(/[’ʼ`]/g, "'").replace(/ё/g, "е").normalize("NFD")
+        .replace(/([a-z])[\u0300-\u036f]+/g, "$1");
+    }
     function startsWord(n, q) { return n.indexOf(q) === 0 || n.indexOf(" " + q) >= 0 || n.indexOf("-" + q) >= 0; }
-    function country(c) { return cfg.countries[c.cc] || ZD.Cities.n[c.cc] || c.cc; }
+    // іспанською (25.12.2026) — назви країн дає сам браузер; англійською — з бази міст, українською — з довідника
+    var regions = null;
+    try { if (LG === "es") regions = new Intl.DisplayNames([LOC], { type: "region" }); } catch (e) { regions = null; }
+    function country(c) {
+      var own = null;
+      try { own = regions && regions.of(c.cc); } catch (e) { own = null; }
+      return cfg.countries[c.cc] || own || ZD.Cities.n[c.cc] || c.cc;
+    }
     function ukr(s) { return /[ієїґ]/i.test(s); }
     function nameFor(c, q) {               // назва, яка збіглася з введеним; з українських — переважно
       var hits = c.names.filter(function (n, i) { return startsWord(c.low[i], q); });
@@ -531,7 +544,7 @@
       return { key: key, deg: Math.floor(lon[i] % 30), kind: k[i] ? "full" : "new" };
     }
     function line(i, x) {
-      return fill(L.line, { date: dateIn(t[i], tz) + (EN ? ", " : " ") + yearIn(t[i]), time: timeIn(t[i], tz), deg: x.deg,
+      return fill(L.line, { date: dateIn(t[i], tz) + (EN ? ", " : LG === "es" ? " de " : " ") + yearIn(t[i]), time: timeIn(t[i], tz), deg: x.deg,
                             gen: cfg.gen[x.key] });
     }
     function yearIn(min) { return new Intl.DateTimeFormat(LOC, { timeZone: tz, year: "numeric" }).format(new Date(min * 60000)).replace(/\D/g, ""); }

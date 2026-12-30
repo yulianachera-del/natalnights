@@ -54,8 +54,17 @@ def site_files():
 APP_META_MARK = "<!-- natalnights:meta -->"
 
 
+# назва й опис застосунку іншими мовами (іспанська — разом з інтерфейсом застосунку, етап 3): {мова: (назва, опис)}
 APP_DESC_EN = ("A free birth chart with a careful, gentle reading: your Sun, Moon and Ascendant, the planets in "
                "signs and houses, and the houses of your chart. No sign-up.")
+APP_DESC_ES = ("Una carta natal gratis con una lectura cuidadosa: los planetas en signos y casas y las casas de tu "
+               "carta. Sin registro.")
+
+
+def app_titles():
+    import brand
+    return {"en": (f"{brand.BRAND_NAME} — your birth chart, explained", APP_DESC_EN),
+            "es": (f"{brand.BRAND_NAME} — tu carta natal, explicada", APP_DESC_ES)}
 
 
 def app_meta(lang="uk"):
@@ -65,22 +74,21 @@ def app_meta(lang="uk"):
     Англійською (/karta/?lang=en, 21.12.2026) — з англійської головної site/en/index.html: інакше вкладка й прев'ю
     англомовного відвідувача були українськими."""
     import re
-    tail = APP_PATH + "/" + ("?lang=en" if lang == "en" else "")
+    tail = APP_PATH + "/" + (f"?lang={lang}" if lang != "uk" else "")
     try:
-        doc = (SITE_DIR / ("en/index.html" if lang == "en" else "index.html")).read_text(encoding="utf-8")
+        doc = (SITE_DIR / (f"{lang}/index.html" if lang != "uk" else "index.html")).read_text(encoding="utf-8")
     except OSError:
         return "", ""
     head = doc.split("</head>", 1)[0]
     title = re.search(r"<title>(.*?)</title>", head, re.S)
     tags = re.findall(r'<meta (?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*>', head)
     # адреса сторінки — адреса головної з розділом застосунку в кінці (…/karta/)
-    tags = [re.sub(r'(property="og:url" content="[^"]*?)(?:/en)?/?"', r"\1" + tail + "\"", t, count=1)
+    tags = [re.sub(r'(property="og:url" content="[^"]*?)(?:/' + lang + r')?/?"', r"\1" + tail + "\"", t, count=1)
             if 'og:url' in t else t for t in tags]
     title = title.group(1) if title else ""
-    if lang == "en":           # англійська головна — сторінка калькуляторів; для застосунку — свої назва й опис
-        import brand
-        title = f"{brand.BRAND_NAME} — your birth chart, explained"
-        texts = {'name="description"': APP_DESC_EN, 'property="og:description"': APP_DESC_EN,
+    if lang in app_titles():   # головна іншої мови — сторінка калькуляторів; для застосунку — свої назва й опис
+        title, desc = app_titles()[lang]
+        texts = {'name="description"': desc, 'property="og:description"': desc,
                  'property="og:title"': title, 'property="og:image:alt"': title}
         tags = [next((re.sub(r'content="[^"]*"', lambda _m, v=v: f'content="{v}"', t, count=1)
                       for k, v in texts.items() if k in t), t) for t in tags]
@@ -93,12 +101,14 @@ class AppMeta:
 
     def __init__(self, app):
         self.app = app
-        self.meta = {"uk": app_meta(), "en": app_meta("en")}
+        import i18n
+        self.meta = {lang: app_meta(lang) for lang in i18n.APP_LANGS}
 
     async def __call__(self, scope, receive, send):
         page_paths = ("/", "/index.html", APP_PATH + "/", APP_PATH + "/index.html")
         query = scope.get("query_string") or b""
-        title, tags = self.meta["en" if b"lang=en" in query.split(b"&") else "uk"]
+        asked = [p[5:].decode("ascii", "replace") for p in query.split(b"&") if p.startswith(b"lang=")]
+        title, tags = self.meta.get(asked[0] if asked else "uk", self.meta["uk"])
         if scope["type"] != "http" or scope.get("method") != "GET" or scope.get("path") not in page_paths \
                 or not tags:
             await self.app(scope, receive, send)

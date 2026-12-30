@@ -399,12 +399,16 @@ def float_words(words, zone_w, zone_h, wheel_d, story=False):
 
 def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
     """HTML картинки точно розміру формату (рендерить html_to_png). lang="en" — написи з texts_share_en, а portrait —
-    англійський (en_portrait.data)."""
-    english = lang == "en"
-    if english:
-        import en_portrait
+    англійський (en_portrait.data); lang="es" — texts_share_es і es_portrait.data (лапки «…», як українською)."""
+    english = lang in ("en", "es")         # «english» — будь-яка перекладена картинка: англійська чи іспанська (27.12.2026)
+    if lang == "en":
+        import en_portrait as PORTRAIT
         import texts_library_en as L
         import texts_share_en as EN
+    elif lang == "es":
+        import es_portrait as PORTRAIT
+        import texts_library_es as L
+        import texts_share_es as EN
     w, h = FORMATS[fmt]
     p = PALETTE[theme]
     element = element_of(portrait)
@@ -441,7 +445,7 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
         badge = f'<i class="x">×{count}</i>' if count > 1 else ""
         supports.append(f'<div class="sup{" strong" if count > 1 else ""}"><div class="pic">'
                         f'{f"<img src={chr(34)}{_uri(pic)}{chr(34)}>" if pic else ""}</div>'
-                        f'<div><div class="sn">{"“" if english else "«"}{e(en_portrait.symbol_name(s["symbol"]) if english else _cap(s.get("symbol") or ""))}{"”" if english else "»"}{badge}</div>'
+                        f'<div><div class="sn">{"“" if lang == "en" else "«"}{e(PORTRAIT.symbol_name(s["symbol"]) if english else _cap(s.get("symbol") or ""))}{"”" if lang == "en" else "»"}{badge}</div>'
                         '</div></div>')     # опис опори прибрано (23.12.2026): на картинці він дрібний і не читається
 
     wheel = 740 if story else 540

@@ -154,8 +154,11 @@ def phase_on(c, day):
 # --- показ: бічна панель і окремий крок -------------------------------------------------------------------------
 
 def _T(en=False):
-    """Тексти кроку: українські (texts_retro) або англійські (texts_retro_en, 22.12.2026) — ті самі імена."""
-    if en:
+    """Тексти кроку: українські (texts_retro), англійські (texts_retro_en, 22.12.2026) або іспанські
+    (en="es" — texts_retro_es, 28.12.2026) — ті самі імена."""
+    if en == "es":
+        import texts_retro_es as T
+    elif en:
         import texts_retro_en as T
     else:
         import texts_retro as T
@@ -167,7 +170,11 @@ HORIZON = 365
 
 
 def fmt_day(d, base=None, en=False):
-    """«11 грудня» — рік лише тоді, коли він інший, ніж у base. Англійською — «December 11», «December 11, 2027»."""
+    """«11 грудня» — рік лише тоді, коли він інший, ніж у base. Англійською — «December 11», «December 11, 2027»;
+    іспанською (en="es") — «11 de diciembre», «11 de diciembre de 2027»."""
+    if en == "es":
+        import texts_seo_es
+        return texts_seo_es.day_text(d, base.year if base is not None else None)
     if en:
         import texts_seo_en
         return texts_seo_en.day_text(d, base.year if base is not None else None)
@@ -187,6 +194,9 @@ def duration(c, en=False):
     """Тривалість ретроградності з дат бібліотеки: «3 тижні», «2,5 місяця», «5 місяців» (англійською — «3 weeks»,
     «2.5 months»)."""
     days = (c["sd"]["day"] - c["sr"]["day"]).days
+    if en == "es":                         # «3 semanas», «2,5 meses» — як на іспанському сайті
+        import texts_seo_es
+        return texts_seo_es.duration(days)
     if en:
         if days < 45:
             n = max(1, round(days / 7))
@@ -205,7 +215,10 @@ def duration(c, en=False):
 
 def house_line(natal, c, en=False):
     TR = _T(en)
-    if en:
+    if en == "es":
+        from texts_base_es import HOUSE_TOPIC
+        nth = str
+    elif en:
         from texts_base_en import HOUSE_TOPIC
         from en_reading import nth
     else:
@@ -215,7 +228,9 @@ def house_line(natal, c, en=False):
         return ""
     if len(houses) == 1:
         return TR.HOUSE_ONE.format(h=nth(houses[0]) if en else houses[0], topic=HOUSE_TOPIC[houses[0]])
-    if en:
+    if en == "es":
+        names = ", ".join(str(h) for h in houses[:-1]) + f" y {houses[-1]}"
+    elif en:
         names = ", ".join(nth(h) for h in houses[:-1]) + f" and {nth(houses[-1])}"
     else:
         names = ", ".join(f"{h}-й" for h in houses[:-1]) + f" і {houses[-1]}-й"
@@ -290,7 +305,7 @@ def _go(key, inner, cls="", title="", en=False):
 
 def page(day, natal=None, en=False):
     """Дані кроку «Календар ретроградності»: {"start", "end", "cycles", "now": [(планета, стан)], "items", "en"}.
-    en=True — тексти англійською (texts_retro_en), розрахунок той самий."""
+    en=True — тексти англійською (texts_retro_en), en="es" — іспанською (texts_retro_es); розрахунок той самий."""
     TR = _T(en)
     end = day + dt.timedelta(days=HORIZON)
     cs = cycles(day, end, natal)
@@ -325,7 +340,10 @@ def _pos(en, sign, pos):
     """«18°29′ Водолій» / «18°29′ Aquarius»."""
     if not en:
         return nc.fmt_pos(sign, pos)
-    import texts_library_en as L
+    if en == "es":
+        import texts_library_es as L
+    else:
+        import texts_library_en as L
     return nc.fmt_pos(sign, pos).rsplit(" ", 1)[0] + " " + L.SIGN_NAME[sign]
 
 
@@ -347,7 +365,9 @@ def page_html(data, today=None, stars=None):
     import cards
     en = data.get("en", False)
     TR = _T(en)
-    if en:
+    if en == "es":
+        from texts_seo_es import MONTHS_NOM as MONTHS
+    elif en:
         from texts_seo_en import MONTHS_NOM as MONTHS
     else:
         from texts_year import MONTHS

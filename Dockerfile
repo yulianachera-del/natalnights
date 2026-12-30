@@ -30,6 +30,13 @@ ARG ZIRNYK_ADSENSE_CLIENT=""
 ARG ZIRNYK_ADSENSE_SLOT=""
 ENV ZIRNYK_ADSENSE_CLIENT=$ZIRNYK_ADSENSE_CLIENT \
     ZIRNYK_ADSENSE_SLOT=$ZIRNYK_ADSENSE_SLOT
+# Статистика відвідувань (stats.py, Plausible без cookie): без адреси скрипта її немає. Задано — сторінки сайту
+# отримують скрипт, а політика конфіденційності — розділ «Статистика відвідувань» (тому ENV, як у реклами).
+#   docker build --build-arg ZIRNYK_STATS_SRC=https://… --build-arg ZIRNYK_STATS_DOMAIN=… …
+ARG ZIRNYK_STATS_SRC=""
+ARG ZIRNYK_STATS_DOMAIN=""
+ENV ZIRNYK_STATS_SRC=$ZIRNYK_STATS_SRC \
+    ZIRNYK_STATS_DOMAIN=$ZIRNYK_STATS_DOMAIN
 RUN ZIRNYK_SITE_URL="$ZIRNYK_SITE_URL" python seo_site.py --check
 RUN useradd --create-home zirnyk && chown -R zirnyk /app
 USER zirnyk

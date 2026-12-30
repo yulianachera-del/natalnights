@@ -5,12 +5,14 @@
 import ads
 import brand
 import legal
+import stats
 
 PLACEHOLDER = "⟨to be filled in before launch⟩"
 OPERATOR = f"The author of {brand.BRAND_NAME} {PLACEHOLDER}"
 CONTACT_EMAIL = legal.CONTACT_EMAIL
 HOSTING = "the hosting provider the site runs on"
 UPDATED = "December 11, 2026"
+PRIVACY_UPDATED = "December 23, 2026"   # privacy policy: the visitor statistics section (23.12.2026)
 ADS_UPDATED = "December 17, 2026"
 MIN_AGE = legal.MIN_AGE
 
@@ -55,20 +57,35 @@ There are no ads where you build and read your own chart.
   How Google uses data from sites that show its ads is explained [here](https://policies.google.com/technologies/partner-sites)."""
 
 
+def stats_md():
+    """The «Visitor statistics» section — only when it's switched on (stats.enabled())."""
+    return f"""**Visitor statistics**
+
+To see which pages of the site are read most, we use {stats.NAME}, a statistics tool that doesn't track people. It sets
+no cookies, doesn't store IP addresses and builds no profiles of visitors. It records only that a page was opened: its
+address, the number of views, the approximate country, the device and browser type, and the site you came from. Only we
+see the summary figures. The statistics cover the pages of the site, not the chart app: the details you enter there are
+never sent to it."""
+
+
 def privacy_md():
     with_ads = ads.enabled()
-    updated = ADS_UPDATED if with_ads else UPDATED
+    with_stats = stats.enabled()
+    updated = PRIVACY_UPDATED
+    # Without statistics the policy says so outright; with them it points to its own section.
+    no_stats = "" if with_stats else " The site keeps no visitor statistics."
     if with_ads:
-        no_third = ("We don't sell your data or share it with anyone. There's no analytics or artificial intelligence "
+        no_third = ("We don't sell your data or share it with anyone." + no_stats + " There's no artificial intelligence "
                     "here, and fonts load from the site itself. For ads on the calculator and library pages, see "
                     "\"Advertising\" below.")
         only_this = ("The site doesn't store anything else there. Ad cookies on the calculator and library pages are "
                      "set by Google — see \"Advertising\".")
     else:
-        no_third = ("We don't sell your data or share it with anyone. There are no ads, no analytics, no tracking "
+        no_third = ("We don't sell your data or share it with anyone." + no_stats + " There are no ads, no tracking "
                     "cookies and no artificial intelligence here, and fonts load from the site itself rather than "
                     "from third-party services.")
         only_this = "The site doesn't store anything else there."
+    stats_part = f"\n\n{stats_md()}" if with_stats else ""
     ads_part = f"\n\n{ads_md()}" if with_ads else ""
     # With ads, the ads section already says this (same as legal.py).
     calc_part = "" if with_ads else ("- The calculators on these pages work entirely in your browser: the dates, times and "
@@ -119,7 +136,7 @@ everything when you close the tab.
 - One chart or all of them at once — in Settings ("Saved charts", "Saved calculations").
 - Absolutely everything — clear this site's data in your browser settings.
 
-There's nothing to delete on the server: your data isn't there.{ads_part}
+There's nothing to delete on the server: your data isn't there.{stats_part}{ads_part}
 
 **Your data is in your hands**
 

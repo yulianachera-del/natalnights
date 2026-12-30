@@ -26,19 +26,35 @@ import texts_library_en
 import texts_library_houses_en
 import texts_library_house_signs_en
 import texts_library_points_en
-LANG_MODULES = {"uk": (L, LH, HSG, LP),
-                "en": (texts_library_en, texts_library_houses_en, texts_library_house_signs_en, texts_library_points_en)}
+import texts_library_symbols as SY          # «Символізм в астрології» (25.12.2026)
+import texts_library_symbols_en
+LANG_MODULES = {"uk": (L, LH, HSG, LP, SY),
+                "en": (texts_library_en, texts_library_houses_en, texts_library_house_signs_en, texts_library_points_en,
+                       texts_library_symbols_en)}
+# Іспанська (26.12.2026, етап 2 іспанської версії): так само — сторінка лише там, де текст уже написано.
+import texts_library_es
+import texts_library_houses_es
+import texts_library_house_signs_es
+import texts_library_points_es
+import texts_library_symbols_es
+LANG_MODULES["es"] = (texts_library_es, texts_library_houses_es, texts_library_house_signs_es,
+                      texts_library_points_es, texts_library_symbols_es)
 LANG = "uk"
 
 
 def use_lang(lang):
-    global L, LH, HSG, LP, LANG
-    L, LH, HSG, LP = LANG_MODULES[lang]
+    global L, LH, HSG, LP, SY, LANG
+    L, LH, HSG, LP, SY = LANG_MODULES[lang]
     LANG = lang
 
 
 def is_en():
     return LANG == "en"
+
+
+def foreign():
+    """Збирається не українська (en, es…): назви й граматика — з модуля мови L, а не з українських таблиць."""
+    return LANG != "uk"
 
 
 def folder(name, uk):
@@ -212,14 +228,14 @@ def point_desc(key):
 
 
 def planet_name(key):
-    if is_en():
+    if foreign():
         return L.PLANET_NAME[key]
     from natal_core import PLANET_UK
     return PLANET_UK[key]
 
 
 def sign_name(key):
-    if is_en():
+    if foreign():
         return L.SIGN_NAME[key]
     import glyphs
     return glyphs.SIGN_FORMS[key][0]
@@ -227,7 +243,7 @@ def sign_name(key):
 
 def sign_loc(key):
     """«в Овні» / «in Aries»."""
-    if is_en():
+    if foreign():
         return L.SIGN_LOC[key]
     from interpret import SIGN_LOC
     return SIGN_LOC[key]
@@ -235,7 +251,7 @@ def sign_loc(key):
 
 def sign_gen(key):
     """Знак у прикладі аспекту: «10° Овна» / «10° Aries»."""
-    if is_en():
+    if foreign():
         return L.SIGN_NAME[key]
     import glyphs
     return glyphs.SIGN_FORMS[key][2]
@@ -256,7 +272,7 @@ def aspect_slug(key):
 
 
 def aspect_name(key):
-    if is_en():
+    if foreign():
         return cap(L.ASPECT_NAME[key])
     from natal_core import ASPECTS_UK
     return cap(ASPECTS_UK[key])
@@ -429,12 +445,19 @@ def retro_adj(key):
 
 
 def retro_name(key):
-    return f"{retro_adj(key)} {planet_name(key)}"
+    """«Ретроградний Меркурій» / «Retrograde Mercury» / «Mercurio retrógrado» (порядок — RETRO_NAME мови)."""
+    return getattr(L, "RETRO_NAME", "{adj} {name}").format(adj=retro_adj(key), name=planet_name(key))
+
+
+def symbolism_slug():
+    """Стаття «Символізм в астрології» (25.12.2026): biblioteka/symvolizm, en/library/symbolism."""
+    return f"{L.SLUG}/{SY.DIR}"
 
 
 def menu_groups():
     """[(група, [(slug, підпис), …]), …] — список «Бібліотека» в шапці сайту й застосунку."""
-    groups = [(L.GROUP_SIGNS, [(sign_slug(k), sign_name(k)) for k in SIGNS]),
+    groups = [(SY.GROUP, [(symbolism_slug(), SY.NAME)]),
+              (L.GROUP_SIGNS, [(sign_slug(k), sign_name(k)) for k in SIGNS]),
               (L.GROUP_PLANETS, [(planet_slug(k), planet_name(k)) for k in L.PLANET_ORDER]),
               (LP.GROUP, [(point_slug(k), LP.POINTS[k].get("menu", point_name(k))) for k in LP.ORDER]),
               (L.GROUP_HOUSES, [(house_slug(n), house_name(n)) for n in L.HOUSES]),
@@ -458,6 +481,7 @@ def tiles():
     out.update({point_slug(k): (LP.POINTS[k]["mark"] if LP.POINTS[k]["mark"].isascii()
                                 else glyphs.g(LP.POINTS[k]["mark"]), "point") for k in LP.ORDER})
     out[retro_index_slug()] = ("℞", "retro")
+    out[symbolism_slug()] = (SY.MARK, "general")
     out.update({retro_slug(k): (glyphs.g(glyphs.PLANET[k]) + "℞", "retro") for k in L.RETRO_ORDER})
     return out
 
@@ -518,7 +542,7 @@ def sign_position(planet, sign):
 def page_keys():
     """{ключ сторінки: адреса} у мові, що зараз, — лише сторінки, які будуються. Ключ однаковий для обох мов,
     тож перемикач мов знаходить ту саму сторінку іншою мовою (counterpart)."""
-    out = {("index",): L.SLUG}
+    out = {("index",): L.SLUG, ("symbolism",): symbolism_slug()}
     out.update({("sign", k): sign_slug(k) for k in SIGNS})
     out.update({("planet", k): planet_slug(k) for k in L.PLANET_ORDER})
     out.update({("house", n): house_slug(n) for n in L.HOUSES})
@@ -627,7 +651,10 @@ def build_all(S):
     retros = card(retro_index_slug(), f'<span class="glyph" aria-hidden="true">℞</span> {esc(L.RETRO_MENU_ALL)}',
                   L.RETRO_LEAD.split(".")[0]) + "".join(
         card(retro_slug(k), f'{gl(k)} {esc(retro_name(k))}', L.RETRO_PLANETS[k]["nick"]) for k in L.RETRO_ORDER)
+    general = card(symbolism_slug(), f'<span class="glyph" aria-hidden="true">{esc(SY.MARK)}</span> {esc(SY.NAME)}', SY.NICK)
     body = (f'<p class="lead">{esc(L.LEAD)}</p>'
+            f'<section id="{SY.ANCHOR}"><h2>{esc(SY.GROUP)}</h2><p>{esc(SY.GROUP_LEAD)}</p>'
+            f'<div class="cards lib-cards">{general}</div></section>'
             f'<section id="{L.ANCHOR_SIGNS}"><h2>{esc(L.GROUP_SIGNS)}</h2><p>{esc(L.GROUP_SIGNS_LEAD)}</p>'
             f'<div class="cards lib-cards">{signs}</div></section>'
             f'<section id="{L.ANCHOR_PLANETS}"><h2>{esc(L.GROUP_PLANETS)}</h2><p>{esc(L.GROUP_PLANETS_LEAD)}</p>'
@@ -727,7 +754,7 @@ def build_all(S):
         else:
             sign_part = (f'<h2 id="signs">{esc(L.PLANET_SIGNS.format(planet=name))}</h2>'
                          f'<p class="muted">{esc(L.SOON.format(what=getattr(L, "SOON_IN_SIGNS", "{name} у знаках").format(name=name)))}</p>')
-            if is_en():          # англійською ще не перекладено — розділу немає (не «скоро буде»)
+            if foreign():        # цією мовою ще не перекладено — розділу немає (не «скоро буде»)
                 sign_part = ""
         if in_house:
             nav = chips([(f"#house-{n}", esc(str(n))) for n in L.HOUSES if n in in_house])
@@ -740,14 +767,14 @@ def build_all(S):
         else:
             house_part = (f'<h2 id="houses">{esc(L.PLANET_HOUSES.format(planet=name))}</h2>'
                           f'<p class="muted">{esc(L.SOON.format(what=getattr(L, "SOON_IN_HOUSES", "{name} в домах").format(name=name)))}</p>')
-            if is_en():          # англійською ще не перекладено — розділу немає (не «скоро буде»)
+            if foreign():        # цією мовою ще не перекладено — розділу немає (не «скоро буде»)
                 house_part = ""
         body = (f'{back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.PLANET_INFLUENCE)}:</b> {esc(p["influence"])}</span></p>'
                 f'<p class="lead">{esc(p["about"])}</p>'
                 f'<p class="lib-row"><b>{esc(L.PLANET_RULES)}:</b> {ruled_html}</p>{retro_row}{dign}'
                 f'<h2>{esc(L.PLANET_FACTS)}</h2><ul class="lib-list">{facts}</ul>'
                 f'{sign_part}{house_part}{note}{pager(order, i, L.GROUP_PLANETS)}')
-        fill = {"name": name, "influence": p["influence"]}
+        fill = {"name": getattr(L, "PLANET_TITLE_NAME", {}).get(k, name), "influence": p["influence"]}   # «El Sol» (es)
         page(planet_slug(k), L.PLANET_TITLE.format(**fill), L.PLANET_DESC.format(**fill), L.PLANET_H1.format(**fill),
              body, crumb=name, parents=parents)
 
@@ -777,7 +804,7 @@ def build_all(S):
         else:
             sign_part = (f'<h2 id="signs">{esc(L.HOUSE_SIGNS.format(house=name))}</h2>'
                          f'<p class="muted">{esc(L.SOON.format(what=getattr(L, "SOON_IN_SIGNS", "{name} у знаках").format(name=name)))}</p>')
-            if is_en():          # англійською ще не перекладено — розділу немає (не «скоро буде»)
+            if foreign():        # цією мовою ще не перекладено — розділу немає (не «скоро буде»)
                 sign_part = ""
         history = (f'<h2 id="history">{esc(HSG.HISTORY_TITLE)}</h2><p>{esc(HSG.HOUSE_HISTORY[n])}</p>'
                    f'<p>{esc(HSG.HISTORY_NOTE)}</p><p class="small muted">{esc(HSG.HISTORY_SOURCE)}</p>'
@@ -965,6 +992,32 @@ def build_all(S):
                 f'<h2>{esc(LP.OTHER)}</h2>{others}{note}{pager(order, i, LP.GROUP)}')
         page(point_slug(k), LP.TITLE.format(name=point_name(k)), point_desc(k), point_name(k), body,
              crumb=point_name(k), parents=parents)
+
+    # --- «Символізм в астрології» (25.12.2026): зміст угорі, розділи з якорями, джерела ---
+    targets = {"library": L.SLUG, "retro": retro_index_slug()}
+    targets.update({f"sign:{k}": sign_slug(k) for k in SIGNS})
+    targets.update({f"planet:{k}": planet_slug(k) for k in L.PLANET_ORDER})
+    targets.update({f"point:{k}": point_slug(k) for k in LP.ORDER})
+    targets.update({f"aspect:{k}": aspect_slug(k) for k in L.ASPECT_ORDER})
+
+    def sy_inline(text):
+        out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(text))
+        out = re.sub(r"\[(.+?)\]\(([a-zA-Z_:-]+)\)", lambda m: f'<a href="{url(targets[m.group(2)])}">{m.group(1)}</a>', out)
+        # значки — шрифтом символів і текстом, не кольоровими емодзі (як .glyph деінде на сайті)
+        return re.sub("([\u2648-\u2653\u2609\u263d\u263f\u2640\u2642-\u2647\u26b7\u26b8\u260a\u211e])\ufe0e?",
+                      lambda m: f'<span class="glyph">{m.group(1)}\ufe0e</span>', out)
+
+    toc = (f'<nav class="lib-toc" aria-label="{esc(SY.TOC)}"><p class="lib-toc-title">{esc(SY.TOC)}</p><ol>'
+           + "".join(f'<li><a href="#{a}">{esc(h)}</a></li>' for a, h, _ in SY.SECTIONS) + '</ol></nav>')
+    parts = []
+    for a, h, blocks in SY.SECTIONS:
+        html = "".join('<ul class="lib-list">' + "".join(f"<li>{sy_inline(x)}</li>" for x in b) + "</ul>"
+                       if isinstance(b, list) else f"<p>{sy_inline(b)}</p>" for b in blocks)
+        parts.append(f'<section class="lib-sec" id="{a}"><h2>{esc(h)}</h2>{html}</section>')
+    body = (f'{back}<p class="lib-hero"><span class="glyph" aria-hidden="true">{esc(SY.MARK)}</span>'
+            f'<span>{esc(SY.NICK[0].upper() + SY.NICK[1:])}</span></p>'
+            f'<p class="lead">{sy_inline(SY.LEAD)}</p>{toc}{"".join(parts)}{note}')     # джерела не показуємо (25.12.2026)
+    page(symbolism_slug(), SY.TITLE, SY.DESC, SY.NAME, body, crumb=SY.NAME, parents=parents)
 
 
 def point_slugs():

@@ -14,7 +14,14 @@ import html as _html
 import re
 
 LANG_PARAM = "lang"           # ?lang=en в адресі застосунку
-LANGS = ("uk", "en")
+# Мови (25.12.2026, етап 0 іспанської версії): код мови замість «англійська так/ні». LANGS — усі мови проєкту;
+# APP_LANGS — ті, якими застосунок уже відкривається (?lang=…) і які є в перемикачі. Іспанська додається сюди,
+# коли перекладено інтерфейс застосунку (етап 3) — доти ?lang=es відкриває українську, як будь-яка невідома мова.
+LANGS = ("uk", "en", "es")
+APP_LANGS = ("uk", "en", "es")     # іспанська — з етапу 3 (26.12.2026)
+NAMES = [("uk", "UA", "Українська"), ("en", "EN", "English"), ("es", "ES", "Español")]   # код, у перемикачі, назва
+# словники інтерфейсу мови: модулі з UI = {українською: цією мовою}; модуля ще немає — словник порожній
+DICTS = {"en": ("texts_app_en", "texts_access_en"), "es": ("texts_app_es", "texts_access_es")}
 SHOW_SWITCH = True            # перемикач мов у шапці застосунку (23.12.2026, прохання користувачки; site_menu.lang_menu_html)
 KEEP = ("Українська",)        # назва мови своєю мовою — у перемикачі лишається кирилицею й англійською
 CYR = re.compile(r"[А-Яа-яІіЇїЄєҐґ]")
@@ -34,6 +41,20 @@ def lang():
 
 def en():
     return lang() == "en"
+
+
+def es():
+    return lang() == "es"
+
+
+def foreign():
+    """Відкрито не українську: підписи перекладаються, неперекладене ховається."""
+    return lang() != "uk"
+
+
+def target(to=None, force_en=False):
+    """Мова, на яку перекладати: явна to, force_en (старі виклики) або мова сторінки."""
+    return to or ("en" if force_en else lang())
 
 
 def force(value):
@@ -57,14 +78,30 @@ def _variants(key):
     return out
 
 
-def _compiled():
-    import texts_access_en as A          # безкоштовна версія (22.12.2026)
-    import texts_app_en as D
-    src = _CACHE.get("src")
-    if src and src[0] is D.UI and src[1] is A.UI:
-        return _CACHE
+def _dicts(to):
+    """Словники мови to (UI застосунку й безкоштовної версії); модуля ще немає — порожній."""
+    import importlib
+    out = []
+    for name in DICTS.get(to, ()):
+        try:
+            out.append(importlib.import_module(name).UI)
+        except ModuleNotFoundError as e:
+            if e.name != name:
+                raise
+    return out
+
+
+def _compiled(to="en"):
+    dicts = _dicts(to)
+    cache = _CACHE.setdefault(to, {})
+    src = cache.get("src")
+    if src is not None and len(src) == len(dicts) and all(a is b for a, b in zip(src, dicts)):
+        return cache          # той самий словник (live_reload підміняє модуль — тоді збираємо наново)
+    merged = {}
+    for d in dicts:
+        merged.update(d)
     exact, templates, phrases = {}, [], {}
-    for uk, en_text in {**D.UI, **A.UI}.items():
+    for uk, en_text in merged.items():
         if re.search(r"\{[a-z_]+\}", uk):
             names = re.findall(r"\{([a-z_]+)\}", uk)
             pattern = re.escape(uk)
@@ -94,27 +131,35 @@ def _compiled():
         if re.search(r"\w$", p):
             piece += r"(?![\w’ʼ])(?!'\w)"
         parts.append(piece)
-    _CACHE.clear()
-    _CACHE.update(src=(D.UI, A.UI), exact=exact, templates=templates, phrases=phrases,
-                  rx=re.compile("|".join(parts)) if parts else None)
-    return _CACHE
+    cache.clear()
+    cache.update(src=tuple(dicts), exact=exact, templates=templates, phrases=phrases,
+                 rx=re.compile("|".join(parts)) if parts else None)
+    return cache
 
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"]
 _DM = re.compile(r"(\d{2})\.(\d{2})(?:\.(\d{4}))?")
 
 
-def en_date(text):
-    """«24.12» → «Dec 24», «24.12.2026» → «Dec 24, 2026»: день і місяць англійською не плутаються."""
+def short_date(text, to="en"):
+    """«24.12» → «Dec 24» / «24 dic», «24.12.2026» → «Dec 24, 2026» / «24 dic 2026»: день і місяць не плутаються."""
     m = _DM.fullmatch(text.strip())
     if not m or not 1 <= int(m.group(2)) <= 12:
         return text
-    out = f"{MONTHS[int(m.group(2)) - 1]} {int(m.group(1))}"
-    return out + (f", {m.group(3)}" if m.group(3) else "")
+    day, month, year = int(m.group(1)), int(m.group(2)), m.group(3)
+    if to == "es":
+        return f"{day} {MONTHS_ES[month - 1]}" + (f" {year}" if year else "")
+    out = f"{MONTHS[month - 1]} {day}"
+    return out + (f", {year}" if year else "")
 
 
-def _fill(en_text, match, in_html, strict=False):
-    values = {k: en_date(v) if k == "date" else tr(v, html_mode=in_html, record=False, force_en=True)
+def en_date(text):
+    return short_date(text, "en")
+
+
+def _fill(en_text, match, in_html, strict=False, to="en"):
+    values = {k: short_date(v, to) if k == "date" else tr(v, html_mode=in_html, record=False, to=to)
               for k, v in match.groupdict().items()}
     if strict and any(CYR.search(v) for v in values.values()):
         return match.group(0)        # шаблон усередині довшого тексту — лише якщо його частини теж перекладено
@@ -140,19 +185,20 @@ def _exact_pieces(text, exact):
 _TEXT_RUN = re.compile(r"[^<>\n]+")      # шматок тексту без тегів і переносів
 
 
-def _templates_in(text, c, html_mode):
+def _templates_in(text, c, html_mode, to="en"):
     for full, inner, en_text, _n, lits in c["templates"]:
         if all(x in text for x in lits):
             rx = inner if html_mode else full
-            text = rx.sub(lambda m, e=en_text: _fill(e, m, html_mode, strict=True), text)
+            text = rx.sub(lambda m, e=en_text: _fill(e, m, html_mode, strict=True, to=to), text)
     return text
 
 
-def tr(text, html_mode=False, record=True, where="", force_en=False):
-    """Переклад рядка, коли відкрито англійську (або force_en); інакше — без змін."""
-    if not isinstance(text, str) or not text or not (force_en or en()) or not CYR.search(text):
+def tr(text, html_mode=False, record=True, where="", force_en=False, to=None):
+    """Переклад рядка мовою сторінки (або явною to; force_en — те саме, що to="en"); українською — без змін."""
+    to = target(to, force_en)
+    if not isinstance(text, str) or not text or to == "uk" or not CYR.search(text):
         return text
-    c = _compiled()
+    c = _compiled(to)
     out = c["exact"].get(text)
     if out is None and text.strip() != text:
         core = c["exact"].get(text.strip())
@@ -164,17 +210,17 @@ def tr(text, html_mode=False, record=True, where="", force_en=False):
                 continue
             m = full.fullmatch(text)
             if m:
-                filled = _fill(en_text, m, html_mode, strict=True)
+                filled = _fill(en_text, m, html_mode, strict=True, to=to)
                 if filled is not m.group(0):
                     out = filled
                     break
     if out is None:
         out = _exact_pieces(text, c["exact"]) if html_mode else text
         if html_mode:       # великий HTML: шаблони — лише в шматках між тегами, де є кирилиця
-            out = _TEXT_RUN.sub(lambda m: _templates_in(m.group(0), c, True) if CYR.search(m.group(0))
+            out = _TEXT_RUN.sub(lambda m: _templates_in(m.group(0), c, True, to) if CYR.search(m.group(0))
                                 else m.group(0), out)
         else:
-            out = _templates_in(out, c, html_mode)
+            out = _templates_in(out, c, html_mode, to)
         if c["rx"] is not None:
             out = _TEXT_RUN.sub(lambda m: c["rx"].sub(lambda w: c["phrases"][w.group(0)], m.group(0))
                                 if CYR.search(m.group(0)) else m.group(0), out)
@@ -219,42 +265,44 @@ LABEL_FIRST = {"button", "download_button", "text_input", "text_area", "date_inp
 WITH_OPTIONS = {"selectbox", "multiselect", "radio", "pills", "segmented_control", "select_slider"}
 _ORIG = "_nc_i18n_orig_"
 DATE_FORMAT_EN = "YYYY/MM/DD"
+DATE_FORMATS = {"en": DATE_FORMAT_EN, "es": "DD/MM/YYYY"}   # іспанською, як у Латинській Америці: день/місяць/рік
 
 
 def _wrap(name, orig):
     is_html = name in ("html", "markdown", "caption", "info", "warning", "error", "success")
 
     def wrapper(self, *args, **kwargs):
-        if not en():
+        to = lang()
+        if to == "uk":
             return orig(self, *args, **kwargs)
         args = list(args)
         where = name
         if name == "tabs":
             if args:
-                args[0] = [tr(x, where="tabs") for x in args[0]]
+                args[0] = [tr(x, where="tabs", to=to) for x in args[0]]
         elif args and isinstance(args[0], str):
             if name == "html":
                 args[0] = strip_comments(args[0])
-            args[0] = tr(args[0], html_mode=is_html, where=where)
+            args[0] = tr(args[0], html_mode=is_html, where=where, to=to)
         for k in ("body", "label"):
             if isinstance(kwargs.get(k), str):
-                kwargs[k] = tr(kwargs[k], html_mode=is_html, where=where)
+                kwargs[k] = tr(kwargs[k], html_mode=is_html, where=where, to=to)
         for k in ("help", "placeholder", "alt"):
             if isinstance(kwargs.get(k), str):
-                kwargs[k] = tr(kwargs[k], where=where + "." + k)
+                kwargs[k] = tr(kwargs[k], where=where + "." + k, to=to)
         if name == "metric":
             if len(args) > 1 and isinstance(args[1], str):
-                args[1] = tr(args[1], where="metric.value")
+                args[1] = tr(args[1], where="metric.value", to=to)
             if isinstance(kwargs.get("value"), str):
-                kwargs["value"] = tr(kwargs["value"], where="metric.value")
+                kwargs["value"] = tr(kwargs["value"], where="metric.value", to=to)
         if isinstance(kwargs.get("captions"), (list, tuple)):
-            kwargs["captions"] = [tr(x, where=where + ".captions") for x in kwargs["captions"]]
+            kwargs["captions"] = [tr(x, where=where + ".captions", to=to) for x in kwargs["captions"]]
         if name == "date_input" and kwargs.get("format") == "DD.MM.YYYY":
-            kwargs["format"] = DATE_FORMAT_EN         # однозначно для США й Британії: рік, місяць, день
+            kwargs["format"] = DATE_FORMATS.get(to, DATE_FORMAT_EN)   # англійською однозначно: рік, місяць, день
         if name in WITH_OPTIONS:
             ff = kwargs.get("format_func") or str
             # мова фіксується тут: підпис варіанта рахують і поза запуском сторінки (AppTest), де мови не видно
-            kwargs["format_func"] = lambda x, ff=ff: tr(ff(x), where=where + ".option", force_en=True)
+            kwargs["format_func"] = lambda x, ff=ff, to=to: tr(ff(x), where=where + ".option", to=to)
         return orig(self, *args, **kwargs)
 
     wrapper.__name__ = name
@@ -292,13 +340,15 @@ def install():
 
 
 def choose(query_params, state):
-    """Мова з адреси (?lang=en); далі вона тримається в сесії, а адреса її зберігає (F5, зміна теми)."""
+    """Мова з адреси (?lang=en); далі вона тримається в сесії, а адреса її зберігає (F5, зміна теми).
+    Мова, якою застосунок ще не відкривається (не в APP_LANGS), — українська."""
     asked = query_params.get(LANG_PARAM)
     if asked in LANGS:
         state["ui_lang"] = asked
-    state.setdefault("ui_lang", "uk")
-    if state["ui_lang"] == "en":
-        query_params[LANG_PARAM] = "en"
+    if state.get("ui_lang") not in APP_LANGS:
+        state["ui_lang"] = "uk"
+    if state["ui_lang"] != "uk":
+        query_params[LANG_PARAM] = state["ui_lang"]
     else:
         query_params.pop(LANG_PARAM, None)
     return state["ui_lang"]

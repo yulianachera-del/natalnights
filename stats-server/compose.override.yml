@@ -1,0 +1,8 @@
+# Доповнення до compose.yml з офіційного репозиторію Plausible (тег v3.2.2).
+# Відкриває порти 80 і 443 назовні, щоб Plausible сам отримав сертифікат Let's Encrypt.
+# Копіюється у ту саму папку, що й compose.yml. Див. README.md.
+services:
+  plausible:
+    ports:
+      - 80:80
+      - 443:443

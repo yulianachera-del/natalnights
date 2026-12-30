@@ -208,6 +208,10 @@ def your_day(natal, day=None, en=False):
     if not found:
         return None
     best = min(found, key=lambda a: abs(a.orbit))
+    if en == "es":                     # іспанською (28.12.2026, етап 6) — es_transits, аспект той самий
+        import es_transits as et
+        return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": et.fmt_orb(abs(best.orbit)),
+                "text": et.transit_text(best.p1_name, best.p2_name, tr.NATURE[best.aspect])}
     if en:
         import en_transits as et
         return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": f"{abs(best.orbit):.1f}",
@@ -260,6 +264,14 @@ def thought_of_day(day=None):
 # --- оформлення для бічної панелі й зірки (markdown / HTML) ----------------------------------------------
 
 def your_day_markdown(natal, day=None, en=False):
+    """en: False — українською, True — англійською, "es" — іспанською."""
+    if en == "es":
+        if natal is None:
+            return YOUR_DAY_ES["none"]
+        found = your_day(natal, day, "es")
+        if found is None:
+            return YOUR_DAY_ES["quiet"]
+        return f"**{found['title']}** (orbe {found['orb']}°)\n\n{found['text']}"
     if natal is None:
         return (YOUR_DAY_EN["none"] if en else "Побудуйте карту — і тут з'явиться найточніший сьогодні транзит до неї.")
     found = your_day(natal, day, en)
@@ -272,6 +284,9 @@ def your_day_markdown(natal, day=None, en=False):
     return f"**{found['title']}** (орбіс {found['orb']}°)\n\n{found['text']}"
 
 
+YOUR_DAY_ES = {"none": "Crea tu carta, y aquí aparecerá el tránsito más exacto del día a ella.",
+               "quiet": "Hoy los planetas lentos (de Marte a Plutón) no forman aspectos cercanos a tu carta: un día "
+                        "tranquilo, sin tránsitos marcados."}
 YOUR_DAY_EN = {"none": "Make your chart, and the closest transit of the day to it will appear here.",
                "quiet": "Today the slow planets (Mars to Pluto) form no close aspects to your chart: a quiet day "
                         "without vivid transits."}

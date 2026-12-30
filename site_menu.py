@@ -21,6 +21,7 @@ import brand
 import i18n
 import texts_seo as T
 import texts_seo_en as T_EN
+import texts_seo_es as T_ES
 from site_theme import var
 
 TITLE = "Меню"
@@ -117,6 +118,7 @@ SITE_DIR = Path(__file__).resolve().parent / "site"
 SECTION_SITE = T.MENU_TITLE
 MOON_PAGE = "misyachnyy-kalendar-{year}"
 MOON_PAGE_EN = "en/moon-calendar-{year}"
+MOON_PAGE_LANG = {"en": MOON_PAGE_EN, "es": "es/calendario-lunar-{year}"}
 MOON_PAGE_LABEL = "Місячний календар на {year} рік по днях"
 CALC_VIEW = "calc"
 CALC_PARAM = "p"              # сторінка калькулятора в адресі застосунку (F5)
@@ -127,9 +129,28 @@ def site_home():
     return os.environ.get("NATAL_SITE_HOME") or None
 
 
+LANG_TEXTS = {"en": T_EN, "es": T_ES}     # мови сайту, крім української (іспанська — з 26.12.2026)
+
+
+def app_lang():
+    """Мова застосунку, якою є сайт: en, es або uk."""
+    lang = i18n.lang()
+    return lang if lang in LANG_TEXTS else "uk"
+
+
+def slug_lang(slug):
+    """Мова сторінки сайту за її адресою: en/…, es/… або українська."""
+    for lang, t in LANG_TEXTS.items():
+        home = t.HOME_SLUG.strip("/")
+        if slug == home or slug.startswith(home + "/"):
+            return lang
+    return "uk"
+
+
 def texts():
-    """Тексти сайту мовою застосунку (англійська — етап 3, 21.12.2026): назви, групи й сторінки списків."""
-    return T_EN if i18n.en() else T
+    """Тексти сайту мовою застосунку (англійська — етап 3, 21.12.2026; іспанська — 26.12.2026): назви, групи й
+    сторінки списків."""
+    return LANG_TEXTS.get(app_lang(), T)
 
 
 def site_url(slug, day=None):
@@ -138,8 +159,8 @@ def site_url(slug, day=None):
     home = site_home()
     if not home:
         return None
-    if slug == HOME_SLUG and i18n.en():
-        slug = T_EN.HOME_SLUG
+    if slug == HOME_SLUG and app_lang() != "uk":
+        slug = texts().HOME_SLUG
     slug = slug.format(year=(day or dt.date.today()).year)
     if not (SITE_DIR / slug / "index.html" if slug else SITE_DIR / "index.html").is_file():
         return None
@@ -164,16 +185,14 @@ def calc_groups(day=None):
 
 
 import threading
-_LIB_LOCK = threading.Lock()     # seo_library.use_lang міняє спільні змінні модуля — по черзі
+_LIB_LOCK = threading.RLock()     # seo_library.use_lang міняє спільні змінні модуля — по черзі
 
 
 def _library(fn):
     """Виклик seo_library мовою застосунку: англійською — у use_lang("en"), потім назад українська."""
     import seo_library
-    if not i18n.en():
-        return fn(seo_library)
     with _LIB_LOCK:
-        seo_library.use_lang("en")
+        seo_library.use_lang(app_lang())
         try:
             return fn(seo_library)
         finally:
@@ -243,8 +262,9 @@ LIB_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><pa
                 ).replace("<", "%3C").replace(">", "%3E")
 
 
-LANGS = [("uk", "UA", "Українська"), ("en", "EN", "English")]       # як seo_site.LANGS
-LANG_TITLE = {"uk": "Мова", "en": "Language"}
+# мови перемикача — ті, якими застосунок уже відкривається (i18n.APP_LANGS; іспанська — з етапу 3, 25.12.2026)
+LANGS = [x for x in i18n.NAMES if x[0] in i18n.APP_LANGS]
+LANG_TITLE = {"uk": "Мова", "en": "Language", "es": "Idioma"}
 
 
 def lang_menu_html(current):
@@ -307,7 +327,7 @@ def lib_menu_html(current=None, day=None):
         return (f'<a class="nc-calc-link nc-lib-tile t-{kind}" href="{html.escape(site_url(slug, day))}" '
                 f'data-nc-calc="{calc_key(slug)}"{on}>{inner}</a>')
     body = "".join(f'<p class="nc-calc-group">{html.escape(title)}</p>'
-                   f'<div class="nc-lib-grid{" nc-lib-grid-retro" if title == L.GROUP_RETRO else " nc-lib-grid-3" if title == P_GROUP else " nc-lib-grid-asp" if title == L.GROUP_ASPECTS else ""}">'
+                   f'<div class="nc-lib-grid{" nc-lib-grid-retro" if title == L.GROUP_RETRO else " nc-lib-grid-3" if title == P_GROUP else " nc-lib-grid-asp" if title == L.GROUP_ASPECTS else " nc-lib-grid-1" if len(items) == 1 else ""}">'
                    + "".join(tile(s, l) for s, l in items) + "</div>" for title, items in groups)
     body += link(L.SLUG, L.MENU_ALL).replace('class="nc-calc-link"', 'class="nc-calc-link nc-calc-all"', 1)
     return (f'<details class="nc-calc-menu nc-lib-menu"><summary class="nc-calc-btn" title="{html.escape(L.MENU_TITLE)}">'
@@ -321,7 +341,7 @@ def moon_page_html(day=None):
     """Абзац із посиланням для картки «Календар Місяця» на панелі неба або порожній рядок. Сторінка відкривається
     всередині застосунку (той самий скрипт, що й у списку)."""
     year = T.calendar_year(day or dt.date.today())
-    slug = (MOON_PAGE_EN if i18n.en() else MOON_PAGE).format(year=year)
+    slug = MOON_PAGE_LANG.get(app_lang(), MOON_PAGE).format(year=year)
     url = site_url(slug, day)
     if not url:
         return ""
@@ -333,9 +353,25 @@ def moon_page_html(day=None):
 FRAME_START_HEIGHT = 700          # px, доки скрипт не дізнався висоту сторінки
 
 
+def localize(slug):
+    """Сторінка сайту мовою застосунку (25.12.2026, баг із картинки користувачки: у застосунку UA відкривалась
+    англійська «Symbolism in Astrology»). Після перемикання мови в адресі лишається ?p= сторінки іншої мови — тоді
+    беремо її пару з <link rel="alternate" hreflang=…> зібраної сторінки; пари немає — головна сайту."""
+    import re
+    from urllib.parse import urlparse
+    want = app_lang()
+    slug = slug or HOME_SLUG
+    if not slug or slug_lang(slug) == want:
+        return slug
+    f = SITE_DIR / slug / "index.html"
+    m = f.is_file() and re.search(rf'hreflang="{want}" href="([^"]+)"', f.read_text(encoding="utf-8"))
+    path = urlparse(m.group(1)).path.strip("/") if m else HOME_SLUG
+    return HOME_SLUG if path == "" or path in {t.HOME_SLUG.strip("/") for t in LANG_TEXTS.values()} else path
+
+
 def calc_frame_url(slug, day=None):
     """Адреса сторінки для вікна на місці кроку: обрана, а якщо її вже немає (новий рік) — головна сайту."""
-    return site_url(slug, day) or site_url(HOME_SLUG, day)
+    return site_url(localize(slug), day) or site_url(HOME_SLUG, day)
 
 
 # Клік на пункт списку (і на посилання з data-nc-calc деінде, напр. на панелі неба) — натискає приховану кнопку
@@ -630,7 +666,8 @@ CSS = f"""<style>
 .nc-lib-tile.t-air {{ --t: #9a84e0; }} .nc-lib-tile.t-water {{ --t: #3fa0cf; }}
 .nc-lib-tile.t-house {{ --t: {var("muted")}; }}
 /* аспекти й ретроградність — свої кольори, щоб не зливалися з планетами (19.12.2026, правка користувачки) */
-.nc-lib-tile.t-aspect {{ --t: #c75b8a; }} .nc-lib-tile.t-point {{ --t: #8fae4e; }} .nc-lib-tile.t-retro {{ --t: #3a9e94; }}
+.nc-lib-tile.t-aspect {{ --t: #c75b8a; }} .nc-lib-tile.t-point {{ --t: #8fae4e; }} .nc-lib-tile.t-retro {{ --t: #3a9e94; }} .nc-lib-tile.t-general {{ --t: #d08a3c; }}
+.nc-lib-grid.nc-lib-grid-1 {{ grid-template-columns: 1fr; }}
 .nc-lib-tile[aria-current] {{ border-color: var(--t); box-shadow: inset 3px 0 0 var(--t) !important; }}
 /* «Калькулятори й календарі» — плитки у два стовпці (18.12.2026): калькулятори — акцент, календарі — бірюза */
 .nc-calc-tiles .nc-calc-group {{ display: flex; align-items: center; gap: .5rem; }}

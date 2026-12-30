@@ -176,6 +176,20 @@ ANGLE_NOTE_EN = ("This is an aspect between two angles of the chart. It depends 
                  "begins.")
 
 
+# Іспанською (28.12.2026, етап 6 — звірка будови мов): ті самі картки на колі, тексти — з es_aspects / es_minor
+POP_LOCKED_ES = "La lectura de quintiles y semisextiles está en el informe completo."
+TO_ES = {"Descendant": ("al Descendente", "con el Descendente"), "Imum_Coeli": ("al IC", "con el IC"),
+         "Ascendant": ("al Ascendente", "con el Ascendente"), "Medium_Coeli": ("al MC", "con el MC")}
+FACING_ES = {"Descendant": "el Descendente está justo enfrente del Ascendente",
+             "Imum_Coeli": "el IC está justo enfrente del MC"}
+MIRROR_NOTE_ES = "{A} {x} es al mismo tiempo {b} {y}: {why}, así que la lectura es la misma."
+ANGLE_NOTE_ES = ("Es un aspecto entre dos ángulos de la carta. Depende solo de la latitud del lugar de nacimiento y "
+                 "del sistema de casas, así que no tiene lectura propia: cada ángulo lo describe la casa que comienza "
+                 "en él.")
+ARTICLE_ES = {"conjunction": "una conjunción", "opposition": "una oposición", "trine": "un trígono",
+              "sextile": "un sextil", "square": "una cuadratura"}
+
+
 def _en_aspect(aspect):
     """«a square», «an opposition»."""
     import texts_aspects_en as TA
@@ -198,6 +212,12 @@ def mirrored(a, lib_aspects, en=False):
     aspect = MIRROR_ASPECT[a.aspect]
     twin = W.find_aspect(lib_aspects, other, aspect, MIRROR[end]) or a.model_copy(
         update={"p1_name": other, "p2_name": MIRROR[end], "aspect": aspect})
+    if en == "es":
+        def to(point, asp):
+            return TO_ES[point][1 if asp == "conjunction" else 0]
+        note = MIRROR_NOTE_ES.format(A=ARTICLE_ES[a.aspect].capitalize(), x=to(end, a.aspect),
+                                     b=ARTICLE_ES[aspect], y=to(MIRROR[end], aspect), why=FACING_ES[end])
+        return twin, note
     if en:
         def to(point, asp):
             return TO_EN[point][1 if asp == "conjunction" else 0]
@@ -211,6 +231,14 @@ def mirrored(a, lib_aspects, en=False):
 
 def pop_title(a, en=False):
     """Назва аспекту, як у заголовках пунктів: «Сонце — з'єднання — Місяць (орб 5,8°)»."""
+    if en == "es":
+        import es_big3 as E3
+        import es_minor
+        import texts_aspects_es as TA
+        if a.aspect not in nc.MAJOR:
+            return es_minor.title(a)
+        return TA.ITEM_TITLE.format(p1=E3.short_name(a.p1_name), label=TA.LABEL.get(a.aspect, a.aspect),
+                                    p2=E3.short_name(a.p2_name), orb=E3.orb(a.orbit))
     if en:
         import en_big3 as E3
         import en_minor
@@ -246,6 +274,29 @@ def pop_text_en(subject, a, aspects, free):
     import minor_reading
     try:
         item = en_minor.item(subject, a, aspects, minor_reading.Memory())
+        return title, " ".join(item["paragraphs"])
+    except Exception:
+        return title, ""
+
+
+def pop_text_es(subject, a, aspects, free):
+    """pop_text іспанською: ті самі частини, що в пункті «Los aspectos más exactos» (es_aspects.details)."""
+    import es_aspects
+    title = pop_title(a, en="es")
+    if a.aspect in nc.MAJOR:
+        try:
+            return title, es_aspects.details(a, subject, 0, set())
+        except Exception:
+            try:
+                return title, es_aspects.pair_text(a.p1_name, a.aspect, a.p2_name)
+            except Exception:
+                return title, ""
+    if free:
+        return title, POP_LOCKED_ES
+    import es_minor
+    import minor_reading
+    try:
+        item = es_minor.item(subject, a, aspects, minor_reading.Memory())
         return title, " ".join(item["paragraphs"])
     except Exception:
         return title, ""
@@ -316,7 +367,10 @@ def spots(svg, reading, subject, aspects, everything=False, en=False):
                 alt = (f"aspect-{a.p2_name}-{a.aspect}-{a.p1_name}" if a.aspect in nc.MAJOR
                        else f"minor-{a.p2_name}-{a.aspect}-{a.p1_name}")
                 key = alt if alt in keys else key
-            if en:                               # «Moon — opposition — IC, orb 3.6» (en_base.asp)
+            if en == "es":                       # «Luna — oposición — IC, orbe 3,6°» (es_base.asp)
+                import es_base
+                label = es_base.asp(a)
+            elif en:                             # «Moon — opposition — IC, orb 3.6» (en_base.asp)
                 import en_base
                 label = en_base.asp(a)
             else:
@@ -335,12 +389,14 @@ def spots(svg, reading, subject, aspects, everything=False, en=False):
                 if twin_key:                  # дзеркальний аспект має свій пункт — лінія веде на нього
                     key, kind = twin_key, "mirror"
                 else:
-                    title, text = (pop_text_en if en else pop_text)(subject, twin or a, aspects, reading.get("free"))
+                    title, text = (pop_text_es if en == "es" else pop_text_en if en else pop_text)(
+                        subject, twin or a, aspects, reading.get("free"))
                     if twin is not None:
                         title = pop_title(a, en)
                         text = note + (" " + text if text else "")
                     if {a.p1_name, a.p2_name} <= ANGLES:
-                        title, text = pop_title(a, en), (ANGLE_NOTE_EN if en else ANGLE_NOTE)
+                        title, text = pop_title(a, en), (ANGLE_NOTE_ES if en == "es" else ANGLE_NOTE_EN if en
+                                                         else ANGLE_NOTE)
                     pop = (title, text)
                     key = "pop-" + key.split("-", 1)[1]
             if everything:

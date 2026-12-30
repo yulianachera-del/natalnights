@@ -106,7 +106,13 @@ body::after { background: var(--stars-img) 0 0 / 1200px 1200px repeat; opacity: 
 .lib-panel a.lib-tile.t-air { --t: #9a84e0; } .lib-panel a.lib-tile.t-water { --t: #3fa0cf; }
 .lib-panel a.lib-tile.t-house { --t: var(--muted); }
 /* аспекти й ретроградність — свої кольори, щоб не зливалися з планетами (19.12.2026, правка користувачки) */
-.lib-panel a.lib-tile.t-aspect { --t: #c75b8a; } .lib-panel a.lib-tile.t-point { --t: #8fae4e; } .lib-panel a.lib-tile.t-retro { --t: #3a9e94; }
+.lib-panel a.lib-tile.t-aspect { --t: #c75b8a; } .lib-panel a.lib-tile.t-point { --t: #8fae4e; } .lib-panel a.lib-tile.t-retro { --t: #3a9e94; } .lib-panel a.lib-tile.t-general { --t: #d08a3c; }
+.lib-grid.lib-grid-1 { grid-template-columns: 1fr; }   /* «Про астрологію»: одна стаття — на всю ширину (25.12.2026) */
+.lib-toc { margin: 1rem 0 1.4rem; padding: .8rem 1.1rem; border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 12px; }
+.lib-toc-title { margin: 0 0 .3rem; font-weight: 600; }
+.lib-toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2.2rem; }   /* зміст — 2 стовпчики (25.12.2026) */
+.lib-toc li { margin: .2rem 0; break-inside: avoid; }
+.lib-sec { scroll-margin-top: 4.5rem; }
 /* «Калькулятори й календарі» — плитки у два стовпці (18.12.2026): калькулятори — акцент, календарі — бірюза */
 .calc-tiles .group { display: flex; align-items: center; gap: .5rem; }
 .calc-tiles .group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -170,6 +176,7 @@ html.nc-embed .lib-back { display: block; }
 @media (max-width: 640px) {
   .lib-grid { grid-template-columns: repeat(3, 1fr); }
   .lib-grid.lib-grid-retro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lib-toc ol { columns: 1; }
   .lib-grid.lib-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lib-grid.lib-grid-asp { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* «Напівсекстиль» не вміщався в 3 колонки (19.12.2026) */
   .lib-grid-retro > a.lib-tile:not(:first-child) { flex-direction: column; gap: .15rem; padding: .35rem .2rem; font-size: .8rem; }

@@ -396,15 +396,24 @@ SHORT_CSS = ("<style>.nc-rest, .nc-full-only { display: none; } .nc-short-only {
              "</style>")      # «Коротко»: ховаються другорядні речення й розширені описи (доми, 29.11.2026)    # режим «Коротко»: лише клас nc-rest ховається
 
 
-WAVES_START = "Через ретроградний рух"
+WAVES_START = ("Через ретроградний рух", "Because of retrograde motion", "Por su movimiento retrógrado")
+# висновок основного ланцюжка транзитів і «найближче підходив» — українською, англійською й іспанською (28.12.2026:
+# англійське й іспанське «Коротко» ховали «So / Por eso…» разом із причиною й дати хвиль, лишаючи «Eso es lo que…»)
+CONCLUDES = ("Тому ", "Тому,", "So ", "Por eso ")
+FADING_START = re.compile(r"^(?:Найближче \w+ підходив|\w+ came closest on |\w+ se acercó más el )")
 FOLLOWS = ("Тож ", "У результаті ", "Тому ", "Тому,", "А ще ", "Зате ", "Саме ", "Ваш натальний ", "Ваше натальне ", "Ваша натальна ")
+
+
+# Практичний крок у тексті пункту (українська, англійська, іспанська — 26.12.2026: без «In practice» / «En la práctica»
+# «Коротко» англійською й іспанською ховало пораду, а українською — ні)
+PRACTICAL = ("Практично", "In practice", "En la práctica")
 
 
 def short_keep(parts, bold):
     """Що лишається в режимі «Коротко»: перше речення, виділена суть, практичний крок («Практично…» або остання
     порада); якщо цього замало для довгого абзацу — ще найзмістовніший висновок."""
     keep = {0} | set(bold)
-    practical = [i for i, p in enumerate(parts) if "Практично" in p]
+    practical = [i for i, p in enumerate(parts) if any(m in p for m in PRACTICAL)]
     advice = [i for i, p in enumerate(parts) if i and emphasis.kind(p) == "advice"]
     if practical or advice:
         keep.add((practical or advice)[-1])
@@ -448,14 +457,14 @@ def text_html(text, seen, ends=False, budget=None):
     if ends:
         keep |= {len(parts) - 1}
         for i, p in enumerate(parts):
-            if p.lstrip().startswith(("Тому ", "Тому,")):   # разом із реченням, з якого випливає висновок
+            if p.lstrip().startswith(CONCLUDES):   # разом із реченням, з якого випливає висновок
                 keep |= {i, max(i - 1, 0)}
         # хвилі й основний ланцюжок («Тому…») — одна розповідь короткими реченнями: вирізати середину не можна,
         # губиться зміст; у «Коротко» ховаються додаткові обставини (окремі абзаци «full»)
-        if text.startswith(WAVES_START) or any(p.lstrip().startswith(("Тому ", "Тому,")) for p in parts):
+        if text.startswith(WAVES_START) or any(p.lstrip().startswith(CONCLUDES) for p in parts):
             keep = set(range(len(parts)))
         for i, p in enumerate(parts):             # «Найближче Уран підходив… На практиці…» — лише разом
-            if p.lstrip().startswith("Найближче ") and "підходив" in p:
+            if FADING_START.match(p.lstrip()):
                 keep |= set(range(i, len(parts)))
     for i in range(len(parts) - 1, 0, -1):        # «Тож…» без попереднього речення не має причини
         if i in keep and parts[i].lstrip().startswith(FOLLOWS):
@@ -560,7 +569,8 @@ def _item_html(item, first, seen):
         # англійський образ — малюнок за українським підписом з тим самим ключем (en_big3, «image_key»)
         picture = emblems.img(emblems.picture_for(item.get("image_key") or item["image"]), 34, "nc-image-pic",
                              alt="" if item.get("image_key") else None)      # підпис поруч — опис не потрібен
-        label = "Image" if item.get("image_key") else "Образ"
+        # підпис мовою пункту (іспанською — «Imagen», 26.12.2026)
+        label = item.get("image_label") or ("Image" if item.get("image_key") else "Образ")
         parts.append(f'<div class="nc-image">{picture}<span>{label}: {html.escape(item["image"])}</span></div>')
     if item.get("steps"):                                # «Що можна зробити:» — окремим блоком, видно і в «Коротко»
         # порожній підпис — порада того самого джерела, що й попередня (англійське тлумачення, 21.12.2026)
@@ -725,7 +735,17 @@ CAL_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"]
 EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
              "November", "December"]
 EN_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-CAL_SCRIPT = ("""<script>
+ES_CAL_MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre",
+                 "Noviembre", "Diciembre"]
+ES_CAL_DAYS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"]
+
+
+def cal_script(month_names, day_names):
+    """Календар вибору дати мовою сторінки: українською (CAL_SCRIPT) чи іспанською (CAL_SCRIPT_ES, 26.12.2026)."""
+    return CAL_TEMPLATE % tuple(json.dumps(x, ensure_ascii=False) for x in (EN_MONTHS, month_names, EN_DAYS, day_names))
+
+
+CAL_TEMPLATE = """<script>
 if (!window.__ncCal) {
   window.__ncCal = true;
   var months = {}, days = {}, EN_M = %s, UK_M = %s, EN_D = %s, UK_D = %s;
@@ -761,7 +781,9 @@ if (!window.__ncCal) {
   };
   new MutationObserver(translate).observe(document.body, {childList: true, subtree: true, characterData: true});
 }
-</script>""" % tuple(json.dumps(x, ensure_ascii=False) for x in (EN_MONTHS, CAL_MONTHS, EN_DAYS, CAL_DAYS)))
+</script>"""
+CAL_SCRIPT = cal_script(CAL_MONTHS, CAL_DAYS)
+CAL_SCRIPT_ES = cal_script(ES_CAL_MONTHS, ES_CAL_DAYS)
 
 
 # Роки в календарях — день народження, транзити, соляр (01.12.2026): Streamlit (React Aria) показує лише 20 років навколо обраного
@@ -2046,13 +2068,15 @@ MONTH_GEN = ["січня", "лютого", "березня", "квітня", "т
 
 
 def _month_marks(day, en=False):
-    """Позначки в клітинці: кольорові крапки аспектів і значки особливих подій (en — підказки англійською)."""
+    """Позначки в клітинці: кольорові крапки аспектів і значки особливих подій (en — підказки англійською,
+    en="es" — іспанською, 28.12.2026)."""
     dots = "".join(f'<i class="nc-md-dot" style="background:{MONTH_NATURE_COLOR[e["nature"]]}"></i>'
                    for e in day["events"] if e["kind"] == "transit")
     icons = []
     for e in day["events"]:
         if e["kind"] == "lunation":
-            name = (("New Moon", "Full Moon") if en else ("Молодик", "Повня"))[e["lunation"] != "new"]
+            name = (("Luna nueva", "Luna llena") if en == "es" else ("New Moon", "Full Moon") if en
+                    else ("Молодик", "Повня"))[e["lunation"] != "new"]
             icons.append(f'<b title="{name}">'
                          f'{"●" if e["lunation"] == "new" else "○"}</b>')
         elif e["kind"] == "station":
@@ -2074,7 +2098,14 @@ def month_html(month, today=None, free=False, texts=None):
     texts = texts or {}
     days = month["days"]
     en = month.get("en", False)            # англійський календар (en_month, 22.12.2026)
-    if en:
+    es = month.get("lang") == "es"         # іспанський (es_month, 28.12.2026): ті самі місця, свої слова
+    if es:
+        import texts_library_es as texts_library_en
+        import texts_month_es as TME
+        import texts_seo_es as texts_seo_en
+        nth = str
+        en = "es"
+    elif en:
         import texts_library_en
         import texts_month_en as TME
         import texts_seo_en
@@ -2108,7 +2139,9 @@ def month_html(month, today=None, free=False, texts=None):
                         f'<span class="nc-md-moon" title="{moon_title(d)}">'
                         f'{glyphs.g(glyphs.PLANET["Moon"])} {glyphs.g(glyphs.SIGN.get(d.get("moon_sign"), ""))}</span>')
                      + f'<span class="nc-md-marks">{dots}{icons}</span></label>')
-        head = (f'{TME.WEEKDAYS_FULL[day.weekday()]}, {texts_seo_en.MONTHS_NOM[day.month - 1]} {day.day}' if en
+        head = (f'{TME.WEEKDAYS_FULL[day.weekday()].capitalize()}, {day.day} de {texts_seo_en.MONTHS_LOW[day.month - 1]}'
+                if es else
+                f'{TME.WEEKDAYS_FULL[day.weekday()]}, {texts_seo_en.MONTHS_NOM[day.month - 1]} {day.day}' if en
                 else f'{MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {MONTH_GEN[day.month - 1]}')
         body = [f'<p class="nc-md-moontext">{html.escape(d["moon"])}</p>']
         if not d["events"]:
