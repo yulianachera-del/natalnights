@@ -85,6 +85,11 @@ def _table(title, rows):
     return f"<h2>{html.escape(title)}</h2><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
 
+def _orbs(table, lang):
+    """Французькою орбіс у таблиці — з комою, як у тексті: «1,46°» (02.01.2027)."""
+    return re.sub(r"(\d)\.(\d+)(?=[\d.–]*°)", r"\1,\2", table) if lang == "fr" else table
+
+
 def _fit_svg(svg: str) -> str:
     """Прибирає жорсткі розміри з кореневого тега <svg>, щоб карта розтягувалась на ширину сторінки."""
     match = re.search(r"<svg\b[^>]*>", svg)
@@ -119,7 +124,7 @@ th { background: #f1f3f7; font-weight: 600; }
 .note { background: #f6f7fa; border-left: 3px solid #8a93a6; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
 .muted, footer { color: #7a8192; font-size: 8.5pt; }
 footer { margin-top: 3mm; break-before: avoid; page-break-before: avoid; }
-tr { break-inside: avoid; }
+tr, .nc-rt-card { break-inside: avoid; }
 p.item { margin: 0 0 2.5mm; line-height: 1.4; break-inside: avoid; }
 .item-wrap, section.sec, div.timeline { position: relative; }
 .pdf-anchor { position: absolute; left: 0; top: 12mm; width: 1px; height: 1px; }   /* = поле @page, див. _anchor */
@@ -171,13 +176,16 @@ def _reading_html(reading, en=False, lang=None) -> str:
     if not reading:
         return ""
     e = html.escape
-    head = "Lectura" if lang == "es" else "Reading" if en else "Тлумачення"
+    head = "Lectura" if lang == "es" else "Interprétation" if lang == "fr" else "Reading" if en else "Тлумачення"
     parts = ['<div class="page-break"></div>', f"<h1>{head}</h1>",
              f"<p class='muted'>{e(reading['summary'])}</p>"]
     if reading.get("portrait"):
         if lang == "es":                  # іспанський портрет — es_portrait (28.12.2026)
             import es_portrait
             parts.append(f'<div class="portrait">{es_portrait.portrait_html(reading["portrait"])}</div>')
+        elif lang == "fr":                # французький портрет — fr_portrait (02.01.2027)
+            import fr_portrait
+            parts.append(f'<div class="portrait">{fr_portrait.portrait_html(reading["portrait"])}</div>')
         elif en:                          # англійський портрет — свої дані й свій HTML (en_portrait, 21.12.2026)
             import en_portrait
             parts.append(f'<div class="portrait">{en_portrait.portrait_html(reading["portrait"])}</div>')
@@ -276,7 +284,9 @@ def _transits_html(tr) -> str:
     en = tr.get("en", False)                 # англійською — en_transits (22.12.2026)
     if tr.get("lang") == "es":               # іспанською — es_transits (28.12.2026)
         en = "es"
-    words = TRANSITS_ES if en == "es" else TRANSITS_EN if en else TRANSITS_UK
+    if tr.get("lang") == "fr":               # французькою — fr_transits (02.01.2027)
+        en = "fr"
+    words = TRANSITS_ES if en == "es" else TRANSITS_FR if en == "fr" else TRANSITS_EN if en else TRANSITS_UK
     parts = ['<div class="page-break"></div>', f"<h1>{e(words['title'].format(date=tr['date_text']))}</h1>",
              f"<p class='muted'>{e(tr['summary'])}</p>"]
     if tr.get("no_time") and en:                # en — і "es"
@@ -312,6 +322,15 @@ TRANSITS_ES = {"title": "Tránsitos del {date}", "wheel": "El círculo interior 
                "graph_note": "Una barra es el tiempo en que un tránsito está en vigor; un punto, el día del aspecto "
                              "exacto; la línea de guiones, la fecha elegida.",
                "slow": "Júpiter, Saturno, Urano, Neptuno, Plutón", "mars": "Marte"}
+TRANSITS_FR = {"title": "Transits du {date}", "wheel": "Le cercle intérieur est votre thème natal\u00a0; le cercle extérieur, le "
+                                                   "ciel du {date}.",
+               "graph": "L’année sur un graphique",
+               "graph_note": "Une barre est le temps où un transit est en vigueur\u00a0; un point, le jour de l’aspect exact\u00a0; "
+                             "la ligne en tirets, la date choisie.",
+               "slow": "Jupiter, Saturne, Uranus, Neptune, Pluton", "mars": "Mars"}
+REPEAT_NOTE_FR = "Ce transit est interprété plus haut, dans «\u00a0Le ciel à la date choisie\u00a0»."
+MARS_MORE_FR = ("{n} autres transits de Mars jusqu’au {last}\u00a0: sur le graphique «\u00a0Mars\u00a0» plus haut et dans l’application "
+                "(étape «\u00a0Votre année · transits\u00a0»).")
 REPEAT_NOTE_ES = "Este tránsito se interpreta más arriba, en «El cielo en la fecha elegida»."
 MARS_MORE_ES = ("{n} tránsitos más de Marte hasta el {last}: en el gráfico «Marte» de más arriba y en la aplicación "
                 "(paso «Tu año · tránsitos»).")
@@ -351,6 +370,12 @@ def _shorter_transits(sections, day, en=False):
                     import es_transits
                     more = MARS_MORE_ES.format(n=len(rest), last=es_transits.fmt_day(transits._local_day(last)))
                     links = [{"text": "«Marte»", "step": section["title"], "key": "timeline:mars"}]
+                elif en == "fr":
+                    import fr_transits
+                    last_day = fr_transits.fmt_day(transits._local_day(last))
+                    more = (MARS_MORE_FR.format(n=len(rest), last=last_day) if len(rest) > 1 else
+                            MARS_MORE_FR.replace("{n} autres transits", "Un autre transit").format(last=last_day))
+                    links = [{"text": "«\u00a0Mars\u00a0»", "step": section["title"], "key": "timeline:mars"}]
                 elif en:
                     import en_transits
                     more = MARS_MORE_EN.format(n=len(rest), last=en_transits.fmt_day(transits._local_day(last)))
@@ -363,10 +388,13 @@ def _shorter_transits(sections, day, en=False):
         else:
             for i in items:
                 if (i.get("planet"), i.get("point"), i.get("aspect")) in today and i.get("position"):
-                    note = REPEAT_NOTE_ES if en == "es" else REPEAT_NOTE_EN if en else REPEAT_NOTE
+                    note = REPEAT_NOTE_ES if en == "es" else REPEAT_NOTE_FR if en == "fr" else REPEAT_NOTE_EN if en else REPEAT_NOTE
                     if en == "es":
                         import es_transits
                         link = es_transits.today_link(i["planet"], i["point"], i["aspect"])
+                    elif en == "fr":
+                        import fr_transits
+                        link = fr_transits.today_link(i["planet"], i["point"], i["aspect"])
                     elif en:
                         import en_transits
                         link = en_transits.today_link(i["planet"], i["point"], i["aspect"])
@@ -384,10 +412,11 @@ def _solar_html(sr) -> str:
     if not sr:
         return ""
     e = html.escape
-    if sr.get("en") or sr.get("lang") == "es":     # англійський (22.12.2026) й іспанський (28.12.2026) соляр
+    if sr.get("en") or sr.get("lang") in ("es", "fr"):     # англійський, іспанський (28.12.2026), французький (02.01.2027)
         import en_solar
         import es_solar
-        so = es_solar if sr.get("lang") == "es" else en_solar
+        import fr_solar
+        so = {"es": es_solar, "fr": fr_solar}.get(sr.get("lang"), en_solar)
         period = so.PERIOD.format(period=sr["period_text"])
         note = so.WHEEL_NOTE.format(place=sr["place"])
     else:
@@ -411,6 +440,8 @@ def _progressions_html(pr) -> str:
         import texts_progressions_en as TPR
     elif pr.get("lang") == "es":                      # іспанською (28.12.2026)
         import texts_progressions_es as TPR
+    elif pr.get("lang") == "fr":                      # французькою (02.01.2027)
+        import texts_progressions_fr as TPR
     e = html.escape
     parts = ['<div class="page-break"></div>', f"<h1>{e(pr['title'])}</h1>", f"<p>{e(pr['intro'])}</p>",
              f"<p class='muted'>{e(pr['accuracy'])}</p>"]
@@ -431,6 +462,8 @@ def _year_html(yr) -> str:
         import texts_year_en as TY
     elif yr.get("lang") == "es":                      # іспанською (28.12.2026)
         import texts_year_es as TY
+    elif yr.get("lang") == "fr":                      # французькою (02.01.2027)
+        import texts_year_fr as TY
     e = html.escape
     parts = ['<div class="page-break"></div>', f"<h1>{e(yr['title'])}</h1>",
              f"<p><b>{e(TY.PERIOD.format(period=yr['period_text']))}</b> {e(TY.INTRO)}</p>"]
@@ -468,6 +501,9 @@ def _month_html(mo, free=False) -> str:
     if es:
         import texts_month_es as TM
         from texts_seo_es import MONTHS_LOW
+    elif mo.get("lang") == "fr":             # французькою — fr_month (02.01.2027)
+        import texts_month_fr as TM
+        import texts_seo_fr
     elif en:
         import texts_month_en as TM
         from texts_seo_en import MONTHS_NOM
@@ -484,6 +520,9 @@ def _month_html(mo, free=False) -> str:
         if es:
             head = f"{TM.WEEKDAYS_FULL[day.weekday()].capitalize()}, {day.day} de {MONTHS_LOW[day.month - 1]}"
             short = f"{day.day} de {MONTHS_LOW[day.month - 1]}"
+        elif mo.get("lang") == "fr":
+            short = texts_seo_fr.day_text(day, day.year)
+            head = f"{TM.WEEKDAYS_FULL[day.weekday()].capitalize()} {short}"
         elif en:
             head = f"{TM.WEEKDAYS_FULL[day.weekday()]}, {MONTHS_NOM[day.month - 1]} {day.day}"
             short = f"{MONTHS_NOM[day.month - 1]} {day.day}"
@@ -501,7 +540,7 @@ def _month_html(mo, free=False) -> str:
     if sections:
         parts.append(_sections_html(sections))
     if quiet:
-        if en or es:                      # англійською й іспанською — одним реченням (23.12.2026)
+        if en or mo.get("lang"):          # англійською й іспанською — одним реченням (23.12.2026)
             parts.append(f"<p class='muted'>{e(TM.QUIET_DAYS.format(days=', '.join(quiet)))}</p>")
         else:
             parts.append(f"<p class='muted'>{e(TM.QUIET_DAY)} — {e(', '.join(quiet))}.</p>")
@@ -564,6 +603,11 @@ LABELS = {         # підписи першої сторінки: україн�
            "planets": "Planetas y puntos", "major": "Aspectos (mayores)", "all": "Aspectos (todos)",
            "title": "Carta natal: {name}",
            "footer": "Calculado con Swiss Ephemeris (a través de Kerykeion). Zodíaco tropical, posiciones geocéntricas."},
+    "fr": {"date": "Date de naissance", "time": "Heure locale", "place": "Lieu", "coords": "Coordonnées",
+           "tz": "Fuseau horaire", "houses": "Système de maisons", "cusps": "Cuspides des maisons",
+           "planets": "Planètes et points", "major": "Aspects (majeurs)", "all": "Aspects (tous)",
+           "title": "Thème natal\u00a0: {name}",
+           "footer": "Calculé avec Swiss Ephemeris (via Kerykeion). Zodiaque tropical, positions géocentriques."},
 }
 
 
@@ -592,6 +636,9 @@ def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None
     if info and lang == "es":
         import es_notime
         banner = es_notime.banner(info)
+    elif info and lang == "fr":
+        import fr_notime
+        banner = fr_notime.banner(info)
     elif info and en:
         import en_notime
         banner = en_notime.banner(info)
@@ -614,8 +661,8 @@ def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None
   <div>{_table(L["planets"], nc.planets_table(subject))}</div>
   <div>{houses_html}</div>
 </div>
-{_table(aspects_title, nc.aspects_table(aspects, major_only, ranges=info and info["ranges"]))}
-{_table(texts_minor.TABLE_TITLE, nc.minor_table(subject))}
+{_orbs(_table(aspects_title, nc.aspects_table(aspects, major_only, ranges=info and info["ranges"])), lang)}
+{_orbs(_table(texts_minor.TABLE_TITLE, nc.minor_table(subject)), lang)}
 {_reading_html(reading, en, lang)}
 {_transits_html(transits)}
 {_month_html(month, free)}
@@ -628,6 +675,8 @@ def build_report_html(subject, aspects, svg, meta, major_only=True, reading=None
 </body></html>""")
     if lang == "es":
         page = spanish_page(page)
+    elif lang == "fr":
+        page = french_page(page)
     elif en:
         page = english_page(page)
     return page
@@ -644,6 +693,15 @@ def spanish_page(page):
     """Те саме для іспанського PDF: решта українських рядків — через texts_app_es (28.12.2026)."""
     import i18n
     return i18n.tr(i18n.strip_comments(page), html_mode=True, where="pdf", to="es")
+
+
+def french_page(page):
+    """Те саме для французького PDF — через texts_app_fr (02.01.2027); двокрапка — після нерозривного пробілу."""
+    import i18n
+    page = i18n.strip_comments(page).replace(W.RULE, "Règle\u00a0: ")     # інакше «: …» забирає шаблон словника
+    page = i18n.tr(page, html_mode=True, where="pdf", to="fr")
+    page = re.sub("(?<=[^\\s\u00a0>]):(?=</b>)", "\u00a0:", page)
+    return re.sub("(<i class='image'>(?:<img[^>]*>)?Image):", "\\1\u00a0:", page)
 
 
 def fix_links(page):

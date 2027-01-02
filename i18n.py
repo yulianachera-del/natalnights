@@ -17,11 +17,13 @@ LANG_PARAM = "lang"           # ?lang=en в адресі застосунку
 # Мови (25.12.2026, етап 0 іспанської версії): код мови замість «англійська так/ні». LANGS — усі мови проєкту;
 # APP_LANGS — ті, якими застосунок уже відкривається (?lang=…) і які є в перемикачі. Іспанська додається сюди,
 # коли перекладено інтерфейс застосунку (етап 3) — доти ?lang=es відкриває українську, як будь-яка невідома мова.
-LANGS = ("uk", "en", "es")
-APP_LANGS = ("uk", "en", "es")     # іспанська — з етапу 3 (26.12.2026)
-NAMES = [("uk", "UA", "Українська"), ("en", "EN", "English"), ("es", "ES", "Español")]   # код, у перемикачі, назва
+LANGS = ("uk", "en", "es", "fr")     # французька — 01.01.2027, етап 1 (сторінки сайту)
+APP_LANGS = ("uk", "en", "es", "fr")     # іспанська — з 26.12.2026, французька — з 01.01.2027 (етап 3)
+NAMES = [("uk", "UA", "Українська"), ("en", "EN", "English"), ("es", "ES", "Español"),
+         ("fr", "FR", "Français")]   # код, у перемикачі, назва
 # словники інтерфейсу мови: модулі з UI = {українською: цією мовою}; модуля ще немає — словник порожній
-DICTS = {"en": ("texts_app_en", "texts_access_en"), "es": ("texts_app_es", "texts_access_es")}
+DICTS = {"en": ("texts_app_en", "texts_access_en"), "es": ("texts_app_es", "texts_access_es"),
+         "fr": ("texts_app_fr", "texts_access_fr")}
 SHOW_SWITCH = True            # перемикач мов у шапці застосунку (23.12.2026, прохання користувачки; site_menu.lang_menu_html)
 KEEP = ("Українська",)        # назва мови своєю мовою — у перемикачі лишається кирилицею й англійською
 CYR = re.compile(r"[А-Яа-яІіЇїЄєҐґ]")
@@ -45,6 +47,10 @@ def en():
 
 def es():
     return lang() == "es"
+
+
+def fr():
+    return lang() == "fr"
 
 
 def foreign():
@@ -139,6 +145,7 @@ def _compiled(to="en"):
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"]
+MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 _DM = re.compile(r"(\d{2})\.(\d{2})(?:\.(\d{4}))?")
 
 
@@ -150,6 +157,8 @@ def short_date(text, to="en"):
     day, month, year = int(m.group(1)), int(m.group(2)), m.group(3)
     if to == "es":
         return f"{day} {MONTHS_ES[month - 1]}" + (f" {year}" if year else "")
+    if to == "fr":                     # «1er janv. 2027», «24 déc.»
+        return f"{'1er' if day == 1 else day} {MONTHS_FR[month - 1]}" + (f" {year}" if year else "")
     out = f"{MONTHS[month - 1]} {day}"
     return out + (f", {year}" if year else "")
 
@@ -193,6 +202,9 @@ def _templates_in(text, c, html_mode, to="en"):
     return text
 
 
+_FR_FIRST = re.compile(r"\b1 (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b")
+
+
 def tr(text, html_mode=False, record=True, where="", force_en=False, to=None):
     """Переклад рядка мовою сторінки (або явною to; force_en — те саме, що to="en"); українською — без змін."""
     to = target(to, force_en)
@@ -224,6 +236,8 @@ def tr(text, html_mode=False, record=True, where="", force_en=False, to=None):
         if c["rx"] is not None:
             out = _TEXT_RUN.sub(lambda m: c["rx"].sub(lambda w: c["phrases"][w.group(0)], m.group(0))
                                 if CYR.search(m.group(0)) else m.group(0), out)
+    if to == "fr":                     # французькою перше число місяця — «1er janvier»
+        out = re.sub("[ \u00a0]\u00a0(?=:)", "\u00a0", _FR_FIRST.sub(r"1er \1", out))     # без подвійного пробілу перед «:»
     left = out
     for word in KEEP:
         left = left.replace(word, "")
@@ -265,7 +279,7 @@ LABEL_FIRST = {"button", "download_button", "text_input", "text_area", "date_inp
 WITH_OPTIONS = {"selectbox", "multiselect", "radio", "pills", "segmented_control", "select_slider"}
 _ORIG = "_nc_i18n_orig_"
 DATE_FORMAT_EN = "YYYY/MM/DD"
-DATE_FORMATS = {"en": DATE_FORMAT_EN, "es": "DD/MM/YYYY"}   # іспанською, як у Латинській Америці: день/місяць/рік
+DATE_FORMATS = {"en": DATE_FORMAT_EN, "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY"}   # іспанською, як у Латинській Америці: день/місяць/рік
 
 
 def _wrap(name, orig):

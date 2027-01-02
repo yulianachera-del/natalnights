@@ -57,9 +57,10 @@ def check():
     """Для збірки сервера: зупиняє її, якщо на сайті лишилися заглушки."""
     import legal_en                     # англійські сторінки сайту (19.12.2026) — та сама перевірка
     import legal_es                     # іспанські (25.12.2026)
-    left = placeholders() + legal_en.placeholders() + legal_es.placeholders()
+    import legal_fr                     # французькі (01.01.2027)
+    left = placeholders() + legal_en.placeholders() + legal_es.placeholders() + legal_fr.placeholders()
     if left:
-        raise SystemExit("Перед запуском сайту заповніть у legal.py (і legal_en.py, legal_es.py): " + ", ".join(left))
+        raise SystemExit("Перед запуском сайту заповніть у legal.py (і legal_en.py, legal_es.py, legal_fr.py): " + ", ".join(left))
 
 
 def contact_md():

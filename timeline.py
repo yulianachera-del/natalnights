@@ -17,6 +17,9 @@ EN_LEGEND = [("conj", "conjunction"), ("soft", "harmonious (trine, sextile)"), (
 EN_EXACT = "exact aspect"
 ES_LEGEND = [("conj", "conjunción"), ("soft", "armónico (trígono, sextil)"), ("hard", "tenso (cuadratura, oposición)")]
 ES_EXACT = "aspecto exacto"
+FR_LEGEND = [("conj", "conjonction"), ("soft", "harmonieux (trigone, sextile)"), ("hard", "tendu (carré, opposition)")]
+FR_EXACT = "aspect exact"
+FR_MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 ES_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_SHORT = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"]
@@ -61,6 +64,11 @@ def timeline_svg(periods, day, mars=False, today_pairs=(), en=False):
         import es_transits as ET
         import texts_transits_es as TE
         legend, exact_word, months = ES_LEGEND, ES_EXACT, ES_MONTHS
+        name, title, line, titles = ET.NAME.get, ET.title_of, ET.period_line, TE
+    elif en == "fr":                       # французькою (02.01.2027, fr_transits)
+        import fr_transits as ET
+        import texts_transits_fr as TE
+        legend, exact_word, months = FR_LEGEND, FR_EXACT, FR_MONTHS
         name, title, line, titles = ET.NAME.get, ET.title_of, ET.period_line, TE
     elif en:
         import en_transits as ET

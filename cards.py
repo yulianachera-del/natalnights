@@ -396,17 +396,17 @@ SHORT_CSS = ("<style>.nc-rest, .nc-full-only { display: none; } .nc-short-only {
              "</style>")      # «Коротко»: ховаються другорядні речення й розширені описи (доми, 29.11.2026)    # режим «Коротко»: лише клас nc-rest ховається
 
 
-WAVES_START = ("Через ретроградний рух", "Because of retrograde motion", "Por su movimiento retrógrado")
+WAVES_START = ("Через ретроградний рух", "Because of retrograde motion", "Por su movimiento retrógrado", "À cause de son mouvement rétrograde")
 # висновок основного ланцюжка транзитів і «найближче підходив» — українською, англійською й іспанською (28.12.2026:
 # англійське й іспанське «Коротко» ховали «So / Por eso…» разом із причиною й дати хвиль, лишаючи «Eso es lo que…»)
-CONCLUDES = ("Тому ", "Тому,", "So ", "Por eso ")
-FADING_START = re.compile(r"^(?:Найближче \w+ підходив|\w+ came closest on |\w+ se acercó más el )")
+CONCLUDES = ("Тому ", "Тому,", "So ", "Por eso ", "C’est pourquoi ")
+FADING_START = re.compile(r"^(?:Найближче \w+ підходив|\w+ came closest on |\w+ se acercó más el |\w+ est passé au plus près le )")
 FOLLOWS = ("Тож ", "У результаті ", "Тому ", "Тому,", "А ще ", "Зате ", "Саме ", "Ваш натальний ", "Ваше натальне ", "Ваша натальна ")
 
 
 # Практичний крок у тексті пункту (українська, англійська, іспанська — 26.12.2026: без «In practice» / «En la práctica»
 # «Коротко» англійською й іспанською ховало пораду, а українською — ні)
-PRACTICAL = ("Практично", "In practice", "En la práctica")
+PRACTICAL = ("Практично", "In practice", "En la práctica", "En pratique")
 
 
 def short_keep(parts, bold):
@@ -541,6 +541,8 @@ def star_html(item_out, uid, on):
 
 
 def _item_html(item, first, seen):
+    import i18n
+    colon = "\u00a0:" if i18n.fr() else ":"          # французькою двокрапка — після нерозривного пробілу (02.01.2027)
     classes = "nc-item" + (" nc-first" if first else "") + (" nc-strong" if item.get("level") == "strong" else "")
     key = f' data-nc-key="{html.escape(item["key"])}"' if item.get("key") else ""
     parts = [f'<div class="{classes}"{key}>']
@@ -571,10 +573,10 @@ def _item_html(item, first, seen):
                              alt="" if item.get("image_key") else None)      # підпис поруч — опис не потрібен
         # підпис мовою пункту (іспанською — «Imagen», 26.12.2026)
         label = item.get("image_label") or ("Image" if item.get("image_key") else "Образ")
-        parts.append(f'<div class="nc-image">{picture}<span>{label}: {html.escape(item["image"])}</span></div>')
+        parts.append(f'<div class="nc-image">{picture}<span>{label}{colon} {html.escape(item["image"])}</span></div>')
     if item.get("steps"):                                # «Що можна зробити:» — окремим блоком, видно і в «Коротко»
         # порожній підпис — порада того самого джерела, що й попередня (англійське тлумачення, 21.12.2026)
-        rows = "".join(f'<li>{f"<b>{html.escape(k)}:</b> " if k else ""}{glossary.mark(v, seen)}</li>'
+        rows = "".join(f'<li>{f"<b>{html.escape(k)}{colon}</b> " if k else ""}{glossary.mark(v, seen)}</li>'
                        for k, v in item["steps"])
         parts.append(f'<div class="nc-steps"><div class="nc-steps-title">{html.escape(STEPS_TITLE)}</div>'
                      f'<ul>{rows}</ul></div>')
@@ -738,6 +740,9 @@ EN_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "
 ES_CAL_MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre",
                  "Noviembre", "Diciembre"]
 ES_CAL_DAYS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"]
+FR_CAL_MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre",
+                 "Novembre", "Décembre"]
+FR_CAL_DAYS = ["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"]
 
 
 def cal_script(month_names, day_names):
@@ -784,6 +789,7 @@ if (!window.__ncCal) {
 </script>"""
 CAL_SCRIPT = cal_script(CAL_MONTHS, CAL_DAYS)
 CAL_SCRIPT_ES = cal_script(ES_CAL_MONTHS, ES_CAL_DAYS)
+CAL_SCRIPT_FR = cal_script(FR_CAL_MONTHS, FR_CAL_DAYS)
 
 
 # Роки в календарях — день народження, транзити, соляр (01.12.2026): Streamlit (React Aria) показує лише 20 років навколо обраного
@@ -2069,13 +2075,13 @@ MONTH_GEN = ["січня", "лютого", "березня", "квітня", "т
 
 def _month_marks(day, en=False):
     """Позначки в клітинці: кольорові крапки аспектів і значки особливих подій (en — підказки англійською,
-    en="es" — іспанською, 28.12.2026)."""
+    en="es" — іспанською, 28.12.2026, en="fr" — французькою, 02.01.2027)."""
     dots = "".join(f'<i class="nc-md-dot" style="background:{MONTH_NATURE_COLOR[e["nature"]]}"></i>'
                    for e in day["events"] if e["kind"] == "transit")
     icons = []
     for e in day["events"]:
         if e["kind"] == "lunation":
-            name = (("Luna nueva", "Luna llena") if en == "es" else ("New Moon", "Full Moon") if en
+            name = (("Luna nueva", "Luna llena") if en == "es" else ("Nouvelle lune", "Pleine lune") if en == "fr" else ("New Moon", "Full Moon") if en
                     else ("Молодик", "Повня"))[e["lunation"] != "new"]
             icons.append(f'<b title="{name}">'
                          f'{"●" if e["lunation"] == "new" else "○"}</b>')
@@ -2105,6 +2111,12 @@ def month_html(month, today=None, free=False, texts=None):
         import texts_seo_es as texts_seo_en
         nth = str
         en = "es"
+    elif month.get("lang") == "fr":        # французький (fr_month, 02.01.2027)
+        import texts_library_fr as texts_library_en
+        import texts_month_fr as TME
+        import texts_seo_fr as texts_seo_en
+        nth = str
+        en = "fr"
     elif en:
         import texts_library_en
         import texts_month_en as TME
@@ -2128,7 +2140,7 @@ def month_html(month, today=None, free=False, texts=None):
         radios.append(f'<input type="radio" name="nc-md" id="{rid}" class="nc-md-radio"'
                       f'{" checked" if i == chosen else ""}>')
         dots, icons = _month_marks(d, en)
-        mon = (texts_seo_en.MONTHS_NOM if en else MONTH_GEN)[day.month - 1][:3]
+        mon = (texts_seo_en.MONTHS_NOM if en else MONTH_GEN)[day.month - 1][:4 if en == "fr" else 3]
         month_name = f'<span class="nc-md-mon">{mon}</span>' if (i == 0 or day.day == 1) else ""
         today_cls = " nc-md-today" if day == today else ""
         cells.append(f'<label for="{rid}" class="nc-md-cell{today_cls}" title="{day.strftime("%d.%m.%Y")}">'
@@ -2141,6 +2153,7 @@ def month_html(month, today=None, free=False, texts=None):
                      + f'<span class="nc-md-marks">{dots}{icons}</span></label>')
         head = (f'{TME.WEEKDAYS_FULL[day.weekday()].capitalize()}, {day.day} de {texts_seo_en.MONTHS_LOW[day.month - 1]}'
                 if es else
+                f'{TME.WEEKDAYS_FULL[day.weekday()].capitalize()} {texts_seo_en.day_text(day, day.year)}' if en == "fr" else
                 f'{TME.WEEKDAYS_FULL[day.weekday()]}, {texts_seo_en.MONTHS_NOM[day.month - 1]} {day.day}' if en
                 else f'{MONTH_WEEKDAYS[day.weekday()].capitalize()}, {day.day} {MONTH_GEN[day.month - 1]}')
         body = [f'<p class="nc-md-moontext">{html.escape(d["moon"])}</p>']

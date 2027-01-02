@@ -81,7 +81,7 @@ def pos(s, attr):
 
 def short(point):
     return {"Ascendant": "Ascendant", "Medium_Coeli": "MC", "Descendant": "Descendant",
-            "Imum_Coeli": "IC"}.get(point) or L.PLANET_NAME.get(lib(point), point)
+            "Imum_Coeli": "IC", "Mean_North_Lunar_Node": "North Node", "Mean_Lilith": "Lilith"}.get(point) or L.PLANET_NAME.get(lib(point), point)
 
 
 def short_the(point):

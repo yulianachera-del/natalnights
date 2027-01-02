@@ -22,6 +22,7 @@ import i18n
 import texts_seo as T
 import texts_seo_en as T_EN
 import texts_seo_es as T_ES
+import texts_seo_fr as T_FR
 from site_theme import var
 
 TITLE = "Меню"
@@ -118,7 +119,8 @@ SITE_DIR = Path(__file__).resolve().parent / "site"
 SECTION_SITE = T.MENU_TITLE
 MOON_PAGE = "misyachnyy-kalendar-{year}"
 MOON_PAGE_EN = "en/moon-calendar-{year}"
-MOON_PAGE_LANG = {"en": MOON_PAGE_EN, "es": "es/calendario-lunar-{year}"}
+MOON_PAGE_LANG = {"en": MOON_PAGE_EN, "es": "es/calendario-lunar-{year}",
+                  "fr": "fr/calendrier-lunaire-{year}"}
 MOON_PAGE_LABEL = "Місячний календар на {year} рік по днях"
 CALC_VIEW = "calc"
 CALC_PARAM = "p"              # сторінка калькулятора в адресі застосунку (F5)
@@ -129,7 +131,7 @@ def site_home():
     return os.environ.get("NATAL_SITE_HOME") or None
 
 
-LANG_TEXTS = {"en": T_EN, "es": T_ES}     # мови сайту, крім української (іспанська — з 26.12.2026)
+LANG_TEXTS = {"en": T_EN, "es": T_ES, "fr": T_FR}     # мови сайту, крім української (іспанська — з 26.12.2026)
 
 
 def app_lang():
@@ -264,7 +266,7 @@ LIB_ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><pa
 
 # мови перемикача — ті, якими застосунок уже відкривається (i18n.APP_LANGS; іспанська — з етапу 3, 25.12.2026)
 LANGS = [x for x in i18n.NAMES if x[0] in i18n.APP_LANGS]
-LANG_TITLE = {"uk": "Мова", "en": "Language", "es": "Idioma"}
+LANG_TITLE = {"uk": "Мова", "en": "Language", "es": "Idioma", "fr": "Langue"}
 
 
 def lang_menu_html(current):

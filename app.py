@@ -66,6 +66,17 @@ import texts_forecasts_es as TF_ES  # noqa: E402
 import texts_year_en as TYE  # noqa: E402
 import texts_year_es as TYS  # noqa: E402
 import texts_progressions_es as TPR_ES  # noqa: E402
+import fr_month  # noqa: E402
+import fr_transits  # noqa: E402
+import fr_solar  # noqa: E402
+import fr_year  # noqa: E402
+import fr_progressions  # noqa: E402
+import texts_month_fr as TMO_FR  # noqa: E402
+import texts_retro_fr as TRT_FR  # noqa: E402
+import texts_transits_fr as TT_FR  # noqa: E402
+import texts_year_fr as TYF  # noqa: E402
+import texts_progressions_fr as TPR_FR  # noqa: E402
+import texts_forecasts_fr as TF_FR  # noqa: E402
 import month  # noqa: E402
 import texts_year as TYR  # noqa: E402
 import texts_progressions as TPR  # noqa: E402
@@ -96,19 +107,34 @@ import site_menu  # noqa: E402
 import today_card  # noqa: E402
 import en_today  # noqa: E402
 import es_today  # noqa: E402
+import fr_portrait  # noqa: E402
+import fr_today  # noqa: E402
+import fr_synastry  # noqa: E402
+import texts_synastry_fr as SY_FR  # noqa: E402
 import texts_core as TC  # noqa: E402
 import i18n  # noqa: E402
 # Англійська версія інтерфейсу (етап 3, 21.12.2026): код пише українською, переклад — на межі показу (i18n.py)
 i18n.install()
 LANG = i18n.choose(st.query_params, st.session_state)     # ?lang=en — до першого підпису на сторінці
 EN = LANG == "en"       # англійські модулі й тексти; іспанська (25.12.2026) підключатиметься так само — за LANG
+FR = LANG == "fr"       # французька (застосунок — з 01.01.2027; повне тлумачення, fr_reading, — етап 4, 02.01.2027)
 ES = LANG == "es"       # іспанська (етап 3, 26.12.2026): перша версія — тлумачення з «Бібліотеки» (es_reading)
+# Іспанські й французькі модулі мають однакову будову (fr_* зроблено з es_*, 02.01.2027): X_… — модуль мови сторінки
+LX = ES or FR
+X_MONTH, X_TRANSITS, X_SOLAR, X_YEAR, X_PROGRESSIONS = (
+    (fr_month, fr_transits, fr_solar, fr_year, fr_progressions) if FR else
+    (es_month, es_transits, es_solar, es_year, es_progressions))
+TMO_X, TRT_X, TT_X, TY_X, TPR_X, TF_X = ((TMO_FR, TRT_FR, TT_FR, TYF, TPR_FR, TF_FR) if FR else
+                                         (TMO_ES, TRT_ES, TT_ES, TYS, TPR_ES, TF_ES))
 import legal_en  # noqa: E402
 import legal_es  # noqa: E402
 import en_reading  # noqa: E402
 import es_reading  # noqa: E402
-LEGAL = legal_en if EN else legal_es if ES else legal
+import legal_fr  # noqa: E402
+import fr_reading  # noqa: E402
+LEGAL = legal_en if EN else legal_es if ES else legal_fr if FR else legal
 EN_HIDDEN_SKY = set()      # картки панелі неба, яких англійською ще немає («Ваш день» — з 22.12.2026)
+FR_HIDDEN_SKY = set()      # «Votre jour» французькою — з 02.01.2027 (етап 6)
 ES_HIDDEN_SKY = set()      # «Tu día» іспанською — з 28.12.2026 (етап 6), «Calendario de retrógrados» — теж з 28.12.2026
 
 # Підрозділи транзитів (регрешн 09.12.2026, прохання користувачки «об'єднати»): замість 7 — 5. Обидва графіки
@@ -121,7 +147,8 @@ TIMELINE_MARS_TAB = "Графік року: Марс"
 MERGED_TABS = {TIMELINE_SLOW_TAB: TIMELINE_TAB, TIMELINE_MARS_TAB: TIMELINE_TAB, TT.YEAR_TITLE: NEXT_YEAR_TAB,
                TT.MARS_TITLE: NEXT_YEAR_TAB,
                TT_EN.YEAR_TITLE: NEXT_YEAR_TAB, TT_EN.MARS_TITLE: NEXT_YEAR_TAB,     # англійські транзити (22.12.2026)
-               TT_ES.YEAR_TITLE: NEXT_YEAR_TAB, TT_ES.MARS_TITLE: NEXT_YEAR_TAB}     # іспанські (28.12.2026)
+               TT_ES.YEAR_TITLE: NEXT_YEAR_TAB, TT_ES.MARS_TITLE: NEXT_YEAR_TAB,     # іспанські (28.12.2026)
+               TT_FR.YEAR_TITLE: NEXT_YEAR_TAB, TT_FR.MARS_TITLE: NEXT_YEAR_TAB}     # французькі (02.01.2027)
 # Клік на плитку підсумку відкриває вкладку, де про це докладно (підпис плитки → назва вкладки).
 TRANSIT_TILE_TABS = {"Діє на обрану дату": TIMELINE_TAB, "Найближчий точний аспект": TT.TODAY_TITLE,
                      "Повільні планети за 12 місяців": NEXT_YEAR_TAB}
@@ -338,7 +365,7 @@ def chart_is_saved():
 def compute_transits(subject, day, lang, theme, save=True):
     """Транзити на дату й таймлайн на 12 місяців — окремо від карти; рахуються самі, щойно відкрили крок.
     save=False — автоматичний розрахунок на сьогодні: у «Раніше пораховані» не потрапляє (він і так рахується сам)."""
-    st.session_state["transits"] = (en_transits if EN else es_transits if ES else transits).transits_reading(
+    st.session_state["transits"] = (en_transits if EN else X_TRANSITS if LX else transits).transits_reading(
         subject, day, lang=lang, theme=theme)
     if save and chart_is_saved():                               # «Олена — транзити на 23.11.2026» — у збережені розрахунки
         calcs.add({"kind": "transits", "chart": st.session_state["chart_entry"],
@@ -352,7 +379,7 @@ def compute_month(subject, day, lang, theme, save=False):
     save — у «Раніше пораховані» (18.12.2026), як транзити: лише за кнопкою чи дату, обрану на цій сторінці."""
     # англійською — en_month (22.12.2026): ті самі події, тексти texts_month_en
     # іспанською — es_month (28.12.2026), так само
-    st.session_state["month"] = (en_month if EN else es_month if ES else month).month_reading(subject, day)
+    st.session_state["month"] = (en_month if EN else X_MONTH if LX else month).month_reading(subject, day)
     st.session_state["month_key"] = chart_id(subject, lang, theme) + (day,)
     if save and chart_is_saved():
         calcs.add({"kind": "month", "chart": st.session_state["chart_entry"],
@@ -363,7 +390,7 @@ def compute_month(subject, day, lang, theme, save=False):
 def compute_year(subject, day, city, lang, theme, save=True):
     """«Рік по місяцях» — соляр і транзити разом (06.12.2026): рахує все сам, окремо транзити й соляр не потрібні.
     save=False — як у compute_transits."""
-    yr = (en_year if EN else es_year if ES else year).year_reading(subject, day, city=city)   # англ. — з 22.12.2026, ісп. — з 28.12.2026
+    yr = (en_year if EN else X_YEAR if LX else year).year_reading(subject, day, city=city)   # англ. — з 22.12.2026, ісп. — з 28.12.2026
     st.session_state["year"] = yr
     st.session_state["year_key"] = chart_id(subject, lang, theme) + (day, city["lat"], city["lng"])
     if save and chart_is_saved():                               # «Олена — рік по місяцях 2026–2027» — у збережені розрахунки
@@ -377,7 +404,7 @@ def compute_year(subject, day, city, lang, theme, save=True):
 
 def compute_progressions(subject, day, lang, theme):
     """«Прогресії» (07.12.2026): прогресивний Місяць і зміни знаків на дату — окремо, за кнопкою свого кроку."""
-    st.session_state["progressions"] = (en_progressions if EN else es_progressions if ES else progressions).progressions_reading(
+    st.session_state["progressions"] = (en_progressions if EN else X_PROGRESSIONS if LX else progressions).progressions_reading(
         subject, day, lang=lang, theme=theme)     # англ. — з 22.12.2026, ісп. — з 28.12.2026
     st.session_state["progressions_key"] = chart_id(subject, lang, theme) + (day,)
     st.session_state.pop("pdf", None)          # PDF містить прогресії — його треба сформувати знову
@@ -387,7 +414,7 @@ def compute_solar(subject, day, city, lang, theme):
     """Соляр на рік, у який припадає дата, — окремо від карти, за кнопкою у вкладці «Соляр»."""
     if notime.of(subject) is not None:     # без часу народження соляр не порахувати (TN.SOLAR_LOCKED)
         return
-    st.session_state["solar"] = (en_solar if EN else es_solar if ES else solar).solar_reading(subject, day, city=city, lang=lang,
+    st.session_state["solar"] = (en_solar if EN else X_SOLAR if LX else solar).solar_reading(subject, day, city=city, lang=lang,
                                                                           theme=theme)   # англ. — з 22.12.2026
     st.session_state["solar_key"] = chart_id(subject, lang, theme) + (day, city["lat"], city["lng"])
     # місто — щоб «Обране» могло порахувати той самий соляр знову (06.12.2026)
@@ -399,8 +426,8 @@ def compute_synastry(subject, entry, other_name, lang, theme):
     """Сумісність з іншою збереженою картою — за кнопкою у вкладці «Сумісність». Карту іншої людини будуємо
     в тій самій системі домів, що й вашу."""
     other = synastry.subject_from_entry(entry, house_system=subject.houses_system_identifier)
-    if ES:                  # іспанською (28.12.2026): як англійською — ім'я карти або «esta persona»
-        st.session_state["synastry"] = es_synastry.synastry_reading(
+    if ES or FR:            # іспанською (28.12.2026) і французькою (02.01.2027): ім'я карти або «esta persona»
+        st.session_state["synastry"] = (es_synastry if ES else fr_synastry).synastry_reading(
             subject, other, other_name, person=None if entry["name"] == NO_NAME else entry["name"], lang=lang,
             theme=theme)
     elif EN:                # англійською (22.12.2026): ім'я не відмінюється — у текстах просто ім'я карти
@@ -943,14 +970,14 @@ def show_wheel(svg_text, caption=None):
 
 
 def show_timeline(label, svg_text):
-    st.caption(TT_EN.TIMELINE_NOTE if EN else TT_ES.TIMELINE_NOTE if ES else TIMELINE_NOTE)
+    st.caption(TT_EN.TIMELINE_NOTE if EN else TT_X.TIMELINE_NOTE if LX else TIMELINE_NOTE)
     page, height = cards.timeline_frame(label, svg_text, dark=dark)
-    if page and (EN or ES):         # рамка — окрема сторінка: коментарі CSS (українською) прибираємо, решту перекладаємо
+    if page and (EN or LX):         # рамка — окрема сторінка: коментарі CSS (українською) прибираємо, решту перекладаємо
         page = i18n.tr(i18n.strip_comments(page), html_mode=True, where="timeline")
     if page:
         st.iframe(page, height=height)
     else:
-        st.info(TT_EN.TIMELINE_EMPTY if EN else TT_ES.TIMELINE_EMPTY if ES else "За ці 12 місяців аспектів до вашої карти немає.")
+        st.info(TT_EN.TIMELINE_EMPTY if EN else TT_X.TIMELINE_EMPTY if LX else "За ці 12 місяців аспектів до вашої карти немає.")
 
 
 def table_height(df):
@@ -986,8 +1013,8 @@ st.html(site_theme.DARK_CSS if dark else site_theme.LIGHT_CSS)
 st.html(sky_panel.PANEL_CSS + (sky_panel.PANEL_DARK_CSS if dark else ""))     # арка й картки бічної панелі
 st.html(site_theme.sync_script(site), unsafe_allow_javascript=True)
 st.html(cards.TERM_SCRIPT, unsafe_allow_javascript=True)     # пояснення термінів — і при торканні на телефоні
-if LANG in ("uk", "es"):      # календар вибору дати мовою сторінки (англійською Streamlit і так англійський)
-    st.html(cards.CAL_SCRIPT if LANG == "uk" else cards.CAL_SCRIPT_ES, unsafe_allow_javascript=True)
+if LANG in ("uk", "es", "fr"):      # календар вибору дати мовою сторінки (англійською Streamlit і так англійський)
+    st.html(cards.CAL_SCRIPT if LANG == "uk" else cards.CAL_SCRIPT_FR if FR else cards.CAL_SCRIPT_ES, unsafe_allow_javascript=True)
 # …і з усіма роками, дозволеними в цьому полі (у Streamlit — лише 20 навколо обраного)
 st.html(cards.YEARS_CSS)
 st.html(cards.years_script(CAL_YEARS) + cards.PASTE_SCRIPT, unsafe_allow_javascript=True)
@@ -1001,9 +1028,9 @@ if "result" in st.session_state and st.session_state.get("notime_info"):
     # дані «без часу» прив'язані до карти в пам'яті notime; після оновлення модуля їх треба відновити
     notime.mark(st.session_state["result"][0], st.session_state["notime_info"])
 natal_now = st.session_state["result"][0] if "result" in st.session_state else None
-TMX = TMO_EN if EN else TMO_ES if ES else TMO   # тексти «Вашого місяця» (англ. — з 22.12, ісп. — з 28.12.2026)
-TRX = TRT_EN if EN else TRT_ES if ES else TRT   # тексти «Календаря ретроградності» (англ. — з 22.12, ісп. — з 28.12.2026)
-RT_LANG = "es" if ES else EN      # мова для retro.page / sidebar: False, True або "es"
+TMX = TMO_EN if EN else TMO_X if LX else TMO   # тексти «Вашого місяця» (англ. — з 22.12, ісп. — з 28.12.2026)
+TRX = TRT_EN if EN else TRT_X if LX else TRT   # тексти «Календаря ретроградності» (англ. — з 22.12, ісп. — з 28.12.2026)
+RT_LANG = LANG if LX else EN      # мова для retro.page / sidebar: False, True, "es" або "fr"
 with st.sidebar:
     sky_blocks = []
     try:                               # арка й дата найближчої фази — прикраса: без них панель теж працює
@@ -1014,11 +1041,11 @@ with st.sidebar:
             ("sky", SKY_TODAY_TITLE, "Місяць, Сонце й планети",
              lambda: sky_today.panel_markdown(natal=natal_now, show_date=not sky_top), None),
             ("day", YOUR_DAY_TITLE, "головний транзит до вашої карти" if natal_now is not None
-             else "з’явиться, коли побудуєте карту", lambda: sky_today.your_day_markdown(natal_now, en="es" if ES else EN), None),
+             else "з’явиться, коли побудуєте карту", lambda: sky_today.your_day_markdown(natal_now, en=LANG if LX else EN), None),
             ("moon", MOON_CAL_TITLE, moon_next, lambda: sky_today.moon_calendar_markdown(natal=natal_now),
              sky_today.MOON_NOTE),
             ("retro", RETRO_CAL_TITLE, TRX.SIDEBAR_SUB, lambda: retro.sidebar(natal=natal_now, en=RT_LANG), TRX.NOTE)):
-        if (EN and kind in EN_HIDDEN_SKY) or (ES and kind in ES_HIDDEN_SKY):      # ще не перекладено — не показуємо
+        if (EN and kind in EN_HIDDEN_SKY) or (ES and kind in ES_HIDDEN_SKY) or (FR and kind in FR_HIDDEN_SKY):      # ще не перекладено — не показуємо
             continue
         try:
             body = sky_today.md_html(make())
@@ -1035,9 +1062,9 @@ with st.sidebar:
     if EN:                             # англійською (22.12.2026): примітка з посиланням на транзити, коли є карта
         st.caption(cards.links_html(html.escape(TT_EN.SKY_NOTE, quote=False), [TT_EN.SKY_NOTE_LINK])
                    if natal_now is not None else html.escape(TT_EN.SKY_NOTE, quote=False), unsafe_allow_html=True)
-    elif ES:                           # іспанською (28.12.2026): так само, як англійською
-        st.caption(cards.links_html(html.escape(TT_ES.SKY_NOTE, quote=False), [TT_ES.SKY_NOTE_LINK])
-                   if natal_now is not None else html.escape(TT_ES.SKY_NOTE, quote=False), unsafe_allow_html=True)
+    elif LX:                           # іспанською (28.12.2026) і французькою (02.01.2027): так само, як англійською
+        st.caption(cards.links_html(html.escape(TT_X.SKY_NOTE, quote=False), [TT_X.SKY_NOTE_LINK])
+                   if natal_now is not None else html.escape(TT_X.SKY_NOTE, quote=False), unsafe_allow_html=True)
     elif natal_now is not None:          # карта є — «у кроці «Ваш рік · транзити»» веде на цей крок
         st.caption(cards.links_html(html.escape(sky_today.SKY_NOTE, quote=False), [sky_today.SKY_NOTE_LINK]),
                    unsafe_allow_html=True)
@@ -1061,6 +1088,8 @@ if EN:                  # підписи на колі — англійсько�
     lang = "EN"
 elif ES:                # іспанською — вбудована іспанська бібліотеки розрахунку (26.12.2026)
     lang = "ES"
+elif FR:                # французькою — вбудована французька бібліотеки розрахунку (01.01.2027)
+    lang = "FR"
 major_only = st.session_state["cfg_major"]
 
 compact = "result" in st.session_state     # після побудови: ліва панель-маршрут і один розділ праворуч
@@ -1256,7 +1285,7 @@ with form:
                                label_visibility=hide, value=None, disabled=no_time)
     if no_time:
         time = None
-    # іспанською — з 27.12.2026 (етап 4, частина 10: es_notime, повне тлумачення без часу)
+    # іспанською — з 27.12.2026, французькою — з 02.01.2027 (етап 4, частина 10: повне тлумачення без часу)
     notime_slot.checkbox(TN.CHECKBOX, key="in_notime", help=TN.CHECKBOX_HELP)   # під рядком полів (10.12.2026)
     span, range_bad = None, False
     if no_time:
@@ -1520,11 +1549,16 @@ level = access.FREE if st.session_state.get("free_mode") else access.FULL
 # безкоштовна версія — обома мовами той самий фільтр (23.12.2026: англійською квінтилі були відкриті, а в PDF не було
 # «What the full report adds»)
 reading = access.for_level(en_reading.build(subject, aspects) if EN else es_reading.build(subject, aspects) if ES
+                           else fr_reading.build(subject, aspects) if FR
                            else interpret.build_reading(subject, aspects),
                            level)
 EN_PORTRAIT = EN and reading["portrait"] is not None     # «Портрет» — коли є повне тлумачення (з часом і без)
 ES_PORTRAIT = ES and reading["portrait"] is not None     # іспанською «Retrato de la carta» — з 27.12.2026 (частина 7)
-if ((EN and not EN_PORTRAIT) or (ES and not ES_PORTRAIT)) and view == "r0":
+FR_PORTRAIT = FR and reading["portrait"] is not None     # французькою «Portrait du thème» — з 02.01.2027 (етап 4)
+if FR and view == "search":        # пошуку французькою ще немає: адреса з української відкриває перший крок
+    view = st.session_state["view"] = "r0"
+    st.session_state.pop("pending_sub", None)
+if ((EN and not EN_PORTRAIT) or (ES and not ES_PORTRAIT) or (FR and not FR_PORTRAIT)) and view == "r0":
     view = st.session_state["view"] = "r1"
 birth_city = st.session_state.get("birth_city")
 # для PDF — останні транзити й соляр, пораховані саме для цієї карти (якщо їх рахували)
@@ -1562,11 +1596,16 @@ def time_parts(kind):
                 show_timeline("Júpiter, Saturno, Urano, Neptuno, Plutón", tr["timeline"]["slow"])
                 show_timeline("Marte", tr["timeline"]["mars"])
                 return
+            if FR:          # французькі транзити (02.01.2027)
+                show_timeline("Jupiter, Saturne, Uranus, Neptune, Pluton", tr["timeline"]["slow"])
+                show_timeline("Mars", tr["timeline"]["mars"])
+                return
             show_timeline("Юпітер, Сатурн, Уран, Нептун, Плутон", tr["timeline"]["slow"])
             show_timeline("Марс", tr["timeline"]["mars"])
 
         wheel_note = (f"The inner wheel is your birth chart; the outer one is the sky on {tr['date_text']}." if EN
                       else f"El círculo interior es tu carta natal; el exterior, el cielo del {tr['date_text']}." if ES
+                      else f"Le cercle intérieur est votre thème natal\u00a0; le cercle extérieur, le ciel du {tr['date_text']}." if FR
                       else "Внутрішнє коло — ваша карта народження, зовнішнє — небо на " + tr["date_text"] + ".")
         parts = [("Карта", lambda: show_wheel(tr["svg"], wheel_note)),
                  (TIMELINE_TAB, both_timelines)]
@@ -1580,7 +1619,7 @@ def time_parts(kind):
         return parts
     if kind == "solar" and sr is not None:
         note = (en_solar.WHEEL_NOTE.format(place=sr["place"]) if EN else
-                es_solar.WHEEL_NOTE.format(place=sr["place"]) if ES else
+                X_SOLAR.WHEEL_NOTE.format(place=sr["place"]) if LX else
                 "Коло соляра: положення планет у момент повернення Сонця, доми — для міста " + sr["place"] + ".")
         return [("Карта", lambda: show_wheel(sr["svg"], note))] + \
                [(s["title"], section_drawer(s)) for s in sr["sections"]]
@@ -1592,7 +1631,7 @@ def time_parts(kind):
                                                                syn.get("composite_note", TSY.COMPOSITE_WHEEL_NOTE))))
         return parts + [(s["title"], section_drawer(s)) for s in syn["sections"]]
     if kind == "progressions" and pr is not None:
-        _TP = TPR_EN if pr.get("en") else TPR_ES if pr.get("lang") == "es" else TPR
+        _TP = TPR_EN if pr.get("en") else TPR_X if pr.get("lang") else TPR
         wheel = [(_TP.WHEEL_TAB, lambda: show_wheel(pr["svg"], _TP.WHEEL_NOTE.format(date=pr["date_text"])))] \
             if pr.get("svg") else []                 # без часу народження кола прогресій немає (notime.py)
         return wheel + [(s["title"], section_drawer(s)) for s in pr["sections"]]
@@ -1649,8 +1688,8 @@ if EN:      # англійською — лише перекладене: тлу
               *[(g, items) for g, items in groups if g == GROUP_OF["synastry"]],
               (GROUPS[-1], [("chart", CHART_STEP)])]
     sub_draw = {k: d for k, d in sub_draw.items() if k.startswith(("synastry_", "transits_", "solar_", "progressions_"))}
-if ES:      # іспанською (етап 3, 26.12.2026) — лише перекладене: тлумачення з «Бібліотеки» й коло з таблицями
-    _first = 0 if ES_PORTRAIT else 1
+if LX:      # іспанською (етап 3, 26.12.2026) і французькою (02.01.2027) — тлумачення, прогнози, сумісність і коло
+    _first = 0 if ES_PORTRAIT or FR_PORTRAIT else 1
     groups = [(GROUPS[0], list(zip(reading_keys[_first:], numbered(reading_titles[_first:])))),
               (TF.TITLE, [(FORECAST_STEP, TF.OVERVIEW)]),      # «Por dónde empezar» (частина 10) — з 28.12.2026
               # «Pronósticos»: «Tu mes» (частина 4) і «Calendario de retrógrados» (частина 3) — з 28.12.2026
@@ -1683,7 +1722,7 @@ def calc_ctx(kind):
     if kind == "transits" and tr is not None:
         return {"day": st.session_state["transits_key"][6].isoformat(),
                 "label": f"Transits on {tr['date_text']}" if EN else f"Tránsitos del {tr['date_text']}" if ES
-                else f"Транзити на {tr['date_text']}"}
+                else f"Transits du {tr['date_text']}" if FR else f"Транзити на {tr['date_text']}"}
     if kind == "solar" and sr is not None:
         key = st.session_state["solar_key"]
         city = st.session_state.get("solar_city") or {"display": sr["place"], "lat": key[7], "lng": key[8]}
@@ -1697,6 +1736,7 @@ def calc_ctx(kind):
         return {"day": rt_data["start"].isoformat(),
                 "label": f"{TRT_EN.TITLE} from {retro.fmt_day(rt_data['start'], en=True)}" if EN
                 else f"{TRT_ES.TITLE} desde el {retro.fmt_day(rt_data['start'], en='es')}" if ES
+                else f"{TRT_FR.TITLE} à partir du {retro.fmt_day(rt_data['start'], en='fr')}" if FR
                 else f"{TRT.TITLE} на {rt_data['start']:%d.%m.%Y}"}
     return {}
 
@@ -1855,12 +1895,12 @@ def toggle_group(name):
 def wheel_spots(wheel_svg, everything=False):
     """Точки кола з посиланнями; якщо малюнок не вдалося розібрати — коло лишається звичайною картинкою.
     everything — ще й лінії аспектів на всю довжину й картки для аспектів без власного пункту (12.12.2026)."""
-    try:                # іспанською — з 28.12.2026 (етап 6): ті самі точки, картки іспанською (wheel_map, en="es")
+    try:                # іспанською й французькою — ті самі точки, картки своєю мовою (wheel_map, en="es" / "fr")
         found = wheel_map.spots(wheel_svg, reading, subject, aspects, everything=everything,
-                                en="es" if ES else EN)
+                                en=LANG if LX else EN)
     except Exception:
         return []
-    if EN or ES:    # підпис лінії аспекту — заголовок пункту цієї мови («… (orb 0.1°)»), 21.12.2026
+    if EN or LX:    # підпис лінії аспекту — заголовок пункту цієї мови («… (orb 0.1°)»), 21.12.2026
         titles = {i["key"]: i["title"] for s in reading["sections"]
                   for i in s["items"] + s.get("minor", {}).get("items", []) if i.get("key")}
         found = [dict(s, label=titles[s["key"]]) if s["key"] in titles and s["key"].startswith(("aspect-", "minor-")) else s
@@ -1870,7 +1910,7 @@ def wheel_spots(wheel_svg, everything=False):
 
 def jump_targets():
     """Назва кроку, як її пишуть тексти, → ключ кроку. Однакові назви (напр. «Карта») — перший крок."""
-    if ES:          # іспанською — тлумачення, «Compatibilidad» (підрозділи — за назвою) і коло з таблицями
+    if LX:          # іспанською й (02.01.2027) французькою — тлумачення, «Compatibilidad» (підрозділи — за назвою) і коло з таблицями
         out = {CHART_STEP: "chart", **{s["title"]: f"r{i}" for i, s in enumerate(reading["sections"], start=1)}}
         out.setdefault(TIME_STEPS["synastry"], "synastry")
         out.setdefault(TIME_STEPS["retro"], "retro")
@@ -1882,7 +1922,7 @@ def jump_targets():
         for k, label, _ in steps:
             if k in sub_draw:
                 out.setdefault(label, k)
-        for old in (TT_ES.YEAR_TITLE, TT_ES.MARS_TITLE):      # списки обох — на сторінці «Los próximos 12 meses»
+        for old in (TT_X.YEAR_TITLE, TT_X.MARS_TITLE):      # списки обох — на сторінці «Los próximos 12 meses»
             if NEXT_YEAR_TAB in out:
                 out.setdefault(old, out[NEXT_YEAR_TAB])
         return out
@@ -1964,7 +2004,7 @@ def draw_forecasts():
     st.html(cards.step_head_html(TF.TITLE, lead=TF.LEAD))
     st.markdown(f'<div class="nc-panel"><p class="nc-intro">{html.escape(TF.START)}</p></div>',
                 unsafe_allow_html=True)
-    for kind in (TF_EN.ORDER if EN else TF_ES.ORDER if ES else FORECAST_KINDS):   # як у маршруті цієї мови
+    for kind in (TF_EN.ORDER if EN else TF_X.ORDER if LX else FORECAST_KINDS):   # як у маршруті цієї мови
         with st.container(key=f"nc_fc_{kind}", horizontal=True, vertical_alignment="center"):
             st.markdown(f'<div class="nc-fc-name">{html.escape(forecast_name(kind))}</div>'
                         f'<div class="nc-fc-line">{html.escape(forecast_tagline(kind))}</div>',
@@ -1977,7 +2017,7 @@ def route_label(key):
     """Підпис кроку в списку на телефоні: «Крок 03 з 07 · Головне: …» або «Транзити · Небо на обрану дату»."""
     if key in reading_keys:
         i = reading_keys.index(key)
-        if EN or ES:
+        if (EN and not EN_PORTRAIT) or (ES and not ES_PORTRAIT) or (FR and not FR_PORTRAIT):       # без портрета
             return f"Крок {i:02d} з {len(reading_keys) - 1:02d} · {reading_titles[i]}"
         return f"Крок {i + 1:02d} з {len(reading_keys):02d} · {reading_titles[i]}"
     label, group = next((lbl, g) for k, lbl, g in steps if k == key)
@@ -2076,7 +2116,7 @@ def draw_today():
     key = (chart_id(subject, lang, theme), dt.date.today())
     if st.session_state.get("today_card_key") != key:
         try:
-            st.session_state["today_card"] = (en_today if EN else es_today if ES else today_card).build(subject, key[-1])
+            st.session_state["today_card"] = (en_today if EN else es_today if ES else fr_today if FR else today_card).build(subject, key[-1])
         except Exception:
             st.session_state["today_card"] = None
         st.session_state["today_card_key"] = key
@@ -2085,6 +2125,7 @@ def draw_today():
         # іспанською — посилання на «Tu mes» (з 28.12.2026, етап 5, частина 4)
         st.html(today_card.CSS + (en_today.card_html(data, TMO_EN.TITLE) if EN else
                                   es_today.card_html(data, TMO_ES.TITLE) if ES else
+                                  fr_today.card_html(data, TMO_FR.TITLE) if FR else
                                   today_card.card_html(data, TIME_STEPS["month"])))
 
 
@@ -2407,11 +2448,12 @@ with main:
         if pos == 0:
             minutes = cards.reading_minutes(en_portrait.portrait_html(reading["portrait"]) if EN else
                                             es_portrait.portrait_html(reading["portrait"]) if ES else
+                                            fr_portrait.portrait_html(reading["portrait"]) if FR else
                                             portrait.portrait_html(reading["portrait"]))
         else:
             minutes = cards.reading_minutes(cards.section_body_html(reading["sections"][pos - 1]),
                                             short=st.session_state.get("read_mode") == READ_MODES[0])
-        num, total = ((pos, len(reading_keys) - 1) if (EN and not EN_PORTRAIT) or (ES and not ES_PORTRAIT)   # без портрета
+        num, total = ((pos, len(reading_keys) - 1) if (EN and not EN_PORTRAIT) or (ES and not ES_PORTRAIT) or (FR and not FR_PORTRAIT)   # без портрета
                       else (pos + 1, len(reading_keys)))
         stepbar.html(f'<div class="nc-kicker">Крок {num:02d} / {total:02d} · ≈ {minutes} хв '
                      f'читання</div>')
@@ -2441,16 +2483,16 @@ with main:
         pass
     elif "pdf" not in st.session_state:
         if tools.button("Підготувати PDF", width="content", key="pdf_make",
-                        help=PDF_HELP_EN if EN else PDF_HELP_ES if ES else PDF_HELP):
+                        help=PDF_HELP_EN if EN else PDF_HELP_ES if ES or FR else PDF_HELP):
             try:
                 with waiting("pdf", "Формую PDF..."):
                     # «Ваш місяць» і «Календар ретроградності» — у PDF, коли їх відкривали для цієї карти (18.12.2026)
                     rt_pdf = rt_data if "retro" in seen else None
-                    if ES:                # іспанською (28.12.2026) — лише перекладене: карта, тлумачення, транзити, соляр, сумісність
+                    if ES or FR:          # іспанською (28.12.2026) і французькою (02.01.2027) — лише перекладене: карта, тлумачення, транзити, соляр, сумісність
                         st.session_state["pdf"] = report.build_pdf(subject, aspects, svg, meta, major_only, reading,
                                                                    tr, sr, synastry=syn, year=yr, progressions=pr, month=mo,
                                                                    retro=rt_pdf,
-                                                                   free=level == access.FREE, lang="es")
+                                                                   free=level == access.FREE, lang=LANG)
                     elif EN:              # англійською — лише перекладене: карта й тлумачення (22.12.2026)
                         st.session_state["pdf"] = report.build_pdf(subject, aspects, svg, meta, major_only, reading,
                                                                    tr, sr, synastry=syn, year=yr, progressions=pr,
@@ -2539,6 +2581,7 @@ with main:
         draw_today()
         st.html(en_portrait.portrait_html(reading["portrait"], title=False) if EN else
                 es_portrait.portrait_html(reading["portrait"], title=False) if ES else
+                fr_portrait.portrait_html(reading["portrait"], title=False) if FR else
                 portrait.portrait_html(reading["portrait"], title=False))
 
     elif view in reading_keys:
@@ -2558,7 +2601,7 @@ with main:
         result = {"transits": tr, "solar": sr, "synastry": syn, "progressions": pr}[kind]
         title = next(lbl for k, lbl, _ in steps if k == view)
         kicker = {"transits": (f"Transits on {tr['date_text']}" if EN else f"Tránsitos del {tr['date_text']}" if ES
-                               else f"Транзити на {tr['date_text']}")
+                               else f"Transits du {tr['date_text']}" if FR else f"Транзити на {tr['date_text']}")
                   if tr else "",
                   "solar": sr["title"] if sr else "", "synastry": syn["title"] if syn else "",
                   "progressions": pr["title"] if pr else ""}[kind]
@@ -2575,7 +2618,7 @@ with main:
                                     max_value=MAX_DAY, key="transit_day", format="DD.MM.YYYY",
                                     on_change=day_changed, args=("transit_day", "transits"),
                                     help="Небо на цю дату відносно вашої карти і таймлайн на 12 місяців уперед."
-                                         + ("" if EN or ES else " " + SHARED_DAY_NOTE))
+                                         + ("" if EN or LX else " " + SHARED_DAY_NOTE))
         wanted = chart_id(subject, lang, theme) + (transit_day,)
         auto = current("transits", wanted) is None       # рахуємо самі, без кнопки (регрешн 09.12.2026)
         if (t2.button(TRANSITS_BUTTON, type="secondary", width="stretch")
@@ -2592,9 +2635,9 @@ with main:
                 st.header(f"Transits on {tr_now['date_text']}")
                 st.html(cards.glance_html(en_transits.glance(tr_now), en_transits.TILE_TABS),
                         unsafe_allow_javascript=True)
-            elif ES:        # іспанські транзити (28.12.2026)
-                st.header(f"Tránsitos del {tr_now['date_text']}")
-                st.html(cards.glance_html(es_transits.glance(tr_now), es_transits.TILE_TABS),
+            elif LX:        # іспанські (28.12.2026) й французькі (02.01.2027) транзити
+                st.header(f"Transits du {tr_now['date_text']}" if FR else f"Tránsitos del {tr_now['date_text']}")
+                st.html(cards.glance_html(X_TRANSITS.glance(tr_now), X_TRANSITS.TILE_TABS),
                         unsafe_allow_javascript=True)
             else:
                 st.header(f"Транзити на {tr_now['date_text']}")
@@ -2611,7 +2654,7 @@ with main:
         m1, m2, _ = st.columns([1.1, 1.3, 0.6], vertical_alignment="bottom")
         st.session_state.setdefault("month_day", dt.date.today())
         month_day = m1.date_input(TMX.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY - dt.timedelta(days=60),
-                                  key="month_day", format="DD.MM.YYYY", help=TMX.DAY_HELP if EN or ES else TMX.DAY_HELP + " " + SHARED_DAY_NOTE,
+                                  key="month_day", format="DD.MM.YYYY", help=TMX.DAY_HELP if EN or LX else TMX.DAY_HELP + " " + SHARED_DAY_NOTE,
                                   on_change=day_changed, args=("month_day", "month"))
         wanted = chart_id(subject, lang, theme) + (month_day,)
         auto = current("month", wanted) is None
@@ -2641,10 +2684,11 @@ with main:
                 if TT_EN.TODAY_TITLE in jump_targets():
                     links.append({"text": f"“{TT_EN.TODAY_TITLE}”", "step": TT_EN.TODAY_TITLE, "key": None})
                 st.caption(cards.links_html(html.escape(TMX.SLOW_NOTE, quote=False), links), unsafe_allow_html=True)
-            elif ES:        # іспанською — як українською: друге посилання, лише коли крок є (транзити пораховано)
+            elif LX:        # іспанською й французькою — як українською: друге посилання, лише коли крок є (транзити пораховано)
                 links = [{"text": TMX.SLOW_LINK, "step": TIME_STEPS["transits"], "key": None}]
-                if TT_ES.TODAY_TITLE in jump_targets():
-                    links.append({"text": f"«{TT_ES.TODAY_TITLE}»", "step": TT_ES.TODAY_TITLE, "key": None})
+                if TT_X.TODAY_TITLE in jump_targets():
+                    links.append({"text": f"«\u00a0{TT_X.TODAY_TITLE}\u00a0»" if FR else f"«{TT_X.TODAY_TITLE}»",
+                                  "step": TT_X.TODAY_TITLE, "key": None})
                 st.caption(cards.links_html(html.escape(TMX.SLOW_NOTE, quote=False), links), unsafe_allow_html=True)
             else:
                 targets = jump_targets()
@@ -2661,7 +2705,7 @@ with main:
         st.session_state.setdefault("retro_day", dt.date.today())
         retro_day = r1.date_input(TRX.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY - dt.timedelta(days=RETRO_TAIL),
                                   key="retro_day", format="DD.MM.YYYY",
-                                  help=TRX.DAY_HELP + ("" if EN or ES else " " + SHARED_DAY_NOTE),
+                                  help=TRX.DAY_HELP + ("" if EN or LX else " " + SHARED_DAY_NOTE),
                                   on_change=day_changed, args=("retro_day", "retro"))
         if rt_data is None or rt_data["start"] != retro_day:
             with waiting("retro", "Рахую ретроградності..."):
@@ -2680,7 +2724,7 @@ with main:
         st.session_state.setdefault("year_day", dt.date.today())
         year_day = y1.date_input(TYR.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY,
                                  key="year_day", format="DD.MM.YYYY",
-                                 help=TYR.DAY_HELP + ("" if EN or ES else " " + SHARED_DAY_NOTE),
+                                 help=TYR.DAY_HELP + ("" if EN or LX else " " + SHARED_DAY_NOTE),
                                  on_change=day_changed, args=("year_day", "year"))
         year_city = birth_city
         year_mode = y2.radio(TYR.CITY_LABEL, ["Там, де народилися", "В іншому місті"], key="year_mode",
@@ -2714,15 +2758,15 @@ with main:
             st.header(yr_now["title"])
             if yr_now.get("no_time"):          # без часу народження (notime.py)
                 st.caption("🕰️ " + yr_now["no_time"])
-            if EN or ES:    # англійський (22.12.2026) й іспанський (28.12.2026) огляд року
-                _TL = TYE if EN else TYS
+            if EN or LX:    # англійський (22.12.2026), іспанський (28.12.2026) й французький (02.01.2027) огляд року
+                _TL = TYE if EN else TY_X
                 st.markdown(f"**{_TL.PERIOD.format(period=yr_now['period_text'])}** · "
                             f"{_TL.PLACE.format(place=yr_now['place'])}")
                 st.caption(_TL.INTRO + " " + _TL.STRIP_HINT)
             else:
                 st.markdown(f"**{TYR.PERIOD.format(period=yr_now['period_text'])}** · місто: {yr_now['place']}")
                 st.caption(TYR.INTRO + " " + TYR.STRIP_HINT)
-            _TY = TYE if EN else TYS if ES else TYR
+            _TY = TYE if EN else TY_X if LX else TYR
             body = cards.year_html(yr_now, {"past": _TY.PAST_SUMMARY, "sample": _TY.FREE_SAMPLE,
                                             "no_events": _TY.NO_EVENTS})
             st.html(cards.YEAR_CSS + f'<div class="nc-panel">{body}</div>')
@@ -2732,7 +2776,7 @@ with main:
         p1, p2 = st.columns([1.1, 1.4], vertical_alignment="bottom")
         st.session_state.setdefault("progressions_day", dt.date.today())
         progressions_day = p1.date_input(TPR.DAY_LABEL, min_value=MIN_DAY, max_value=MAX_DAY, key="progressions_day",
-                                         format="DD.MM.YYYY", help=TPR.DAY_HELP + ("" if EN or ES else " " + SHARED_DAY_NOTE),
+                                         format="DD.MM.YYYY", help=TPR.DAY_HELP + ("" if EN or LX else " " + SHARED_DAY_NOTE),
                                          on_change=day_changed, args=("progressions_day",))
         wanted = chart_id(subject, lang, theme) + (progressions_day,)
         if p2.button(TPR.BUTTON, type="secondary", width="stretch") or current("progressions", wanted) is None:
@@ -2746,7 +2790,7 @@ with main:
             st.header(pr_now["title"])
             if pr_now.get("no_time"):          # без часу народження (notime.py)
                 st.caption("🕰️ " + pr_now["no_time"])
-            st.html(cards.glance_html(pr_now["glance"], (TPR_EN if pr_now.get("en") else TPR_ES if pr_now.get("lang") == "es"
+            st.html(cards.glance_html(pr_now["glance"], (TPR_EN if pr_now.get("en") else TPR_X if pr_now.get("lang")
                                                          else TPR).TILE_TABS),
                     unsafe_allow_javascript=True)
             st.markdown(pr_now["intro"])
@@ -2767,7 +2811,7 @@ with main:
                                       min_value=MIN_DAY, max_value=MAX_DAY, key="solar_day",
                                       format="DD.MM.YYYY", on_change=day_changed, args=("solar_day",),
                                       help="Соляр діє від одного дня народження до наступного."
-                                      + ("" if EN or ES else " " + SHARED_DAY_NOTE))
+                                      + ("" if EN or LX else " " + SHARED_DAY_NOTE))
             solar_mode = s2.radio("Де ви зустрічали цей день народження", ["Там, де народилися", "В іншому місті"],
                                   key="solar_mode",
                                   help="Доми соляра залежать від місця, де ви зустрічаєте день народження.")
@@ -2793,8 +2837,8 @@ with main:
                         "народження до наступного. Підрозділи з'являться в лівій панелі.")
             else:
                 st.header(sr_now["title"])
-                if EN or ES:    # англійський соляр (22.12.2026), іспанський (28.12.2026)
-                    _so = en_solar if EN else es_solar
+                if EN or LX:    # англійський соляр (22.12.2026), іспанський (28.12.2026), французький (02.01.2027)
+                    _so = en_solar if EN else X_SOLAR
                     st.html(cards.glance_html(_so.glance(sr_now), _so.TILE_TABS),
                             unsafe_allow_javascript=True)
                     st.markdown(f"**{_so.PERIOD.format(period=sr_now['period_text'])}** {sr_now['moment_text']}")
@@ -2832,7 +2876,7 @@ with main:
                               placeholder=NO_NAME, key=f"syn_name_{picked}", help=TSY.NAME_EDIT_NAME_HELP,
                               on_change=save_person_name, args=(picked, "name"))
                 # «Кого?» одразу заповнене здогадкою з імені карти; людина може змінити або очистити (12.12.2026)
-                if not (EN or ES):  # англійською й іспанською ім'я не відмінюється — поля «Кого?» немає
+                if LANG == "uk":  # іншими мовами ім'я не відмінюється — поля «Кого?» немає
                     n2.text_input(TSY.NAME_EDIT_GEN, value=name_cases.gen_for(other), placeholder="Олени",
                                   help=TSY.NAME_EDIT_GEN_HELP, key=f"syn_gen_{picked}",
                                   on_change=save_person_name, args=(picked, "gen"))
@@ -2860,9 +2904,10 @@ with main:
                     st.header(syn_now["title"])
                     if syn_now.get("no_time"):          # без часу народження (notime.py)
                         st.caption("🕰️ " + syn_now["no_time"])
-                    if ES:
-                        tiles = es_synastry.glance(syn_now)
-                        tile_tabs = dict(zip([t for t, _ in tiles], [SY_ES.OVERVIEW_TITLE] + [SY_ES.ASPECTS_TITLE] * 3))
+                    if ES or FR:
+                        _SY = SY_ES if ES else SY_FR
+                        tiles = (es_synastry if ES else fr_synastry).glance(syn_now)
+                        tile_tabs = dict(zip([t for t, _ in tiles], [_SY.OVERVIEW_TITLE] + [_SY.ASPECTS_TITLE] * 3))
                         st.html(cards.glance_html(tiles, tile_tabs), unsafe_allow_javascript=True)
                     elif EN:
                         tiles = en_synastry.glance(syn_now)

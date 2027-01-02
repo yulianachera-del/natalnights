@@ -59,12 +59,15 @@ APP_DESC_EN = ("A free birth chart with a careful, gentle reading: your Sun, Moo
                "signs and houses, and the houses of your chart. No sign-up.")
 APP_DESC_ES = ("Una carta natal gratis con una lectura cuidadosa: los planetas en signos y casas y las casas de tu "
                "carta. Sin registro.")
+APP_DESC_FR = ("Un thème natal gratuit avec une interprétation attentive : les planètes en signes et en maisons, et les "
+               "maisons de votre thème. Sans inscription.")
 
 
 def app_titles():
     import brand
     return {"en": (f"{brand.BRAND_NAME} — your birth chart, explained", APP_DESC_EN),
-            "es": (f"{brand.BRAND_NAME} — tu carta natal, explicada", APP_DESC_ES)}
+            "es": (f"{brand.BRAND_NAME} — tu carta natal, explicada", APP_DESC_ES),
+            "fr": (f"{brand.BRAND_NAME} — votre thème natal expliqué", APP_DESC_FR)}
 
 
 def app_meta(lang="uk"):

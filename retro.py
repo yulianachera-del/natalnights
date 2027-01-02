@@ -155,7 +155,10 @@ def phase_on(c, day):
 
 def _T(en=False):
     """Тексти кроку: українські (texts_retro), англійські (texts_retro_en, 22.12.2026) або іспанські
-    (en="es" — texts_retro_es, 28.12.2026) — ті самі імена."""
+    (en="es" — texts_retro_es, 28.12.2026) чи французькі (en="fr" — texts_retro_fr, 02.01.2027) — ті самі імена."""
+    if en == "fr":
+        import texts_retro_fr as T
+        return T
     if en == "es":
         import texts_retro_es as T
     elif en:
@@ -171,7 +174,10 @@ HORIZON = 365
 
 def fmt_day(d, base=None, en=False):
     """«11 грудня» — рік лише тоді, коли він інший, ніж у base. Англійською — «December 11», «December 11, 2027»;
-    іспанською (en="es") — «11 de diciembre», «11 de diciembre de 2027»."""
+    іспанською (en="es") — «11 de diciembre», «11 de diciembre de 2027»; французькою (en="fr") — «11 décembre 2027»."""
+    if en == "fr":
+        import texts_seo_fr
+        return texts_seo_fr.day_text(d, base.year if base is not None else None)
     if en == "es":
         import texts_seo_es
         return texts_seo_es.day_text(d, base.year if base is not None else None)
@@ -194,6 +200,9 @@ def duration(c, en=False):
     """Тривалість ретроградності з дат бібліотеки: «3 тижні», «2,5 місяця», «5 місяців» (англійською — «3 weeks»,
     «2.5 months»)."""
     days = (c["sd"]["day"] - c["sr"]["day"]).days
+    if en == "fr":                         # «3 semaines», «2,5 mois»
+        import texts_seo_fr
+        return texts_seo_fr.duration(days)
     if en == "es":                         # «3 semanas», «2,5 meses» — як на іспанському сайті
         import texts_seo_es
         return texts_seo_es.duration(days)
@@ -218,6 +227,9 @@ def house_line(natal, c, en=False):
     if en == "es":
         from texts_base_es import HOUSE_TOPIC
         nth = str
+    elif en == "fr":
+        from texts_base_fr import HOUSE_TOPIC
+        nth = str
     elif en:
         from texts_base_en import HOUSE_TOPIC
         from en_reading import nth
@@ -228,13 +240,13 @@ def house_line(natal, c, en=False):
         return ""
     if len(houses) == 1:
         return TR.HOUSE_ONE.format(h=nth(houses[0]) if en else houses[0], topic=HOUSE_TOPIC[houses[0]])
-    if en == "es":
-        names = ", ".join(str(h) for h in houses[:-1]) + f" y {houses[-1]}"
+    if en in ("es", "fr"):
+        names = ", ".join(str(h) for h in houses[:-1]) + f" {'y' if en == 'es' else 'et'} {houses[-1]}"
     elif en:
         names = ", ".join(nth(h) for h in houses[:-1]) + f" and {nth(houses[-1])}"
     else:
         names = ", ".join(f"{h}-й" for h in houses[:-1]) + f" і {houses[-1]}-й"
-    return TR.HOUSE_MANY.format(houses=names, topics="; ".join(HOUSE_TOPIC[h] for h in houses))
+    return TR.HOUSE_MANY.format(houses=names, topics=("\u00a0; " if en == "fr" else "; ").join(HOUSE_TOPIC[h] for h in houses))
 
 
 def station_line(c, day, en=False):
@@ -305,7 +317,7 @@ def _go(key, inner, cls="", title="", en=False):
 
 def page(day, natal=None, en=False):
     """Дані кроку «Календар ретроградності»: {"start", "end", "cycles", "now": [(планета, стан)], "items", "en"}.
-    en=True — тексти англійською (texts_retro_en), en="es" — іспанською (texts_retro_es); розрахунок той самий."""
+    en=True — тексти англійською (texts_retro_en), en="es" — іспанською (texts_retro_es), en="fr" — французькою; розрахунок той самий."""
     TR = _T(en)
     end = day + dt.timedelta(days=HORIZON)
     cs = cycles(day, end, natal)
@@ -342,6 +354,8 @@ def _pos(en, sign, pos):
         return nc.fmt_pos(sign, pos)
     if en == "es":
         import texts_library_es as L
+    elif en == "fr":
+        import texts_library_fr as L
     else:
         import texts_library_en as L
     return nc.fmt_pos(sign, pos).rsplit(" ", 1)[0] + " " + L.SIGN_NAME[sign]
@@ -367,6 +381,8 @@ def page_html(data, today=None, stars=None):
     TR = _T(en)
     if en == "es":
         from texts_seo_es import MONTHS_NOM as MONTHS
+    elif en == "fr":
+        from texts_seo_fr import MONTHS_NOM as MONTHS
     elif en:
         from texts_seo_en import MONTHS_NOM as MONTHS
     else:
@@ -383,9 +399,12 @@ def page_html(data, today=None, stars=None):
         import re
         return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", H.escape(t))
 
+    colon = "\u00a0:" if en == "fr" else ":"      # французькою перед двокрапкою — нерозривний пробіл
+    short = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."] if en == "fr" \
+        else [m[:3] for m in MONTHS]          # «Jui» — і червень, і липень
     out = [f'<div class="nc-rt">']
     # що зараз
-    out.append(f'<h3 class="nc-rt-h">{H.escape(TR.NOW_TITLE)}: {H.escape(fmt_day(start, en=en))}</h3>')
+    out.append(f'<h3 class="nc-rt-h">{H.escape(TR.NOW_TITLE)}{colon} {H.escape(fmt_day(start, en=en))}</h3>')
     if data["now"]:
         keys = data.get("now_keys", {})
         out.append('<ul class="nc-rt-now">' + "".join(
@@ -401,7 +420,7 @@ def page_html(data, today=None, stars=None):
     ticks, m = [], dt.date(start.year, start.month, 1)
     while m <= end:
         if m >= start and x(m) < 95:            # остання мітка біля краю не влазить
-            label = str(m.year) if m.month == 1 else MONTHS[m.month - 1][:3]      # січень — роком, щоб не тісно
+            label = str(m.year) if m.month == 1 else short[m.month - 1]      # січень — роком, щоб не тісно
             extra = " nc-rt-year" if m.month == 1 else " nc-rt-odd" if len(ticks) % 2 else ""     # на телефоні — через місяць
             ticks.append(f'<span class="nc-rt-tick{extra}" style="left:{x(m):.2f}%">'
                          f'{H.escape(label)}</span>')
@@ -416,7 +435,7 @@ def page_html(data, today=None, stars=None):
                 if b < start or a > end:
                     continue
                 left, right = x(a), x(b)
-                tip = f"{TR.NAME[p]}: {dict(TR.LEGEND)[kind]}, {fmt_day(a, en=en)} — {fmt_day(b, en=en)}"
+                tip = f"{TR.NAME[p]}{colon} {dict(TR.LEGEND)[kind]}, {fmt_day(a, en=en)} — {fmt_day(b, en=en)}"
                 segs.append(_go(card_key(c), "", f" nc-rt-seg nc-rt-{kind}", tip + ". " + TR.GO_HINT, en=en)
                             .replace(">", f' style="left:{left:.2f}%;width:{max(right - left, .4):.2f}%" '
                                           f'aria-label="{H.escape(tip)}">', 1))

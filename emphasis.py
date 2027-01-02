@@ -69,6 +69,17 @@ _FACT = re.compile(r"\d[.,]?\d*\s*°|^\d|^Орбіс|\d+ планет|тісни
                    r"^[\w ]+ y [\w ]+ están en la casa \d+\.$|"
                    r"^(?:Otros aspectos (?:también influyen|se suman)|Aquí (?:también cuentan|cuenta un aspecto)|"
                    r"Un aspecto más) |^Las personas nacidas pocos |"
+                   # «Quintiles et semi-sextiles» французькою (02.01.2027, fr_minor): аспект, знаки, ролі точок і доми —
+                   # факти; висновок починається з «C’est pourquoi …»
+                   r"forme(?:nt)?(?: aussi)? un (?:quintile|semi-sextile)(?: dans votre thème| avec [\w’ ]+)\.$|"
+                   r"^Entre [\w’ ]+, il y a un (?:quintile|semi-sextile), un angle|"
+                   r"^Leurs signes(?: sont voisins,|, \w+ et \w+, se touchent)|"
+                   r"^(?:Le |La |L’)?(?:Soleil|Lune|Mercure|Vénus|Mars|Jupiter|Saturne|Uranus|Neptune|Pluton|Ascendant|MC) "
+                   r"montre (?:où|ce qu|comment|en quoi)|^(?:Un quintile vous aide|On associe le quintile|Un tel angle |"
+                   r"Un semi-sextile (?:unit|montre))|^[\w’ ]+ est en maison \d+, et [\w’ ]+, en maison \d+\.$|"
+                   r"^[\w’ ]+ et [\w’ ]+ sont en maison \d+\.$|"
+                   r"^(?:D’autres aspects (?:influencent|de votre thème|s’ajoutent)|Un aspect de plus) |"
+                   r"^Les personnes nées quelques |"
                    # the extra circumstances of English transits (22.12.2026, en_links): the bridge and a bare link
                    r"^Through your natal [\w ]+ this influence reaches|^The influence doesn't stop at one side of you|"
                    r"^By touching your natal |^(?:In your birth chart|At the same time, since birth|Also, since birth) "
@@ -101,6 +112,8 @@ _FACT = re.compile(r"\d[.,]?\d*\s*°|^\d|^Орбіс|\d+ планет|тісни
                    r"^In your birth chart [\w ]+ is in the \d+\w\w house, so this is about |"
                    # «Compatibilidad» (28.12.2026): де стоять точки обох і чиї планети в якому домі — факти
                    r"^Tienes [^;]+; [^.;]+ tiene [^.;]+\.$|\bca(?:e|en) en (?:tu casa|la casa) \d+\b[^.]*\.$|"
+                   # «Compatibilité» (02.01.2027)
+                   r"^Vous avez [^;]+; [^.;]+ a [^.;]+\.$|\btomb(?:e|ent) dans (?:votre maison|la maison) \d+\b[^.]*\.$|"
                    # «Tu mes» (28.12.2026): аспект дня, дім точки й «досі в тому самому домі» — факти, жирне — «Por eso…»
                    r"^Ese (?:mismo )?día,? (?:[\w ]+ )?(?:forma|se une|queda frente|cruza) |"
                    r"^En tu carta natal, [\w ]+ está en la casa \d+, así que se trata de|"
@@ -147,7 +160,48 @@ _FACT = re.compile(r"\d[.,]?\d*\s*°|^\d|^Орбіс|\d+ планет|тісни
                    r"^Desde (?:el \d+ de \w+ de \d+|tu nacimiento), tu Luna progresada |"
                    r"^El ángulo entre el Sol y la Luna progresados es ahora |^Un ciclo completo de fases dura |"
                    r"^(?:El Sol|Mercurio|Venus|Marte|Júpiter|Saturno|Urano|Neptuno|Plutón) muestra (?:hacia dónde|lo que|"
-                   r"cómo piensas|cómo actúas|dónde|con qué) ")
+                   r"cómo piensas|cómo actúas|dónde|con qué) |"
+                   # Прогнози французькою (02.01.2027, fr_month, fr_transits, fr_solar, fr_links, fr_year, fr_progressions):
+                   # ті самі факти й переходи, що іспанською; жирне — «C’est pourquoi… / De ce fait… / En pratique…»
+                   # «Votre mois»
+                   r"^(?:Le Soleil|Mercure|Vénus|Mars) traverse (?:toujours )?votre maison \d+|"
+                   r"^(?:Ce jour-là|Le même jour), |^La (?:nouvelle|pleine) lune est le |^Dans votre thème natal, [\w’ ]+ est en maison \d+\s: cela touche|"
+                   # «Votre année · transits»
+                   r"(?:en harmonie avec|en tension avec|tout près de) votre [\w’ ]+ natale?\b|^À cause de son mouvement rétrograde|"
+                   r"^Autour du \d|(?:soutient|avec|de) ces deux points|l’un de ces points|^La vague précédente de ce genre|^\w+ est passé au plus près le \d|"
+                   # «Révolution solaire» і додаткові обставини
+                   r"^À travers votre [\w’ ]+ natale?, cette influence atteint|^L’influence ne s’arrête pas à un seul côté de vous|"
+                   r"^En touchant votre [\w’ ]+ natale?, |^Cette année, [\w’ ]+ a aussi d’autres rôles|"
+                   r"^Le rôle [\w’ ]+ ne s’arrête pas là|^Cette année, l’influence [\w’ ]+ va plus loin|"
+                   r"^(?:Dans votre thème natal|En même temps, depuis votre naissance|Depuis votre naissance aussi), [\w’ ]+ "
+                   r"est (?:en harmonie avec|tout près d[eu’]|en tension avec) ?[\w’ ]+\.$|"
+                   r"^L’Ascendant de la révolution solaire tombe dans votre maison natale \d+\.$|^Orbe \d|^Le maître de l’année est |"
+                   r"^Dans la révolution solaire, [\w’ ]+ est en maison \d+, et cette année|"
+                   r"^[\w’ ]+ de la révolution solaire, en maison \d+, est aussi|"
+                   r"^(?:Pourtant|En même temps), [\w’ ]+ de la révolution solaire est (?:en harmonie avec|tout près de|en tension "
+                   r"avec) votre |^Votre [\w’ ]+ montre |^(?:L’Ascendant|Le MC) de la révolution solaire est |"
+                   r"^(?:L’Ascendant|Le MC) de la révolution solaire en \w+ |^Le signe de ce MC est régi par |"
+                   # «L’année mois par mois»
+                   r"^Le (?:\d+|1er) (?:et le (?:\d+|1er) )?(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|"
+                   r"novembre|décembre)\b|^(?:Ce mois-ci aussi|Toujours en cours)\s: |^Au début du mois prochain, le |"
+                   r"^Vous trouverez chaque transit en détail|"
+                   r"^(?:Votre [\w’ ]+ est|(?:Les (?:deux|trois|quatre)|Tous les) points sont) en maison \d+ de votre thème|"
+                   r"^Elle (?:tombe|est tombée) en maison \d+|^Elle a (?:eu )?lieu près |^C’est aussi la maison où tombe l’Ascendant|"
+                   r"^\w+ et \w+ (?:seront|étaient) tous deux |^\w+ (?:sera|était) (?:tout près de|en tension avec|en harmonie avec) "
+                   r"ce point|^Pour \w+, ce n’est pas la première vague|"
+                   r"^(?:À partir du \w+ \w+, le Soleil|Depuis le \w+ \w+, le Soleil|Tout le mois, le Soleil) |"
+                   r"^(?:Le MC montre votre but|L’Ascendant décrit votre) |^Les éclipses (?:solaires|lunaires) |"
+                   r"^Une éclipse (?:solaire|lunaire) (?:est un moment|montre) |^En \w+, aucun nouveau transit long|"
+                   r"\btoute l’année, et (?:la tension|cela|le résultat)|"
+                   r"^Cette année, (?:votre [\w’ ]+ (?:est|sont) déjà|[\w’ ]+ de la révolution solaire) |"
+                   r"^Cela répète un lien de l’année|^Le même lien se maintient toute l’année|le maître de votre année\s: |"
+                   r"^Il y a aussi un appui\s: |"
+                   # «Progressions»
+                   r"^(?:Depuis le \w+ \w+ \d+|Depuis votre naissance), votre Lune progressée |"
+                   r"^Cette maison parle |^L’angle entre le Soleil et la Lune progressés est |^Un cycle complet de phases dure |"
+                   r"^Vers le \w+ \w+ \d+, |^Vers le \w+ \w+ \d+ commencera |"
+                   r"^(?:Le Soleil|Mercure|Vénus|Mars|Jupiter|Saturne|Uranus|Neptune|Pluton) montre (?:vers quoi|comment vous|ce que|"
+                   r"où vous|de quoi|où se font) ")
 _ADVICE = re.compile(r"^(?:Корисно|Варто|Добрий час|Важливо|Підтримує|Зона росту|Водночас)|\bкорисно\b")
 _PERSONAL = re.compile(r"(?<!\w)(?:ви|вас|вам|вами|ваш\w*)(?!\w)", re.IGNORECASE)
 _CONCLUSION = re.compile(r"\b(?:тож|робить|ставить|головн\w*|найбільше)\b")
@@ -187,7 +241,7 @@ def kind(sentence):
 def score(sentence):
     s = sentence.strip()
     return (min(len(_PERSONAL.findall(s)), 3) + (1 if _CONCLUSION.search(s) else 0)
-            + (2 if _YEAR.search(s) else 0) + (3 if s.startswith(("Тому ", "Тому, ", "На практиці ", "У результаті ", "That's why ", "Por eso ", "En la práctica, ")) else 0) + (1 if _HOUSE_NOTE.match(s) else 0))
+            + (2 if _YEAR.search(s) else 0) + (3 if s.startswith(("Тому ", "Тому, ", "На практиці ", "У результаті ", "That's why ", "Por eso ", "En la práctica, ", "C’est pourquoi ", "En pratique, ", "De ce fait, ", "Cela veut dire qu")) else 0) + (1 if _HOUSE_NOTE.match(s) else 0))
 
 
 def pick(parts):

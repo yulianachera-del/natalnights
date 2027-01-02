@@ -86,6 +86,8 @@ def free_year(yr):
         import texts_year_en as TY
     elif yr.get("lang") == "es":                      # іспанською (28.12.2026) — іспанські
         import texts_year_es as TY
+    elif yr.get("lang") == "fr":                      # французькою (02.01.2027)
+        import texts_year_fr as TY
     out = {k: v for k, v in yr.items() if k in YEAR_KEYS}
     if yr.get("en"):
         out["en"] = True              # позначка мови лише в англійського й іспанського огляду

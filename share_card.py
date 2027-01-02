@@ -399,8 +399,9 @@ def float_words(words, zone_w, zone_h, wheel_d, story=False):
 
 def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
     """HTML картинки точно розміру формату (рендерить html_to_png). lang="en" — написи з texts_share_en, а portrait —
-    англійський (en_portrait.data); lang="es" — texts_share_es і es_portrait.data (лапки «…», як українською)."""
-    english = lang in ("en", "es")         # «english» — будь-яка перекладена картинка: англійська чи іспанська (27.12.2026)
+    англійський (en_portrait.data); lang="es" — texts_share_es і es_portrait.data (лапки «…», як українською);
+    lang="fr" — texts_share_fr і fr_portrait.data (лапки « … » з нерозривними пробілами)."""
+    english = lang in ("en", "es", "fr")   # «english» — будь-яка перекладена картинка: англійська, іспанська, французька
     if lang == "en":
         import en_portrait as PORTRAIT
         import texts_library_en as L
@@ -409,6 +410,11 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
         import es_portrait as PORTRAIT
         import texts_library_es as L
         import texts_share_es as EN
+    elif lang == "fr":
+        import fr_portrait as PORTRAIT
+        import texts_library_fr as L
+        import texts_share_fr as EN
+    quote_open, quote_close = {"en": ("“", "”"), "fr": ("«\u00a0", "\u00a0»")}.get(lang, ("«", "»"))
     w, h = FORMATS[fmt]
     p = PALETTE[theme]
     element = element_of(portrait)
@@ -445,7 +451,7 @@ def card_html(subject, portrait, name="", fmt="post", theme="dark", lang="uk"):
         badge = f'<i class="x">×{count}</i>' if count > 1 else ""
         supports.append(f'<div class="sup{" strong" if count > 1 else ""}"><div class="pic">'
                         f'{f"<img src={chr(34)}{_uri(pic)}{chr(34)}>" if pic else ""}</div>'
-                        f'<div><div class="sn">{"“" if lang == "en" else "«"}{e(PORTRAIT.symbol_name(s["symbol"]) if english else _cap(s.get("symbol") or ""))}{"”" if lang == "en" else "»"}{badge}</div>'
+                        f'<div><div class="sn">{quote_open}{e(PORTRAIT.symbol_name(s["symbol"]) if english else _cap(s.get("symbol") or ""))}{quote_close}{badge}</div>'
                         '</div></div>')     # опис опори прибрано (23.12.2026): на картинці він дрібний і не читається
 
     wheel = 740 if story else 540

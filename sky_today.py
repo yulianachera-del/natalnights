@@ -212,6 +212,10 @@ def your_day(natal, day=None, en=False):
         import es_transits as et
         return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": et.fmt_orb(abs(best.orbit)),
                 "text": et.transit_text(best.p1_name, best.p2_name, tr.NATURE[best.aspect])}
+    if en == "fr":                     # французькою (02.01.2027, етап 6)
+        import fr_transits as et
+        return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": et.fmt_orb(abs(best.orbit)),
+                "text": et.transit_text(best.p1_name, best.p2_name, tr.NATURE[best.aspect])}
     if en:
         import en_transits as et
         return {"title": et.title_of(best.p1_name, best.p2_name, best.aspect), "orb": f"{abs(best.orbit):.1f}",
@@ -264,13 +268,14 @@ def thought_of_day(day=None):
 # --- оформлення для бічної панелі й зірки (markdown / HTML) ----------------------------------------------
 
 def your_day_markdown(natal, day=None, en=False):
-    """en: False — українською, True — англійською, "es" — іспанською."""
-    if en == "es":
+    """en: False — українською, True — англійською, "es" — іспанською, "fr" — французькою."""
+    if en in ("es", "fr"):
+        words = YOUR_DAY_ES if en == "es" else YOUR_DAY_FR
         if natal is None:
-            return YOUR_DAY_ES["none"]
-        found = your_day(natal, day, "es")
+            return words["none"]
+        found = your_day(natal, day, en)
         if found is None:
-            return YOUR_DAY_ES["quiet"]
+            return words["quiet"]
         return f"**{found['title']}** (orbe {found['orb']}°)\n\n{found['text']}"
     if natal is None:
         return (YOUR_DAY_EN["none"] if en else "Побудуйте карту — і тут з'явиться найточніший сьогодні транзит до неї.")
@@ -287,6 +292,9 @@ def your_day_markdown(natal, day=None, en=False):
 YOUR_DAY_ES = {"none": "Crea tu carta, y aquí aparecerá el tránsito más exacto del día a ella.",
                "quiet": "Hoy los planetas lentos (de Marte a Plutón) no forman aspectos cercanos a tu carta: un día "
                         "tranquilo, sin tránsitos marcados."}
+YOUR_DAY_FR = {"none": "Calculez votre thème, et le transit le plus exact du jour apparaîtra ici.",
+               "quiet": "Aujourd’hui, les planètes lentes (de Mars à Pluton) ne forment pas d’aspect serré à votre thème : "
+                        "une journée calme, sans transit marqué."}
 YOUR_DAY_EN = {"none": "Make your chart, and the closest transit of the day to it will appear here.",
                "quiet": "Today the slow planets (Mars to Pluto) form no close aspects to your chart: a quiet day "
                         "without vivid transits."}

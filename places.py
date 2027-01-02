@@ -79,10 +79,49 @@ def city_name(city, query=""):
     return city["name"]
 
 
+# Країни французькою (01.01.2027): ті самі, що в COUNTRY_ES, і франкомовні країни Африки та заморські території
+COUNTRY_FR = {
+    "AR": "Argentine", "BO": "Bolivie", "BR": "Brésil", "CL": "Chili", "CO": "Colombie", "CR": "Costa Rica",
+    "CU": "Cuba", "DO": "République dominicaine", "EC": "Équateur", "SV": "Salvador", "GT": "Guatemala",
+    "HN": "Honduras", "MX": "Mexique", "NI": "Nicaragua", "PA": "Panama", "PY": "Paraguay", "PE": "Pérou",
+    "PR": "Porto Rico", "UY": "Uruguay", "VE": "Venezuela", "US": "États-Unis", "CA": "Canada", "BZ": "Belize",
+    "GY": "Guyana", "SR": "Suriname", "GF": "Guyane", "HT": "Haïti", "JM": "Jamaïque", "TT": "Trinité-et-Tobago",
+    "BS": "Bahamas", "BB": "Barbade", "GP": "Guadeloupe", "MQ": "Martinique", "CW": "Curaçao", "AW": "Aruba",
+    "ES": "Espagne", "PT": "Portugal", "FR": "France", "IT": "Italie", "DE": "Allemagne", "AT": "Autriche",
+    "CH": "Suisse", "GB": "Royaume-Uni", "IE": "Irlande", "NL": "Pays-Bas", "BE": "Belgique", "LU": "Luxembourg",
+    "DK": "Danemark", "NO": "Norvège", "SE": "Suède", "FI": "Finlande", "IS": "Islande", "EE": "Estonie",
+    "LV": "Lettonie", "LT": "Lituanie", "PL": "Pologne", "CZ": "Tchéquie", "SK": "Slovaquie", "HU": "Hongrie",
+    "RO": "Roumanie", "BG": "Bulgarie", "RS": "Serbie", "HR": "Croatie", "SI": "Slovénie",
+    "BA": "Bosnie-Herzégovine", "ME": "Monténégro", "MK": "Macédoine du Nord", "AL": "Albanie", "XK": "Kosovo",
+    "GR": "Grèce", "CY": "Chypre", "MT": "Malte", "UA": "Ukraine", "BY": "Biélorussie", "MD": "Moldavie",
+    "RU": "Russie", "LI": "Liechtenstein", "MC": "Monaco", "AD": "Andorre", "SM": "Saint-Marin", "SJ": "Svalbard",
+    "TR": "Turquie", "GE": "Géorgie", "AM": "Arménie", "AZ": "Azerbaïdjan", "KZ": "Kazakhstan",
+    "UZ": "Ouzbékistan", "KG": "Kirghizistan", "TJ": "Tadjikistan", "TM": "Turkménistan", "IL": "Israël",
+    "PS": "Palestine", "LB": "Liban", "SY": "Syrie", "JO": "Jordanie", "IQ": "Irak", "IR": "Iran",
+    "SA": "Arabie saoudite", "AE": "Émirats arabes unis", "QA": "Qatar", "KW": "Koweït", "BH": "Bahreïn",
+    "OM": "Oman", "YE": "Yémen", "AF": "Afghanistan", "PK": "Pakistan", "IN": "Inde", "BD": "Bangladesh",
+    "LK": "Sri Lanka", "NP": "Népal", "CN": "Chine", "TW": "Taïwan", "HK": "Hong Kong", "MN": "Mongolie",
+    "JP": "Japon", "KR": "Corée du Sud", "KP": "Corée du Nord", "TH": "Thaïlande", "VN": "Viêt Nam",
+    "KH": "Cambodge", "LA": "Laos", "MM": "Birmanie", "MY": "Malaisie", "SG": "Singapour", "ID": "Indonésie",
+    "PH": "Philippines", "EG": "Égypte", "MA": "Maroc", "DZ": "Algérie", "TN": "Tunisie", "LY": "Libye",
+    "SD": "Soudan", "ET": "Éthiopie", "KE": "Kenya", "TZ": "Tanzanie", "UG": "Ouganda", "NG": "Nigeria",
+    "GH": "Ghana", "SN": "Sénégal", "CI": "Côte d’Ivoire", "CM": "Cameroun",
+    "CD": "République démocratique du Congo", "AO": "Angola", "MZ": "Mozambique", "ZA": "Afrique du Sud",
+    "ZW": "Zimbabwe", "ZM": "Zambie", "MG": "Madagascar", "GQ": "Guinée équatoriale", "AU": "Australie",
+    "NZ": "Nouvelle-Zélande", "RE": "La Réunion", "YT": "Mayotte", "NC": "Nouvelle-Calédonie",
+    "PF": "Polynésie française", "BF": "Burkina Faso", "ML": "Mali", "NE": "Niger", "TD": "Tchad", "TG": "Togo",
+    "BJ": "Bénin", "GN": "Guinée", "CG": "Congo", "GA": "Gabon", "CF": "République centrafricaine",
+    "RW": "Rwanda", "BI": "Burundi", "DJ": "Djibouti", "MR": "Mauritanie", "MU": "Maurice", "KM": "Comores",
+    "SC": "Seychelles", "VU": "Vanuatu",
+}
+
+
 def country_name(city):
     import i18n
     if i18n.es():                       # іспанською — з довідника (28.12.2026), якщо країни там немає — з бази
         return COUNTRY_ES.get(city.get("cc"), "") or city.get("country", "") or city.get("cc", "")
+    if i18n.fr():
+        return COUNTRY_FR.get(city.get("cc"), "") or city.get("country", "") or city.get("cc", "")
     if i18n.foreign():                  # інші мови — назва країни з бази (англійська)
         return city.get("country", "") or city.get("cc", "")
     return COUNTRY_UK.get(city.get("cc"), city.get("country", ""))

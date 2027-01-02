@@ -76,9 +76,10 @@
     return Math.round(t / 60000);
   }
   // Мова сторінки (19.12.2026): англійська — «3:05 PM», «March 5»; українська — «15:05», «5 березня»;
-  // іспанська (25.12.2026) — «15:05», «5 de marzo», як українська: 24 години й десяткова кома
+  // іспанська (25.12.2026) — «15:05», «5 de marzo», як українська: 24 години й десяткова кома;
+  // французька (01.01.2027) — «15:05», «1er mars»
   var LG = (document.documentElement.lang || "").slice(0, 2), EN = LG === "en",
-      LOC = { en: "en-US", es: "es-419" }[LG] || "uk-UA";
+      LOC = { en: "en-US", es: "es-419", fr: "fr-FR" }[LG] || "uk-UA";
   function timeIn(min, tz) {
     return new Intl.DateTimeFormat(LOC, EN ? { timeZone: tz, hour: "numeric", minute: "2-digit" }
                                            : { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -181,7 +182,7 @@
     function startsWord(n, q) { return n.indexOf(q) === 0 || n.indexOf(" " + q) >= 0 || n.indexOf("-" + q) >= 0; }
     // іспанською (25.12.2026) — назви країн дає сам браузер; англійською — з бази міст, українською — з довідника
     var regions = null;
-    try { if (LG === "es") regions = new Intl.DisplayNames([LOC], { type: "region" }); } catch (e) { regions = null; }
+    try { if (LG === "es" || LG === "fr") regions = new Intl.DisplayNames([LOC], { type: "region" }); } catch (e) { regions = null; }
     function country(c) {
       var own = null;
       try { own = regions && regions.of(c.cc); } catch (e) { own = null; }
@@ -325,7 +326,7 @@
         "</div><h3>" + esc(cfg.phases[k]) + "</h3><p>" + esc(cfg.phase_mood[k]) + "</p></div>" +
         '<div class="res-card"><div class="label">' + esc(L.sign) + '</div><div class="big glyph">' + cfg.glyph[key] +
         "</div><h3>" + esc(cfg.nom[key]) + '</h3><p class="small">' + esc(until) + "</p><p>" +
-        esc(L.mood_label) + ": " + esc(cfg.moon_mood[key]) + "</p></div>";
+        esc(L.mood_label) + (LG === "fr" ? "\u00a0: " : ": ") + esc(cfg.moon_mood[key]) + "</p></div>";
       var list = document.querySelector("[data-next]"), items = [];
       for (var n = j + 1; n < lt.length && items.length < 4; n++) {
         if (lk[n] % 2) continue;

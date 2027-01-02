@@ -77,11 +77,15 @@ try:
 except ModuleNotFoundError as _e:
     if _e.name != "texts_seo_es":
         raise
+import texts_seo_fr as T_FR          # французька (01.01.2027, етап 1)
+LANG_MODULES["fr"] = T_FR
 LANGS = [x for x in i18n.NAMES if x[0] in LANG_MODULES]      # код, у перемикачі, назва — спільні із застосунком
 LEGAL_MODULES = {"uk": legal, "en": legal_en}
 if "es" in LANG_MODULES:
     import legal_es                  # іспанська (25.12.2026)
     LEGAL_MODULES["es"] = legal_es
+import legal_fr                      # французька (01.01.2027)
+LEGAL_MODULES["fr"] = legal_fr
 LANG_TITLE = "Мова · Language"
 
 
@@ -610,7 +614,7 @@ def lang_menu_html(slug, pid):
     current = dict((c, sh) for c, sh, _ in LANGS)[LANG]
     title = getattr(T, "LANG_LABEL", "Мова")
     return (f'<details class="calc-menu lang-menu"><summary class="pill" title="{esc(title)}" '
-            f'aria-label="{esc(title)}: {esc(current)}"><span class="lang-now">{current}</span>'
+            f'aria-label="{esc(title)}{chr(160) if LANG == "fr" else ""}: {esc(current)}"><span class="lang-now">{current}</span>'
             f'<span class="chev" aria-hidden="true"></span></summary>'
             f'<nav class="calc-panel lang-panel" aria-label="{esc(title)}">{"".join(items)}</nav></details>')
 
@@ -1564,16 +1568,36 @@ CITY_ES = {("MX", "Mexico City"): "Ciudad de México", ("PA", "Panama City"): "C
            ("AT", "Vienna"): "Viena", ("CZ", "Prague"): "Praga", ("JP", "Tokyo"): "Tokio", ("CN", "Beijing"): "Pekín"}
 
 
+# Франкомовні країни (01.01.2027, французька версія): міста від 100 тис. — інакше в калькуляторах кутів не було б
+# більшості міст Магрибу й Західної та Центральної Африки. Франція, Бельгія, Швейцарія, Люксембург і Канада вже є в COUNTRY_UK.
+FRANCOPHONE_CC = {"DZ", "MA", "TN", "SN", "CI", "ML", "BF", "GN", "BJ", "TG", "NE", "CM", "GA", "CG", "CD", "CF", "TD",
+                  "MG", "MU", "HT", "RW", "BI", "DJ", "KM", "LB", "RE", "GP", "MQ", "GF", "NC", "PF", "YT", "MC"}
+
+# Французькі назви великих міст, що відрізняються від назв бази (як CITY_ES; без наголосів шукає сам zirnyk.js).
+CITY_FR = {("GB", "London"): "Londres", ("BE", "Brussels"): "Bruxelles", ("BE", "Antwerp"): "Anvers",
+           ("BE", "Gent"): "Gand", ("CH", "Geneva"): "Genève", ("CH", "Basel"): "Bâle", ("CH", "Bern"): "Berne",
+           ("DE", "Hamburg"): "Hambourg",
+           ("DE", "Frankfurt am Main"): "Francfort", ("IT", "Turin"): "Turin", ("IT", "Genoa"): "Gênes",
+           ("IT", "Venice"): "Venise", ("ES", "Barcelona"): "Barcelone", ("ES", "Sevilla"): "Séville",
+           ("PT", "Lisbon"): "Lisbonne", ("AT", "Vienna"): "Vienne", ("PL", "Warsaw"): "Varsovie",
+           ("RU", "Moscow"): "Moscou", ("RU", "Saint Petersburg"): "Saint-Pétersbourg", ("UA", "Kyiv"): "Kiev",
+           ("DZ", "Algiers"): "Alger", ("EG", "Cairo"): "Le Caire", ("LB", "Beirut"): "Beyrouth",
+           ("MX", "Mexico City"): "Mexico", ("CN", "Beijing"): "Pékin", ("CU", "Havana"): "La Havane",
+           ("SY", "Damascus"): "Damas", ("GR", "Athens"): "Athènes", ("RO", "Bucharest"): "Bucarest",
+           ("DK", "Copenhagen"): "Copenhague", ("MA", "Tangier"): "Tanger", ("MA", "Fes"): "Fès",
+           ("MA", "Marrakesh"): "Marrakech"}
+
+
 def cities_rows():
     """Міста для калькуляторів кутів: ті самі, що в застосунку (natal_core._cities, geonamescache), але менше —
-    усі міста України, у країнах довідника places.COUNTRY_UK та іспаномовних (HISPANIC_CC) — від 100 тис. жителів,
+    усі міста України, у країнах довідника places.COUNTRY_UK та іспаномовних і франкомовних (HISPANIC_CC, FRANCOPHONE_CC) — від 100 тис. жителів,
     інші — від 1 млн.
     Рядок: назви (англійська + кирилицею українськими літерами) | код країни | широта | довгота | № пояса."""
     import natal_core as nc
     import places
     picked = [c for c in nc._cities() if c["tz"] and (
         c["cc"] == "UA" or (c["pop"] >= 100_000 if c["cc"] in places.COUNTRY_UK or c["cc"] in HISPANIC_CC
-                            else c["pop"] >= 1_000_000))]
+                            or c["cc"] in FRANCOPHONE_CC else c["pop"] >= 1_000_000))]
     picked.sort(key=lambda c: -c["pop"])
     zones, rows, names = [], [], {}
     for c in picked:
@@ -1583,6 +1607,8 @@ def cities_rows():
         alts = [a for a in c["alt"] if CITY_LETTERS.match(a)]
         if (c["cc"], c["name"]) in CITY_ES:
             alts.append(CITY_ES[(c["cc"], c["name"])])
+        if (c["cc"], c["name"]) in CITY_FR:
+            alts.append(CITY_FR[(c["cc"], c["name"])])
         title = "|".join(dict.fromkeys([c["name"]] + alts)).replace(";", " ")
         rows.append(f'{title};{c["cc"]};{c["lat"]:.3f};{c["lng"]:.3f};{zones.index(tz)}')
         names[c["cc"]] = c["country"]

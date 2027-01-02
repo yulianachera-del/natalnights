@@ -39,6 +39,13 @@ import texts_library_points_es
 import texts_library_symbols_es
 LANG_MODULES["es"] = (texts_library_es, texts_library_houses_es, texts_library_house_signs_es,
                       texts_library_points_es, texts_library_symbols_es)
+import texts_library_fr                                             # французькою — етап 2 (01.01.2027)
+import texts_library_houses_fr
+import texts_library_house_signs_fr
+import texts_library_points_fr
+import texts_library_symbols_fr
+LANG_MODULES["fr"] = (texts_library_fr, texts_library_houses_fr, texts_library_house_signs_fr,
+                      texts_library_points_fr, texts_library_symbols_fr)
 LANG = "uk"
 
 
@@ -55,6 +62,11 @@ def is_en():
 def foreign():
     """Збирається не українська (en, es…): назви й граматика — з модуля мови L, а не з українських таблиць."""
     return LANG != "uk"
+
+
+def colon(mark=":"):
+    """Двокрапка (чи «;») після підпису: французькою — з нерозривним пробілом перед нею («Maître : Vénus»)."""
+    return f"\u00a0{mark}" if LANG == "fr" else mark
 
 
 def folder(name, uk):
@@ -252,7 +264,7 @@ def sign_loc(key):
 def sign_gen(key):
     """Знак у прикладі аспекту: «10° Овна» / «10° Aries»."""
     if foreign():
-        return L.SIGN_NAME[key]
+        return getattr(L, "SIGN_GEN", L.SIGN_NAME)[key]                  # французькою — «10° du Bélier»
     import glyphs
     return glyphs.SIGN_FORMS[key][2]
 
@@ -526,7 +538,7 @@ def house_position(planet, n):
     natural = SIGNS[n - 1]
     if planet in rulers_of(natural):
         parts.append(L.NATURAL_LINE.format(sign=sign_name(natural)))
-    text = "; ".join(parts)
+    text = f'{colon(";")} '.join(parts)
     return text[0].upper() + text[1:] + "."
 
 
@@ -582,7 +594,7 @@ def build_all(S):
         return f'<span class="glyph" aria-hidden="true">{glyph(key)}</span>'
 
     def pos_row(label, text):
-        return f'<p class="lib-row"><b>{esc(label)}:</b> {esc(text)}</p>' if text else ""
+        return f'<p class="lib-row"><b>{esc(label)}{colon()}</b> {esc(text)}</p>' if text else ""
 
     def entry(anchor, title, position, how, plus, minus, years=""):
         return (f'<section class="lib-entry" id="{anchor}"><h3>{title}</h3>'
@@ -688,7 +700,7 @@ def build_all(S):
                  f'<div><dt>{esc(L.RULER)}</dt><dd>{ruler}</dd></div>'
                  f'<div><dt>{esc(L.OPPOSITE)}</dt><dd><a href="{url(sign_slug(opp))}">{gl(opp)} '
                  f'{esc(sign_name(opp))}</a></dd></div></dl>'
-                 f'<p class="small lib-facts-note">{esc(L.DATES)}: {esc(L.DATES_NOTE)}; '
+                 f'<p class="small lib-facts-note">{esc(L.DATES)}{colon()} {esc(L.DATES_NOTE)}{colon(";")} '
                  f'<a href="{url(S.T.CALCS["Sun"]["slug"])}">{esc(L.DATES_LINK)}</a>.</p>')
         myth = "".join(f"<li>{esc(m)}</li>" for m in s["myth"])
         loc = S.sign_loc(k)
@@ -706,7 +718,7 @@ def build_all(S):
         hs_part = tabs(hs_title, chips([(f"#house-{n}", esc(str(n))) for n in hss]), [
             house_entry(f"house-{n}", n, k, f'<a href="{url(house_slug(n))}">{esc(house_name(n))}</a> {esc(loc)}')
             for n in hss]) if hss else ""
-        body = (f'{back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.ESSENCE)}:</b> {esc(s["keywords"])}</span></p>'
+        body = (f'{back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.ESSENCE)}{colon()}</b> {esc(s["keywords"])}</span></p>'
                 f'<p class="lead">{esc(s["essence"])}</p><h2>{esc(L.SIGN_FACTS)}</h2>{facts}'
                 f'<h2>{esc(L.MYTH_TITLE)}</h2><ul class="lib-list">{myth}</ul>'
                 + (f'<h2 id="planets">{esc(pl_title)}</h2>{pl_part}{soon_p}' if pls else "")
@@ -733,11 +745,11 @@ def build_all(S):
             rows = []
             for d in ("обитель", "екзальтація", "вигнання", "падіння"):
                 where = [s for s in SIGNS if dignity(k, s)[0] == d]
-                rows.append(f'<li><b>{esc(getattr(L, "DIGNITY_LABEL", {}).get(d, d.capitalize()))}:</b> '
+                rows.append(f'<li><b>{esc(getattr(L, "DIGNITY_LABEL", {}).get(d, d.capitalize()))}{colon()}</b> '
                             + ", ".join(f'<a href="{dign_href(s)}">{esc(sign_name(s))}</a>' for s in where) + "</li>")
             dign = f'<h2>{esc(L.PLANET_DIGNITY)}</h2><ul class="lib-list">{"".join(rows)}</ul>'
         facts = "".join(f"<li>{esc(m)}</li>" for m in p["facts"])
-        retro_row = (f'<p class="lib-row"><b>{esc(L.RETRO_MORE)}:</b> <a href="{url(retro_slug(k))}">'
+        retro_row = (f'<p class="lib-row"><b>{esc(L.RETRO_MORE)}{colon()}</b> <a href="{url(retro_slug(k))}">'
                      f'{esc(L.RETRO_PLANET_LINK.format(adj=retro_adj(k), name=name))}</a></p>'
                      if k in L.RETRO_PLANETS else "")
         in_sign = L.PLANET_IN_SIGN.get(k, {})
@@ -769,9 +781,9 @@ def build_all(S):
                           f'<p class="muted">{esc(L.SOON.format(what=getattr(L, "SOON_IN_HOUSES", "{name} в домах").format(name=name)))}</p>')
             if foreign():        # цією мовою ще не перекладено — розділу немає (не «скоро буде»)
                 house_part = ""
-        body = (f'{back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.PLANET_INFLUENCE)}:</b> {esc(p["influence"])}</span></p>'
+        body = (f'{back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.PLANET_INFLUENCE)}{colon()}</b> {esc(p["influence"])}</span></p>'
                 f'<p class="lead">{esc(p["about"])}</p>'
-                f'<p class="lib-row"><b>{esc(L.PLANET_RULES)}:</b> {ruled_html}</p>{retro_row}{dign}'
+                f'<p class="lib-row"><b>{esc(L.PLANET_RULES)}{colon()}</b> {ruled_html}</p>{retro_row}{dign}'
                 f'<h2>{esc(L.PLANET_FACTS)}</h2><ul class="lib-list">{facts}</ul>'
                 f'{sign_part}{house_part}{note}{pager(order, i, L.GROUP_PLANETS)}')
         fill = {"name": getattr(L, "PLANET_TITLE_NAME", {}).get(k, name), "influence": p["influence"]}   # «El Sol» (es)
@@ -811,10 +823,10 @@ def build_all(S):
                    if n in HSG.HOUSE_HISTORY else "")
         planets_part = (f'<h2>{esc(L.GROUP_PLANETS)} {esc(in_house_tpl.format(n=n, nth=nth(n)))}</h2>{chips(planets_here)}'
                         if planets_here else "")
-        body = (f'{back}<p class="lib-hero"><span class="glyph num">{n}</span><span><b>{esc(L.HOUSE_SPHERES)}:</b> '
+        body = (f'{back}<p class="lib-hero"><span class="glyph num">{n}</span><span><b>{esc(L.HOUSE_SPHERES)}{colon()}</b> '
                 f'{esc(h["spheres"])}</span></p><p class="lead">{esc(h["text"])}</p>'
-                f'<p class="lib-row"><b>{esc(L.HOUSE_TYPE)}:</b> {esc(kind)}.</p>'
-                f'<p class="lib-row"><b>{esc(L.HOUSE_NATURAL)}:</b> <a href="{url(sign_slug(natural))}">{gl(natural)} '
+                f'<p class="lib-row"><b>{esc(L.HOUSE_TYPE)}{colon()}</b> {esc(kind)}.</p>'
+                f'<p class="lib-row"><b>{esc(L.HOUSE_NATURAL)}{colon()}</b> <a href="{url(sign_slug(natural))}">{gl(natural)} '
                 f'{esc(sign_name(natural))}</a> · {nat_rulers}</p>'
                 f'{sign_part}{history}{planets_part}{note}{pager(order, i, L.GROUP_HOUSES)}')   # планети — унизу, перед note (19.12.2026)
         fill = {"name": name, "nth": nth(n), "nick": h["nick"], "spheres": h["spheres"]}
@@ -834,13 +846,13 @@ def build_all(S):
             others = [(url(ph_slug(p, n)), f'{gl(p)} {esc(planet_name(p))}')
                       for p in L.PLANET_ORDER if p != k and n in LH.PH.get(p, {})]
             other_houses = [(url(ph_slug(k, m)), esc(str(m))) for m in houses_k if m != n]
-            links = (f'<p class="lib-row"><b>{esc(LH.PH_ABOUT_PLANET)}:</b> '
+            links = (f'<p class="lib-row"><b>{esc(LH.PH_ABOUT_PLANET)}{colon()}</b> '
                      f'<a href="{url(planet_slug(k))}">{gl(k)} {esc(name)}</a></p>'
-                     f'<p class="lib-row"><b>{esc(LH.PH_ABOUT_HOUSE)}:</b> '
+                     f'<p class="lib-row"><b>{esc(LH.PH_ABOUT_HOUSE)}{colon()}</b> '
                      f'<a href="{url(house_slug(n))}">{esc(house_name(n))}</a> — {esc(L.HOUSES[n]["spheres"])}</p>')
             body = (f'<p class="lib-back"><a href="{url(planet_slug(k))}#house-{n}">← {esc(name)}</a></p>'
                     f'<p class="lib-hero">{gl(k)}<span class="glyph num">{n}</span>'
-                    f'<span><b>{esc(L.POSITION)}:</b> {esc(house_position(k, n))}</span></p>'
+                    f'<span><b>{esc(L.POSITION)}{colon()}</b> {esc(house_position(k, n))}</span></p>'
                     f'<p class="lead">{esc(essence)}</p>{slow}'
                     f'<h2>{esc(LH.PH_LIFE)}</h2><ul class="lib-list">{"".join(f"<li>{esc(t)}</li>" for t in life)}</ul>'
                     f'<h2>{esc(LH.PH_MATURE)}</h2><p>{esc(mature)}</p>'
@@ -872,13 +884,13 @@ def build_all(S):
             other_signs = [(url(hs_slug(n, t)), f'{gl(t)} {esc(sign_name(t))}') for t in signs_n if t != s]
             other_houses = [(url(hs_slug(m, s)), esc(str(m))) for m in L.HOUSES
                             if m != n and s in HSG.HS.get(m, {})]
-            links = (f'<p class="lib-row"><b>{esc(HSG.HS_ABOUT_HOUSE)}:</b> '
+            links = (f'<p class="lib-row"><b>{esc(HSG.HS_ABOUT_HOUSE)}{colon()}</b> '
                      f'<a href="{url(house_slug(n))}">{esc(hname)}</a> — {esc(L.HOUSES[n]["spheres"])}</p>'
-                     f'<p class="lib-row"><b>{esc(HSG.HS_ABOUT_SIGN)}:</b> '
+                     f'<p class="lib-row"><b>{esc(HSG.HS_ABOUT_SIGN)}{colon()}</b> '
                      f'<a href="{url(sign_slug(s))}">{gl(s)} {esc(sname)}</a></p>')
             body = (f'<p class="lib-back"><a href="{url(house_slug(n))}#sign-{s}">← {esc(hname)}</a></p>'
                     f'<p class="lib-hero"><span class="glyph num">{n}</span>{gl(s)}'
-                    f'<span><b>{esc(HSG.HS_RULER)}:</b> {ruler_html}</span></p>'
+                    f'<span><b>{esc(HSG.HS_RULER)}{colon()}</b> {ruler_html}</span></p>'
                     f'<p class="lead">{esc(essence)}</p>'
                     f'<h2>{esc(HSG.HS_LIFE)}</h2><ul class="lib-list">{"".join(f"<li>{esc(t)}</li>" for t in life)}</ul>'
                     f'{myth_part}'
@@ -903,7 +915,7 @@ def build_all(S):
             f'<p class="small lib-facts-note">{esc(L.ASPECT_SIGNS_NOTE)} {esc(L.ASPECT_ORB_NOTE)}</p>')
         more = "".join(f"<li>{esc(m)}</li>" for m in a["facts"])
         body = (f'{back}<p class="lib-hero"><span class="glyph" aria-hidden="true">{esc(aspect_mark(k))}</span>'
-                f'<span><b>{esc(L.ESSENCE)}:</b> {esc(a["keywords"])}</span></p>'
+                f'<span><b>{esc(L.ESSENCE)}{colon()}</b> {esc(a["keywords"])}</span></p>'
                 f'<p class="lead">{esc(a["essence"])}</p><h2>{esc(L.ASPECT_FACTS)}</h2>{facts}'
                 f'<h2>{esc(L.ASPECT_HOW)}</h2><p>{esc(a["how"])}</p>'
                 f'{pos_row(L.STRONG, a["plus"])}{pos_row(L.WEAK, a["minus"])}'
@@ -948,9 +960,9 @@ def build_all(S):
             f'<div><dt>{esc(t)}</dt><dd>{esc(v)}</dd></div>' for t, v in rows) + "</dl>"
             f'<p class="small lib-facts-note">{esc(L.RETRO_TABLE_NOTE.format(a=RETRO_RANGE[0], b=RETRO_RANGE[1]))}</p>')
         more = "".join(f"<li>{esc(m)}</li>" for m in r["facts"])
-        about = (f'<p class="lib-row"><b>{esc(L.RETRO_ABOUT_PLANET)}:</b> '
+        about = (f'<p class="lib-row"><b>{esc(L.RETRO_ABOUT_PLANET)}{colon()}</b> '
                  f'<a href="{url(planet_slug(k))}">{gl(k)} {esc(name)}</a></p>')
-        body = (f'{retro_back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.ESSENCE)}:</b> {esc(r["keywords"])}</span></p>'
+        body = (f'{retro_back}<p class="lib-hero">{gl(k)}<span><b>{esc(L.ESSENCE)}{colon()}</b> {esc(r["keywords"])}</span></p>'
                 f'<p class="lead">{esc(r["essence"])}</p>{about}<h2>{esc(L.RETRO_FACTS)}</h2>{facts}'
                 f'<h2>{esc(L.RETRO_HOW)}</h2><p>{esc(r["how"])}</p>'
                 f'{pos_row(L.STRONG, r["plus"])}{pos_row(L.WEAK, r["minus"])}'
@@ -985,7 +997,7 @@ def build_all(S):
             parts.append(f"<h2>{esc(head)}</h2>{html}")
         chart = '<ul class="lib-list">' + "".join(f"<li>{inline(x)}</li>" for x in p["chart"]) + "</ul>"
         others = chips([(url(point_slug(o)), f'{pgl(o)} {esc(point_name(o))}') for o in LP.ORDER if o != k])
-        body = (f'{back}<p class="lib-hero">{pgl(k)}<span><b>{esc(LP.KEYWORDS)}:</b> {esc(p["keywords"])}</span></p>'
+        body = (f'{back}<p class="lib-hero">{pgl(k)}<span><b>{esc(LP.KEYWORDS)}{colon()}</b> {esc(p["keywords"])}</span></p>'
                 f'<p class="lead">{esc(p["lead"])}</p>{"".join(parts)}'
                 f'<h2>{esc(LP.CHART)}</h2>{chart}'
                 f'<p class="small muted">{esc(LP.SOURCES_NOTE)}</p>'
